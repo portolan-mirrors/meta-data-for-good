@@ -30,6 +30,10 @@ BASE = ROOT / config["publish_dir"]
 DATA = (ROOT / config["data_dir"]).resolve()
 REQUIRED = {"stac_version", "assets", "bbox", "geometry", "id", "type"}
 LOCAL = os.environ.get("MDFG_QUERY_LOCAL") == "1"
+PUBLIC = config["public_base"].rstrip("/")
+# Collections that must have one item per country (portolan-data#58).
+PER_COUNTRY = {"electrical-grid/grid-cells", "electrical-grid/grid-rasters"}
+COUNTRIES = {"cote-divoire", "dr-congo", "malawi", "nigeria", "uganda", "zambia"}
 
 errors: list[str] = []
 checked = exempt = opened = 0
@@ -67,6 +71,10 @@ for path in sorted(BASE.rglob("collection.json")):
                 names = columns(f"{rel}/{a['href']}")
                 if names is not None:
                     same(f"{rel}/{a['href']}", names, documented)
+    if rel in PER_COUNTRY:
+        ids = sorted(link["href"].split("/")[1] for link in items)
+        if ids != sorted(COUNTRIES):
+            errors.append(f"{rel}: links items {ids}, expected one per country")
     if not items:
         exempt += 1
         continue
@@ -106,8 +114,11 @@ for path in sorted(BASE.rglob("collection.json")):
             linked = {}
             for link in items:
                 item = json.loads((path.parent / link["href"]).read_text())
-                linked[item["id"]] = (item["collection"],
-                                      (path.parent / link["href"]).parent / item["assets"]["data"]["href"])
+                if item["id"] in linked:
+                    errors.append(f"{rel}: item {item['id']} is linked twice")
+                data = (path.parent / link["href"]).parent / item["assets"]["data"]["href"]
+                linked[item["id"]] = (item["collection"], PUBLIC + "/" + data.resolve()
+                                      .relative_to(BASE.resolve()).as_posix())
             for f in index_files:
                 local = (DATA / f).resolve()
                 if not local.exists():
@@ -121,10 +132,9 @@ for path in sorted(BASE.rglob("collection.json")):
                 for r in t:
                     want_coll, want_data = linked[r["id"]]
                     got = r["assets"]["data"]["href"]
-                    rel_data = want_data.resolve().relative_to(BASE.resolve()).as_posix()
-                    if r["collection"] != want_coll or not got.endswith("/" + rel_data):
+                    if r["collection"] != want_coll or got != want_data:
                         errors.append(f"{f}: row {r['id']} has collection {r['collection']} "
-                                      f"and data {got}, the item {want_coll} and {rel_data}")
+                                      f"and data {got}, the item {want_coll} and {want_data}")
 
 if errors:
     print("\n".join(f"error  {e}" for e in errors))
