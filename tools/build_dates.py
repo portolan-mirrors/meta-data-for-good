@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import tempfile
 from collections import defaultdict
@@ -97,11 +98,13 @@ def main() -> None:
     out = Path(a.out).parent / "stats" / "chm-v2-dates.json"
     stats = json.loads(out.read_text()) if out.exists() else {}
     if not a.only:
-        # A full build: a partition with no converted tile left is gone.
-        for p in sorted(set(stats) - set(prefixes)):
+        # A full build: a partition with no converted tile left is gone, whether the
+        # stats or only the staging tree still has it.
+        staged = {d.name.removeprefix("qk=") for d in root.glob("qk=*")}
+        for p in sorted((set(stats) | staged) - set(prefixes)):
             print(f"qk={p}: no tiles left; partition dropped", flush=True)
-            stats.pop(p)
-            (root / f"qk={p}" / "acquisition-dates.parquet").unlink(missing_ok=True)
+            stats.pop(p, None)
+            shutil.rmtree(root / f"qk={p}", ignore_errors=True)
     for p in prefixes:
         tables = pieces.get(p, [])
         if a.base:

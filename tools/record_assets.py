@@ -10,7 +10,7 @@
   (WORK/upstream, WORK/v1) or, failing that, from a single-part ETag.
 - copies WORK/stats/*.json and WORK/hdx/grid.json into tools/stats/.
 
-    python tools/record_assets.py WORK DATA_DIR
+    python tools/record_assets.py WORK DATA_DIR [--since=EPOCH]
 """
 from __future__ import annotations
 
@@ -36,14 +36,25 @@ def sha256(path: Path) -> str:
 
 
 def main() -> None:
-    work, data = Path(sys.argv[1]), Path(sys.argv[2])
+    args = sys.argv[1:]
+    # --since=EPOCH: record only files written at or after it (a sync run's start), so
+    # a reused workspace's older files never overwrite the committed facts.
+    since = 0.0
+    for x in [x for x in args if x.startswith("--since=")]:
+        since = float(x.split("=", 1)[1])
+        args.remove(x)
+    work, data = Path(args[0]), Path(args[1])
+
+    def fresh(f: Path) -> bool:
+        return f.stat().st_mtime >= since
+
     OUT.mkdir(parents=True, exist_ok=True)
     # Merge: a sync run stages only the files it rebuilt.
     old = OUT / "assets.json"
     assets = json.loads(old.read_text()) if old.exists() else {}
     for f in sorted(data.rglob("*")):
         rel = f.relative_to(data).as_posix()
-        if not f.is_file() or "/index/" in rel or "/dates/" in rel:
+        if not f.is_file() or "/index/" in rel or "/dates/" in rel or not fresh(f):
             continue
         a = {"size": f.stat().st_size, "sha256": sha256(f)}
         if f.suffix == ".tif":
@@ -59,7 +70,7 @@ def main() -> None:
     for f in sorted((work / "upstream").rglob("*")):
         if f.is_file() and not f.name.endswith(".etag") and f.suffix != ".yaml":
             local[f.relative_to(work / "upstream").as_posix()] = f
-    for key, f in sorted((k, f) for k, f in local.items() if f.exists()):
+    for key, f in sorted((k, f) for k, f in local.items() if f.exists() and fresh(f)):
         upstream[f"{UP}/{key}"] = {"file:size": f.stat().st_size,
                                    "file:checksum": "1220" + sha256(f)}
     listing = {}
@@ -75,8 +86,9 @@ def main() -> None:
                 {"file:checksum": "d50110" + etag} if "-" not in etag else {})}
     (OUT / "upstream_files.json").write_text(json.dumps(upstream, indent=1, sort_keys=True) + "\n")
     for f in (work / "stats").glob("*.json"):
-        shutil.copy(f, OUT / f.name)
-    if (work / "hdx" / "grid.json").exists():
+        if fresh(f):
+            shutil.copy(f, OUT / f.name)
+    if (work / "hdx" / "grid.json").exists() and fresh(work / "hdx" / "grid.json"):
         shutil.copy(work / "hdx" / "grid.json", OUT / "grid.json")
     print(f"{len(assets)} hosted files, {len(upstream)} upstream files")
 

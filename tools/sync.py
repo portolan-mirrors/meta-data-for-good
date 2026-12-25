@@ -43,6 +43,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -462,17 +463,19 @@ def main() -> None:
         if f.stem not in ("assets", "upstream_files", "synced", "grid"):
             shutil.copy(f, work / "stats" / f.name)
     shutil.rmtree(work / STATE_DIR, ignore_errors=True)
+    started = time.time() - 1
     # chm-v2-10m reads chm-v2's dates: rebuild it after chm-v2.
     order = sorted(due, key=lambda n: (n == "chm-v2-10m", n))
     rewritten: list[str] = []
     for name in order:
         rewritten += rebuild(name, work, data, changed, old, new)
     check_removed(work, {x for x in a.accept_removed.split(",") if x})
-    py("record_assets.py", str(work), str(data))
+    since = f"--since={started}"
+    py("record_assets.py", str(work), str(data), since)
     if "grid" in due:
         # The grid index is built from the generated items, which need the COG facts.
         py("build_grid_index.py", str(data))
-        py("record_assets.py", str(work), str(data))
+        py("record_assets.py", str(work), str(data), since)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     synced_path = TOOLS / "stats" / "synced.json"
     synced = json.loads(synced_path.read_text())
@@ -480,11 +483,19 @@ def main() -> None:
         synced[GROUP[name.split("-")[0]]] = now
     synced_path.write_text(json.dumps(synced, indent=1, sort_keys=True) + "\n")
     py("make_catalog.py")
-    try:
-        py("make_thumbnails.py", str(data))
-    except subprocess.CalledProcessError:
-        print("thumbnail render failed; keeping the previous images")
-    py("make_catalog.py")
+    # Thumbnails only for collections whose overview this run rewrote.
+    import make_catalog as M
+    M.UPSTREAM = M.load("upstream_files")
+    M.SYNCED.update(M.load("synced"))
+    specs = {**M.colls(), **M.make_grid()}
+    thumbs = [cid for cid, c in specs.items()
+              if (data / c["overview"]).exists() and (data / c["overview"]).stat().st_mtime >= started]
+    if thumbs:
+        try:
+            py("make_thumbnails.py", str(data), *thumbs)
+        except subprocess.CalledProcessError:
+            print("thumbnail render failed; keeping the previous images")
+        py("make_catalog.py")
     # Only part of the data is staged here, so the metadata gates run light; the
     # rebuilt files were checked by the builders.
     run(sys.executable, str(ROOT / "tests" / "run_all.py"), env={**os.environ, "CI_LIGHT": "1"})
