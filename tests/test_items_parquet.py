@@ -37,6 +37,7 @@ COUNTRIES = {"cote-divoire", "dr-congo", "malawi", "nigeria", "uganda", "zambia"
 
 errors: list[str] = []
 checked = exempt = opened = 0
+seen: set[str] = set()
 
 
 def columns(rel: str) -> set[str] | None:
@@ -72,7 +73,9 @@ for path in sorted(BASE.rglob("collection.json")):
                 if names is not None:
                     same(f"{rel}/{a['href']}", names, documented)
     if rel in PER_COUNTRY:
-        ids = sorted(link["href"].split("/")[1] for link in items)
+        seen.add(rel)
+        ids = sorted(json.loads((path.parent / link["href"]).read_text())["id"]
+                     for link in items)
         if ids != sorted(COUNTRIES):
             errors.append(f"{rel}: links items {ids}, expected one per country")
     if not items:
@@ -135,6 +138,9 @@ for path in sorted(BASE.rglob("collection.json")):
                     if r["collection"] != want_coll or got != want_data:
                         errors.append(f"{f}: row {r['id']} has collection {r['collection']} "
                                       f"and data {got}, the item {want_coll} and {want_data}")
+
+for rel in sorted(PER_COUNTRY - seen):
+    errors.append(f"{rel}: collection missing")
 
 if errors:
     print("\n".join(f"error  {e}" for e in errors))
