@@ -43,7 +43,7 @@ WHERE bbox.xmin < 15.3 AND bbox.xmax > 15.3 AND bbox.ymin < -4.3 AND bbox.ymax >
 
 ## Files
 
-Each linked file has `file:size` from the publisher's bucket listing. `file:checksum` is an MD5 multihash (`d50110...`) where the object's S3 ETag is a plain MD5, and is absent where the ETag is multipart, because the bucket is in us-east-1 and this mirror did not read terabytes across regions to hash them.
+Each linked COG or GeoTIFF has `file:size` from the publisher's bucket listing. `file:checksum` is an MD5 multihash (`d50110...`) where the object's S3 ETag is a plain MD5, and is absent where the ETag is multipart, because the bucket is in us-east-1 and this mirror did not read terabytes across regions to hash them.
 
 | Partition | Tiles | Index file |
 |---|---:|---|
@@ -71,8 +71,30 @@ Each linked file has `file:size` from the publisher's bucket listing. `file:chec
 - **95th-percentile canopy height** (`styles/canopy-height.json`, default): From the overview, in bins of 0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more.
 - **Year of the earliest source image** (`styles/first-image-year.json`): Tile footprints coloured by the first year the acquisition-date raster holds inside the tile: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.
 
-The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The
-styles draw the overview COG and the footprint tiles this catalog hosts.
+The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The styles draw the overview COG and the footprint tiles this catalog hosts.
+
+## Index columns
+
+| Column | Type | Description |
+|---|---|---|
+| `type` | string | STAC object type, `Feature`. |
+| `stac_version` | string | `1.1.0`. |
+| `stac_extensions` | list<string> | The file and projection extensions. |
+| `id` | string | The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
+| `geometry` | geometry | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
+| `bbox` | struct<xmin, ymin, xmax, ymax> | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
+| `collection` | string | The collection id. |
+| `links` | list<struct> | One `collection` link to this collection's JSON. |
+| `title` | string | A readable name for the tile. |
+| `datetime` | timestamp | Null in this collection except where stated; the dates are in `start_datetime` and `end_datetime`. |
+| `start_datetime` | timestamp | Start of the dates the tile covers, UTC. |
+| `end_datetime` | timestamp | End of the dates the tile covers, UTC. |
+| `updated` | string | When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC. |
+| `proj:code` | string | CRS of the linked rasters. |
+| `quadkey` | string | The tile's Web Mercator quadkey, the publisher's file name. Its length is the zoom level. |
+| `gsd` | double | Pixel size of the linked rasters in metres (Web Mercator metres). |
+| `dated` | boolean | True where the tile has its own observation dates. False where it has none, and `start_datetime` and `end_datetime` hold the collection's whole span. |
+| `assets` | struct | `chm`: the canopy height GeoTIFF (Byte, metres). `mask`: the cloud-cover mask, where one exists. `observation-dates`: the publisher's GeoJSON of observation-date polygons, where one exists. Each has `href`, `type`, `roles`, `title`, `file:size` and, where known, `file:checksum`. |
 
 ## License and citation
 

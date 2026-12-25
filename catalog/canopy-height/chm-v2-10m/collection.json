@@ -126,7 +126,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection. See the collection README."
+      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",

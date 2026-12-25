@@ -65,8 +65,7 @@ GROUP BY country ORDER BY cells DESC;
 
 - **Modelled grid cells** (`styles/grid.json`, default): The overview: red where a cell has a modelled grid line.
 
-The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The
-styles draw the overview COG and the footprint tiles this catalog hosts.
+This catalog hosts the converted files itself, with CORS, so a web browser can read them. The styles draw the overview COG.
 
 ## License and citation
 

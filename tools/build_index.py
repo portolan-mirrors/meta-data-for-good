@@ -427,7 +427,7 @@ def build_chm_v1_downsampled(work: Path, out: Path) -> dict:
         span = span or dates.full
         props = {"title": f"CHMv1 1/4000 degree tile, {abs(int(lat))}°{'N' if lat >= 0 else 'S'} "
                           f"{abs(int(lon))}°{'E' if lon >= 0 else 'W'} (top-left corner)",
-                 "lat_top": lat, "lon_left": lon, "proj:code": "EPSG:4326",
+                 "lat_tile": lat, "lon_left": lon, "proj:code": "EPSG:4326",
                  "datetime": None, "start_datetime": span[0], "end_datetime": span[1],
                  "dated": dated, "updated": max(lst[k][2] for k in params.values())}
         assets = {p: {"href": f"{HTTPS}/{params[p]}", "type": TIFF, "roles": ["data"],
@@ -437,7 +437,7 @@ def build_chm_v1_downsampled(work: Path, out: Path) -> dict:
                       "stac_extensions": [FILE_EXT, PROJ_EXT], "id": iid, "collection": cid,
                       "geometry": box(b), "bbox": b, "properties": props,
                       "links": coll_link(path), "assets": assets})
-    parts = write_partitions(items, "lat_top", lambda r: f"{int(r['properties']['lat_top'])}",
+    parts = write_partitions(items, "lat_top", lambda r: f"{int(r['properties']['lat_tile'])}",
                              out, path, cid)
     return summarize(cid, items, parts, {
         "undated": sum(1 for i in items if not i["properties"]["dated"])})

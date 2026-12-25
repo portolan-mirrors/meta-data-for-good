@@ -164,7 +164,8 @@ COMMON_COLS = [
     ("type", "string", "STAC object type, `Feature`."),
     ("stac_version", "string", "`1.1.0`."),
     ("stac_extensions", "list<string>", "The file and projection extensions."),
-    ("id", "string", "The tile's id, unique in the collection. See the collection README."),
+    ("id", "string", "The tile's id, unique in the collection: its quadkey for the CHM "
+     "tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."),
     ("geometry", "geometry", "The tile footprint, a polygon in OGC:CRS84 longitude and latitude."),
     ("bbox", "struct<xmin, ymin, xmax, ymax>", "Bounding box of `geometry`, in degrees. Filter "
      "on it to skip row groups."),
@@ -397,7 +398,8 @@ def colls() -> dict[str, dict]:
                  "the queries."),
         "keywords": ["canopy height", "canopy cover", "forest", "CHMv1", "GeoTIFF", "GeoParquet"],
         "columns": cols(DATED_COL,
-            ("lat_top", "double", "Latitude of the tile's top edge, from the file name."),
+            ("lat_tile", "double", "Latitude of the tile's top edge, from the file name. The "
+             "partition key `lat_top` is the same value as an integer, in the path only."),
             ("lon_left", "double", "Longitude of the tile's left edge as the file name gives it. "
              "Seven tiles say 180; their footprint is written as 180 to 170 W."),
             ("assets", "struct", "One asset per statistic: `avg`, `median`, `p95`, `stdev` (cm), "
@@ -970,9 +972,8 @@ def coll_readme(cid: str, c: dict, coll: dict) -> str:
 
 {styles}
 
-The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The
-styles draw the overview COG and the footprint tiles this catalog hosts.
-
+{browser_note(c)}
+{columns_table(c)}
 ## License and citation
 
 CC BY 4.0, [legal code]({T.LICENSE_URL}). Attribute as "{coll['attribution']}".
@@ -980,6 +981,26 @@ CC BY 4.0, [legal code]({T.LICENSE_URL}). Attribute as "{coll['attribution']}".
 
 Contact for this catalog: {T.CONTACT}.
 """
+
+
+def browser_note(c: dict) -> str:
+    if c["group"] == "electrical-grid":
+        what = ("the cell PMTiles" if c["id"] == "grid-cells" else "the overview COG")
+        return ("This catalog hosts the converted files itself, with CORS, so a web browser "
+                f"can read them. The styles draw {what}.")
+    return ("The publisher's bucket sends no CORS headers, so a web browser cannot read its "
+            "files. The styles draw the overview COG and the footprint tiles this catalog "
+            "hosts.")
+
+
+def columns_table(c: dict) -> str:
+    """The index columns, for the tiled collections (the grid has its own sections)."""
+    if "columns" not in c:
+        return ""
+    rows = ["\n## Index columns\n", "| Column | Type | Description |", "|---|---|---|"]
+    for name, typ, desc in c["columns"]:
+        rows.append(f"| `{name}` | {typ} | {desc.replace('|', '\\|')} |")
+    return "\n".join(rows) + "\n"
 
 
 def cite_block(*lines: str) -> str:
@@ -1009,7 +1030,9 @@ def files_line(c: dict) -> str:
 
 
 def checksum_note(c: dict) -> str:
-    return ("Each linked file has `file:size` from the publisher's bucket listing. "
+    v2 = ("The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this "
+          "mirror read each one in full to convert it. " if c["id"] == "chm-v2" else "")
+    return (v2 + "Each linked COG or GeoTIFF has `file:size` from the publisher's bucket listing. "
             "`file:checksum` is an MD5 multihash (`d50110...`) where the object's S3 ETag is a "
             "plain MD5, and is absent where the ETag is multipart, because the bucket is in "
             "us-east-1 and this mirror did not read terabytes across regions to hash them.")

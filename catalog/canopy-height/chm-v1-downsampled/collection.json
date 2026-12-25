@@ -126,7 +126,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection. See the collection README."
+      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",
@@ -184,9 +184,9 @@
       "description": "True where the tile has its own observation dates. False where it has none, and `start_datetime` and `end_datetime` hold the collection's whole span."
     },
     {
-      "name": "lat_top",
+      "name": "lat_tile",
       "type": "double",
-      "description": "Latitude of the tile's top edge, from the file name."
+      "description": "Latitude of the tile's top edge, from the file name. The partition key `lat_top` is the same value as an integer, in the path only."
     },
     {
       "name": "lon_left",

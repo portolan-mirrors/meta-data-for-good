@@ -75,8 +75,8 @@
       ],
       "title": "Tile index partition lat_top=60 (STAC-GeoParquet)",
       "description": "One row per tile, 34 rows, with the tile's footprint, dates and the links to its files.",
-      "file:size": 44650,
-      "file:checksum": "122039ef5894a2ca1c987bece01426d51c6a47ebb2ac07e9dd8d831e12d13c56d6a0"
+      "file:size": 44652,
+      "file:checksum": "1220488aed47b0303a06d169ce79c440d8e153d9dbc0707e91fbec73e986b58eb82d"
     }
   }
 }

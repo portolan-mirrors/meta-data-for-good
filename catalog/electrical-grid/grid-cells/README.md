@@ -66,8 +66,7 @@ GROUP BY country ORDER BY cells DESC;
 - **Modelled grid cells** (`styles/cells.json`, default): Every cell in one red (#d62728), as in the thumbnail.
 - **Grid cells by country** (`styles/country.json`): Each cell coloured by country: Côte d'Ivoire (CIV), Democratic Republic of the Congo (COD), Malawi (MWI), Nigeria (NGA), Uganda (UGA), Zambia (ZMB).
 
-The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The
-styles draw the overview COG and the footprint tiles this catalog hosts.
+This catalog hosts the converted files itself, with CORS, so a web browser can read them. The styles draw the cell PMTiles.
 
 ## License and citation
 
