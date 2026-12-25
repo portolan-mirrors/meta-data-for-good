@@ -1,0 +1,17 @@
+# The build, sync and test tools, pinned to the versions the first build used.
+aiohttp==3.14.5
+boto3==1.45.8
+duckdb==2.0.1
+fsspec==2026.9.0
+geopandas==1.2.1
+numpy==2.5.5
+orjson==3.13.0
+pillow==13.0.0
+pmtiles==3.8.2
+pyarrow==27.0.0
+pyyaml==6.0.5
+rasterio==1.5.2
+requests==2.34.2
+rio-cogeo==7.0.4
+shapely==2.2.0
+stac-geoparquet==0.9.1

@@ -1,0 +1,245 @@
+name: Sync
+
+# Keeps the catalog current with Meta's bucket and the HDX record. See "How
+# this mirror stays current" in README.md and the docstring of tools/sync.py.
+#
+# probe:   lists the indexed prefixes (about 650 anonymous LIST requests) and
+#          reads the HDX record. Most weeks it ends here.
+# rebuild: only when a source changed. Rebuilds the changed collections, gates
+#          the result, and publishes data before metadata.
+# commit:  a separate job with contents: write and no cloud credentials
+#          commits the regenerated metadata and tools/upstream.json.
+# notice:  opens or comments on one issue when the publisher adds a product
+#          or version this catalog does not index.
+# report:  opens or comments on one issue when a run fails.
+
+on:
+  schedule:
+    # Weekly: the canopy height maps and HRSL are released a few times a year.
+    - cron: "41 6 * * 2"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Comma-separated collections to rebuild even if unchanged, e.g. hrsl-general,grid"
+        default: ""
+
+# One writer at a time: a sync never overlaps another sync.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      changed: ${{ steps.probe.outputs.changed }}
+      notices: ${{ steps.probe.outputs.notices }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Probe the publisher's bucket and the HDX record
+        id: probe
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          python -m pip install -r tools/requirements.txt
+          python3 tools/sync.py "$RUNNER_TEMP/work" --probe-only --force "$FORCE"
+          cp "$RUNNER_TEMP/work/notices.md" notices.md
+
+      - uses: actions/upload-artifact@v4
+        if: steps.probe.outputs.notices == 'true'
+        with:
+          name: notices
+          path: notices.md
+
+      # GitHub disables a schedule after 60 days with no repository activity.
+      # Re-enabling the workflow through the API keeps it alive without a commit.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable sync.yml --repo "${{ github.repository }}"
+
+  rebuild:
+    needs: probe
+    if: needs.probe.outputs.changed == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install the build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gdal-bin build-essential libsqlite3-dev zlib1g-dev
+          python -m pip install -r tools/requirements.txt 'rashid>=0.5.2,<0.6.0' pyflakes uv
+          uv tool install --python 3.12 geoparquet-io==1.8.0
+          npm install --global stac-node-validator@2.0.0
+          # v2.82.0 has no tag upstream (the newest tag is 2.79.0); pin its commit.
+          git clone -q https://github.com/felt/tippecanoe /tmp/tippecanoe
+          git -C /tmp/tippecanoe checkout -q a888304b19cf1ed144341a8218a9421f47248d4e
+          grep -q '"v2.82.0"' /tmp/tippecanoe/version.hpp
+          make -C /tmp/tippecanoe -j4 tippecanoe && sudo cp /tmp/tippecanoe/tippecanoe /usr/local/bin/
+
+      - name: Rebuild the changed collections
+        id: sync
+        env:
+          FORCE: ${{ inputs.force }}
+        run: python3 tools/sync.py "$RUNNER_TEMP/work" --force "$FORCE"
+
+      # The checked-in config publishes through data.source.coop with the
+      # maintainer's Source Cooperative login. CI writes the same objects
+      # through the bucket behind it, with the org-wide role.
+      - name: Point the publisher at the bucket behind Source Cooperative
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          sed -i 's#^write_prefix: .*#write_prefix: s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good#' catalog.publish.yaml
+          sed -i '/^profile:/d' catalog.publish.yaml
+
+      - name: Assume the Source Cooperative write role
+        if: steps.sync.outputs.changed == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      # Only what this run rebuilt, from tools/sync.py's hard-linked tree, and
+      # with --force: a rebuilt file can keep its size.
+      - name: Upload the rebuilt data, then the metadata
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          CHANGED_DIR: ${{ steps.sync.outputs.changed_dir }}
+        run: |
+          python3 tools/upload_data.py --confirm --force --data-dir "$CHANGED_DIR"
+          python3 tools/publish.py --confirm
+
+      # Straight after the publish, so a later failure cannot lose the
+      # metadata that now matches the bucket.
+      - name: Keep the regenerated metadata
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: synced-metadata
+          include-hidden-files: true
+          path: |
+            catalog/
+            tools/stats/
+            tools/upstream.json
+
+  commit:
+    needs: rebuild
+    if: needs.rebuild.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The artifact is the whole regenerated catalog/, so clearing the
+      # checkout's copy first lets a removed partition item leave git too.
+      - name: Clear the generated tree
+        run: rm -rf catalog
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: synced-metadata
+
+      - name: Commit what was published
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A catalog tools/stats tools/upstream.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(sync): update from the publisher's bucket (run ${{ github.run_id }})"
+          git push
+
+  # After the commit, so a failed check here leaves git matching the bucket.
+  verify:
+    needs: commit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Run the documented queries against the bucket
+        run: |
+          python -m pip install duckdb==2.0.1
+          python3 tests/test_queries.py
+
+  # A new product or version upstream is reported, never added automatically.
+  notice:
+    needs: probe
+    if: needs.probe.outputs.notices == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: notices
+
+      - name: Open or update the upstream-change issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --repo "${{ github.repository }}" --state open --label upstream-change \
+                --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "${{ github.repository }}" --body-file notices.md
+          else
+            gh label create upstream-change --repo "${{ github.repository }}" --force --color 0E8A16
+            gh issue create --repo "${{ github.repository }}" --label upstream-change \
+              --title "New prefixes in the publisher's bucket" --body-file notices.md
+          fi
+
+  report:
+    needs: [probe, rebuild, commit, verify]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the sync failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          n=$(gh issue list --repo "${{ github.repository }}" --state open --label sync-failure \
+                --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "${{ github.repository }}" --body "Failed again: $RUN"
+          else
+            gh label create sync-failure --repo "${{ github.repository }}" --force --color B60205
+            gh issue create --repo "${{ github.repository }}" --label sync-failure \
+              --title "Sync failed" --body "The weekly sync failed: $RUN"
+          fi
