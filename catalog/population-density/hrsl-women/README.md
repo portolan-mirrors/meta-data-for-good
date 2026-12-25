@@ -72,22 +72,22 @@ The publisher's bucket sends no CORS headers, so a web browser cannot read its f
 
 | Column | Type | Description |
 |---|---|---|
-| `type` | string | STAC object type, `Feature`. |
-| `stac_version` | string | `1.1.0`. |
-| `stac_extensions` | list<string> | The file and projection extensions. |
-| `id` | string | The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
-| `geometry` | geometry | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
-| `bbox` | struct<xmin, ymin, xmax, ymax> | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
-| `collection` | string | The collection id. |
-| `links` | list<struct> | One `collection` link to this collection's JSON. |
-| `title` | string | A readable name for the tile. |
-| `updated` | string | When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC. |
-| `proj:code` | string | CRS of the linked rasters. |
-| `datetime` | timestamp | When Meta released the tile's file (its S3 LastModified time). The population reference year is not given per file. |
-| `hrsl:version` | string | The HRSL release of the tile, from the file name: `1.1`, or `1.5.<n>` for the 1.5 updates. |
-| `lat_tile` | int | The latitude in the file name: the south edge of the 10-degree cell, before the publisher's trim to the data. |
-| `lon_tile` | int | The longitude in the file name: the west edge of the 10-degree cell. |
-| `assets` | struct | `data`: the COG (Float64, people per cell, nodata NaN). `csv`: the same cells as `latitude,longitude,<count>` rows, released in March 2023, where one exists. Each has `href`, `type`, `roles`, `title`, `file:size` and `file:checksum` (sha256 of the COG, md5 of the CSV where known). |
+| `type` | `string` | STAC object type, `Feature`. |
+| `stac_version` | `string` | `1.1.0`. |
+| `stac_extensions` | `list<string>` | The file and projection extensions. |
+| `id` | `string` | The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
+| `geometry` | `geometry` | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
+| `bbox` | `struct<xmin, ymin, xmax, ymax>` | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
+| `collection` | `string` | The collection id. |
+| `links` | `list<struct>` | One `collection` link to this collection's JSON. |
+| `title` | `string` | A readable name for the tile. |
+| `updated` | `string` | When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC. |
+| `proj:code` | `string` | CRS of the linked rasters. |
+| `datetime` | `timestamp` | When Meta released the tile's file (its S3 LastModified time). The population reference year is not given per file. |
+| `hrsl:version` | `string` | The HRSL release of the tile, from the file name: `1.1`, or `1.5.<n>` for the 1.5 updates. |
+| `lat_tile` | `int` | The latitude in the file name: the south edge of the 10-degree cell, before the publisher's trim to the data. |
+| `lon_tile` | `int` | The longitude in the file name: the west edge of the 10-degree cell. |
+| `assets` | `struct` | `data`: the COG (Float64, people per cell, nodata NaN). `csv`: the same cells as `latitude,longitude,<count>` rows, released in March 2023, where one exists. Each has `href`, `type`, `roles`, `title`, `file:size` and `file:checksum` (sha256 of the COG, md5 of the CSV where known). |
 
 ## License and citation
 

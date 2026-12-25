@@ -999,7 +999,7 @@ def columns_table(c: dict) -> str:
         return ""
     rows = ["\n## Index columns\n", "| Column | Type | Description |", "|---|---|---|"]
     for name, typ, desc in c["columns"]:
-        rows.append(f"| `{name}` | {typ} | {desc.replace('|', '\\|')} |")
+        rows.append(f"| `{name}` | `{typ}` | {desc.replace('|', '\\|')} |")
     return "\n".join(rows) + "\n"
 
 
