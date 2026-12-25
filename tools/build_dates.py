@@ -11,7 +11,10 @@ With --base, the rows of the tiles in --replace are dropped from the
 published partition BASE and the new rows are added: the sync rebuilds a
 partition from the tiles that changed and keeps the rest unchanged.
 
-    python tools/build_dates.py PARTS OUT [--only NN ...]
+Only each tile's active batch is read (tools/v2_batches.py), so a resumed
+or repeated conversion never doubles a tile's polygons.
+
+    python tools/build_dates.py PARTS OUT --listing WORK/listing/chm-v2.tsv [--only NN ...]
     python tools/build_dates.py PARTS OUT --only NN --base FILE --replace TILES.txt
 """
 from __future__ import annotations
@@ -21,17 +24,20 @@ import hashlib
 import json
 import subprocess
 import tempfile
+from collections import defaultdict
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.compute as pc
-import pyarrow.dataset as ds
 import pyarrow.parquet as pq
+
+from v2_batches import active, listing_etags
 
 GEO = {"version": "1.1.0", "primary_column": "geometry",
        "columns": {"geometry": {"encoding": "WKB",
                                 "geometry_types": ["Polygon", "MultiPolygon"]}}}
 COLS = ["tile", "acq_date", "geometry"]
+V2_META = "forests/v2/global/dinov3_global_chm_v2_ml3/metadata/"
 
 
 def write(table: pa.Table, dest: Path) -> dict:
@@ -64,33 +70,48 @@ def main() -> None:
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--base")
     ap.add_argument("--replace")
+    ap.add_argument("--listing", help="WORK/listing/chm-v2.tsv: use only batches at the "
+                                      "listed ETags")
     a = ap.parse_args()
-    files = sorted(Path(a.parts).glob("rows-*.parquet"))
-    dset = ds.dataset([str(f) for f in files], format="parquet") if files else None
-    prefixes = a.only or sorted({t[:2] for t in pc.unique(dset.to_table(columns=["tile"])["tile"])
-                                 .to_pylist()})
+    parts = Path(a.parts)
+    etags = listing_etags(Path(a.listing), V2_META) if a.listing else None
+    tags, _rows = active(parts, etags)
+    prefixes = a.only or sorted({t[:2] for t in tags})
+    by_tag: dict[str, list[str]] = defaultdict(list)
+    for tile, tag in tags.items():
+        if tile[:2] in prefixes:
+            by_tag[tag].append(tile)
+    # One pass over the batches: each batch's active rows, split by partition.
+    pieces: dict[str, list[pa.Table]] = defaultdict(list)
+    for tag, tiles in sorted(by_tag.items()):
+        t = pq.read_table(parts / f"rows-{tag}.parquet", columns=COLS)
+        t = t.filter(pc.is_in(t["tile"], pa.array(sorted(tiles), pa.string())))
+        for p in prefixes:
+            sel = t.filter(pc.starts_with(t["tile"], p))
+            if sel.num_rows:
+                pieces[p].append(sel)
     root = Path(a.out) / "canopy-height" / "chm-v2" / "dates"
-    stats = {}
+    out = Path(a.out).parent / "stats" / "chm-v2-dates.json"
+    stats = json.loads(out.read_text()) if out.exists() else {}
+    replace = set(Path(a.replace).read_text().split()) if a.replace else set()
     for p in prefixes:
-        tables = []
-        if dset is not None:
-            tables.append(dset.to_table(columns=COLS, filter=pc.starts_with(ds.field("tile"), p)))
+        tables = pieces.get(p, [])
         if a.base:
-            replace = set(Path(a.replace).read_text().split()) if a.replace else set()
             base = pq.read_table(a.base, columns=COLS)
             keep = pc.invert(pc.is_in(base["tile"], pa.array(sorted(replace), pa.string())))
             tables.insert(0, base.filter(keep))
-        table = pa.concat_tables([t.cast(tables[0].schema) for t in tables]) if tables else None
-        if table is None or table.num_rows == 0:
-            raise SystemExit(f"qk={p}: no rows left. Delete the partition from the bucket "
-                             "by hand and remove it from the stats.")
+        if not tables or sum(t.num_rows for t in tables) == 0:
+            # Every tile of the partition is gone: no file, and no stats entry.
+            # tools/sync.py stops before publishing until the bucket object is retired.
+            print(f"qk={p}: no rows left; partition dropped", flush=True)
+            stats.pop(p, None)
+            (root / f"qk={p}" / "acquisition-dates.parquet").unlink(missing_ok=True)
+            continue
+        table = pa.concat_tables([t.cast(tables[0].schema) for t in tables])
         stats[p] = write(table, root / f"qk={p}" / "acquisition-dates.parquet")
         print(p, stats[p], flush=True)
-    out = Path(a.out).parent / "stats" / "chm-v2-dates.json"
-    old = json.loads(out.read_text()) if out.exists() else {}
-    old.update(stats)
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(old, indent=1, sort_keys=True) + "\n")
+    out.write_text(json.dumps(stats, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":

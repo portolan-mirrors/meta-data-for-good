@@ -22,6 +22,9 @@ on:
       force:
         description: "Comma-separated collections to rebuild even if unchanged, e.g. hrsl-general,grid"
         default: ""
+      accept_removed:
+        description: "Partitions gone upstream whose bucket objects you deleted, e.g. chm-v2-dates:33"
+        default: ""
 
 # One writer at a time: a sync never overlaps another sync.
 concurrency:
@@ -109,7 +112,10 @@ jobs:
         id: sync
         env:
           FORCE: ${{ inputs.force }}
-        run: python3 tools/sync.py "$RUNNER_TEMP/work" --force "$FORCE"
+          ACCEPT_REMOVED: ${{ inputs.accept_removed }}
+        run: >-
+          python3 tools/sync.py "$RUNNER_TEMP/work" --force "$FORCE"
+          --accept-removed "$ACCEPT_REMOVED"
 
       # The checked-in config publishes through data.source.coop with the
       # maintainer's Source Cooperative login. CI writes the same objects
@@ -222,7 +228,6 @@ jobs:
           gh issue list --repo "${{ github.repository }}" --state all --label upstream-change \
             --json body,comments --jq '.[] | .body, (.comments[].body)' > seen.txt
           grep -vxF -f seen.txt notices.md > fresh.md || true
-          # Each notice line is reported on its own line, so compare line by line.
           [ -s fresh.md ] || exit 0
           n=$(gh issue list --repo "${{ github.repository }}" --state open --label upstream-change \
                 --json number --jq '.[0].number')

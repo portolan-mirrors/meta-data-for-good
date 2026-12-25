@@ -33,6 +33,7 @@ import numpy as np
 import rasterio
 from rasterio.enums import ColorInterp, Resampling
 from rasterio.transform import from_origin
+from rasterio.vrt import WarpedVRT
 
 HTTPS = "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com"
 WORKERS = 16
@@ -156,7 +157,11 @@ def chm_v1_overview(listing: Path, out: Path) -> None:
             left = b.left - 360 if b.left >= 180 else b.left
             if (round(left, 6), round(b.top, 6)) != pos[k] or src.width != 40000:
                 raise SystemExit(f"{k}: bounds {b} or size do not match the file name")
-            a = src.read(1, out_shape=(px, px), resampling=Resampling.average, masked=True)
+            # The files declare no nodata; the publisher's readme gives 65535. Declare it
+            # through a VRT so the averaging skips it.
+            with WarpedVRT(src, src_nodata=65535, nodata=65535) as vrt:
+                a = vrt.read(1, out_shape=(px, px), resampling=Resampling.average,
+                             masked=True)
             return k, a.astype(np.float32).filled(np.nan) / 100.0   # cm to m
 
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -225,7 +230,7 @@ def main() -> None:
             chm_v1_overview(listing / "chm-v1-downsampled.tsv",
                             out / "canopy-height/chm-v1/overview.tif")
         elif name.startswith("hrsl_"):
-            hrsl_overview(listing / "vrt" / f"{name}-latest.vrt", name,
+            hrsl_overview(listing.parent / "upstream" / "hrsl-cogs" / name / f"{name}-latest.vrt", name,
                           out / f"population-density/{name.replace('_', '-')}/overview.tif")
         else:
             raise SystemExit(f"unknown overview {name}")

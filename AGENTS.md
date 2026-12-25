@@ -80,18 +80,20 @@ Run memory-heavy steps under `systemd-run --user --scope -p MemoryMax=40G`.
 
 ```bash
 W=~/meta-data-for-good/work; PY=$W/.venv/bin/python; T=tools
-# Also needed: GDAL command-line tools, tippecanoe, gpio (geoparquet-io).
+# Also needed: GDAL command-line tools, tippecanoe, gpio (geoparquet-io), and for the
+# gates rashid and stac-node-validator (see .github/workflows/ci.yml).
 $PY $T/list_upstream.py $W/listing                     # listings + prefixes.json
 # CHMv2 observation dates (resumable)
 grep /metadata/ $W/listing/chm-v2.tsv | grep '\.geojson' | cut -f1-3 > $W/v2_metadata_listing.tsv
 $PY $T/convert_dates.py $W/v2_metadata_listing.tsv $W/v2dates --workers 24
-$PY $T/build_dates.py $W/v2dates/parts $W/publish
+$PY $T/build_dates.py $W/v2dates/parts $W/publish --listing $W/listing/chm-v2.tsv
 # HRSL: sha256 of the latest tiles and the VRTs
 $PY $T/hrsl_hash_list.py $W $W/hrsl/hash_listing.tsv
 $PY $T/hash_objects.py $W/hrsl/hash_listing.tsv $W/hrsl/sha256.tsv
 # CHMv1 acquisition dates: the COG the CHMv1 indexes read
 curl -fsS -o $W/v1/CHM_acquisition_date.tif --create-dirs \
   https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif
+mkdir -p $W/publish/canopy-height/chm-v1
 gdal_translate -of COG -co COMPRESS=ZSTD -co PREDICTOR=3 -co LEVEL=15 -co BLOCKSIZE=512 \
     -co OVERVIEW_RESAMPLING=NEAREST -co STATISTICS=YES \
     $W/v1/CHM_acquisition_date.tif $W/publish/canopy-height/chm-v1/acquisition-date.tif
@@ -106,6 +108,7 @@ $PY $T/build_grid.py $W $W/publish
 $PY $T/sync.py $W --record-only            # tools/upstream.json, synced.json, $W/state/_sync/
 $PY $T/record_assets.py $W $W/publish
 $PY $T/build_grid_index.py $W/publish && $PY $T/record_assets.py $W $W/publish
+$PY $T/icon.py
 $PY $T/make_catalog.py && $PY $T/make_thumbnails.py $W/publish && $PY $T/make_catalog.py
 MDFG_QUERY_LOCAL=1 $PY tests/run_all.py
 ```

@@ -36,10 +36,23 @@ for path in sorted(BASE.rglob("collection.json")):
     items = [link for link in coll["links"] if link["rel"] == "item"]
     if not items:
         exempt += 1
+        # A single-file table still has its documented columns checked.
+        if os.environ.get("MDFG_QUERY_LOCAL") == "1" and coll.get("table:columns"):
+            import pyarrow.parquet as pq
+            for a in coll["assets"].values():
+                if a["href"].endswith(".parquet") and "data" in a.get("roles", []):
+                    names = set(pq.read_schema(DATA / rel / a["href"]).names)
+                    documented = {c["name"] for c in coll["table:columns"]}
+                    if names != documented:
+                        errors.append(f"{rel}/{a['href']}: table:columns differ from the file: "
+                                      f"{sorted(documented ^ names)}")
+                    opened += 1
         continue
     checked += 1
     files = []
     if "partition:glob" in coll:
+        if not coll.get("table:columns"):
+            errors.append(f"{rel}: a partitioned index with no table:columns")
         if not coll["partition:glob"].endswith("/items.parquet"):
             errors.append(f"{rel}: partition:glob does not end in items.parquet")
         for link in items:

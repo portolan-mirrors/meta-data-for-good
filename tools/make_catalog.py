@@ -267,7 +267,7 @@ def colls() -> dict[str, dict]:
                       lambda v: f"Observation-date polygons, quadkeys {v} (GeoParquet)",
                       "One row per observation-date polygon of the tiles in this partition: "
                       "`tile`, `acq_date`, `geometry` (simplified, see the README), `bbox`.",
-                      lambda v: dates[v]),
+                      lambda v: dates.get(v)),
         },
         "thumb": (-60, -5, 50),
     }
@@ -557,6 +557,8 @@ def make_tiled(cid: str, c: dict) -> dict:
                            "file:size": p["file_size"], "file:checksum": p["file_checksum"]}}
         for akey, (href, typ, roles, title, desc, facts) in c.get("partition_assets", {}).items():
             fx = facts(v)
+            if fx is None:
+                continue  # no such file for this partition (all its tiles undated)
             assets[akey] = {"href": href(v), "type": typ, "roles": roles, "title": title(v),
                             "description": desc, "file:size": fx["file_size"],
                             "file:checksum": fx["file_checksum"]}

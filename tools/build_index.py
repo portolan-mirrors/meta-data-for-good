@@ -9,7 +9,7 @@ GeoJSON files and VRTs, the observation-date summaries (tools/convert_dates.py),
 the CHMv1 acquisition-date raster, and the HRSL sha256 digests
 (tools/hash_objects.py).
 
-    python tools/build_index.py WORK OUT [collection ...]
+    python tools/build_index.py WORK OUT [collection ...] [--v2-summaries=FILE]
 
 WORK holds listing/, upstream/, v2dates/, hrsl/sha256.tsv and
 publish/canopy-height/chm-v1/acquisition-date.tif. OUT is the staging tree
@@ -22,6 +22,7 @@ import calendar
 import datetime as dt
 import hashlib
 import json
+import math
 import re
 import sys
 import urllib.request
@@ -32,6 +33,8 @@ import pyarrow.parquet as pq
 import rasterio
 import rasterio.windows
 import stac_geoparquet.arrow as sga
+
+from v2_batches import active, listing_etags
 
 HTTPS = "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com"
 PUBLIC = "https://data.source.coop/portolan-mirrors/meta-data-for-good"
@@ -216,10 +219,12 @@ class V1Dates:
 
     def span(self, b: list[float]) -> tuple[str, str] | None:
         win = rasterio.windows.from_bounds(*b, transform=self.src.transform)
-        # Both ends from the unclipped window, then clipped to the raster.
-        r0, c0 = int(win.row_off), int(win.col_off)
-        r1 = int(round(win.row_off + win.height)) + 1
-        c1 = int(round(win.col_off + win.width)) + 1
+        # The pixels the tile touches: floor of the start, ceil of the exclusive end,
+        # both from the unclipped window, then clipped to the raster.
+        eps = 1e-9
+        r0, c0 = math.floor(win.row_off + eps), math.floor(win.col_off + eps)
+        r1 = math.ceil(win.row_off + win.height - eps)
+        c1 = math.ceil(win.col_off + win.width - eps)
         h, w = self.data.shape
         r0, c0, r1, c1 = max(r0, 0), max(c0, 0), min(r1, h), min(c1, w)
         if r0 >= r1 or c0 >= c1:
@@ -283,17 +288,16 @@ def build_chm_v1(work: Path, out: Path) -> dict:
         "tiles_etag": lst[V1 + "tiles.geojson"][1]})
 
 
+V2_SUMMARIES: Path | None = None  # set by --v2-summaries (tools/sync.py)
+
+
 def load_v2_dates(work: Path) -> dict[str, dict]:
-    """Per-tile date summaries: the merged state file tools/sync.py keeps, else the
-    conversion batches of a full build."""
-    state = work / "v2dates" / "state.parquet"
-    files = [state] if state.exists() else sorted(
-        (work / "v2dates" / "parts").glob("summary-*.parquet"))
-    out = {}
-    for f in files:
-        for r in pq.read_table(f).to_pylist():
-            out[r["tile"]] = r
-    return out
+    """Per-tile date summaries: the merged file tools/sync.py passes with
+    --v2-summaries, else each tile's active batch of a full build at the listed ETag."""
+    if V2_SUMMARIES is not None:
+        return {r["tile"]: r for r in pq.read_table(V2_SUMMARIES).to_pylist()}
+    etags = listing_etags(work / "listing" / "chm-v2.tsv", V2 + "metadata/")
+    return active(work / "v2dates" / "parts", etags)[1]
 
 
 def build_chm_v2(work: Path, out: Path) -> dict:
@@ -522,8 +526,13 @@ for _layer, (_cid, *_rest) in HRSL_LAYERS.items():
 
 
 def main() -> None:
-    work, out = Path(sys.argv[1]), Path(sys.argv[2])
-    names = sys.argv[3:] or list(BUILDERS)
+    global V2_SUMMARIES
+    args = sys.argv[1:]
+    for a in [x for x in args if x.startswith("--v2-summaries=")]:
+        V2_SUMMARIES = Path(a.split("=", 1)[1])
+        args.remove(a)
+    work, out = Path(args[0]), Path(args[1])
+    names = args[2:] or list(BUILDERS)
     (work / "stats").mkdir(exist_ok=True)
     for name in names:
         s = BUILDERS[name](work, out)
