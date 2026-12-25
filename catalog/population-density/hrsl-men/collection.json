@@ -12,7 +12,7 @@
   ],
   "id": "hrsl-men",
   "title": "High Resolution Settlement Layer: men",
-  "description": "An index of the 237 tiles of the [High Resolution Settlement Layer](https://registry.opendata.aws/dataforgood-fb-hrsl/) (HRSL) layer for men, by Meta and CIESIN: the estimated number of people in each 1 arc-second cell (about 30 m) where imagery shows buildings, as Float64 cloud-optimized GeoTIFFs of about 10 by 10 degrees in EPSG:4326. The rows are the tiles that the publisher's `hrsl_men-latest.vrt` mosaic lists, so each is the newest release of its area, and link each COG and its CSV where they sit in Meta's AWS bucket. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "description": "The estimated number of men in each 1 arc-second cell (about 30 m) where imagery shows buildings: the 237 newest Float64 COG tiles of this [HRSL](https://registry.opendata.aws/dataforgood-fb-hrsl/) layer by Meta and CIESIN, as `hrsl_men-latest.vrt` lists them, linked in Meta's AWS bucket with their CSVs. Read [AGENTS.md](AGENTS.md) for the queries.",
   "license": "CC-BY-4.0",
   "keywords": [
     "population",
@@ -127,7 +127,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
+      "description": "The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",
@@ -156,7 +156,7 @@
     },
     {
       "name": "updated",
-      "type": "string",
+      "type": "timestamp",
       "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
     },
     {

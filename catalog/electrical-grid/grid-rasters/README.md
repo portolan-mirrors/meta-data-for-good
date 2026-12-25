@@ -7,25 +7,7 @@
 
 The six zipped GeoTIFFs of Meta's modelled electrical distribution grid on [HDX](https://data.humdata.org/dataset/electricaldistributiongridmaps), one item per country, rewritten as cloud-optimized GeoTIFFs. A cell is 1 where the model places a medium-voltage line and nodata elsewhere.
 
-## What the data shows
-
-The [HDX record](https://data.humdata.org/dataset/electricaldistributiongridmaps) says: "Facebook has produced a model to help map global medium voltage (MV) grid infrastructure, i.e. the distribution lines which connect high-voltage transmission infrastructure to consumer-serving low-voltage distribution." Its methodology: "Building Electrical Grid Maps begins by taking monthly images from the VIIRS satellite, and creating a composite. We then apply a custom image processing filter to remove background and reflected light, and identify locations that consistently demonstrate night-time lighting. These then serve as a proxy for the existence of grid electricity. Using known electrical grids as templates based on data available from energydata.info, we employ a custom algorithm to connect the communities and infer grid paths based on their likelihood to follow roads, avoid water, and follow the shortest paths possible." And:
-"current model accuracy is approximately 70% when compared to existing ground-truthed data". The record adds: "This project is no longer active and has been carried forward by others, mostly at the World Bank." See [Gridfinder](https://gridfinder.org/).
-
-| Country | ISO | Cells |
-|---|---|---:|
-| Côte d'Ivoire | CIV | 22,856 |
-| Democratic Republic of the Congo | COD | 16,740 |
-| Malawi | MWI | 7,865 |
-| Nigeria | NGA | 56,637 |
-| Uganda | UGA | 10,243 |
-| Zambia | ZMB | 19,028 |
-
-Each CSV row is a point at the exact centre of a zoom-15 Bing Maps tile (the build checks
-every one), and `grid` is 1 in every row. The HDX record says "Resolution: geotiff is provided at Bing Tile Level 20", but the CSV
-file names say `_15` and the points sit on zoom-15 centres.
-
-The GeoTIFFs hold the same cells on a grid in degrees, 133,369 cells of 1 in all:
+## The rasters
 
 | Country | Columns × rows | Cells of 1 |
 |---|---|---:|
@@ -37,40 +19,27 @@ The GeoTIFFs hold the same cells on a grid in degrees, 133,369 cells of 1 in all
 | Zambia | 1043 × 900 | 19,028 |
 
 The GeoTIFFs on HDX have no CRS. Their grid matches the CSV coordinates in degrees, so the
-COGs declare EPSG:4326; the values (1, nodata -9999, Float32) are unchanged.
+COGs declare EPSG:4326; the values (1 on a modelled line, nodata -9999, Float32) are
+unchanged. They are a raster form of the same model output as `grid-cells`.
 
 ## Quickstart
 
-Cells per country:
+Count Malawi's grid cells with rasterio (the comment gives the output):
 
-```sql
-INSTALL httpfs; LOAD httpfs;
-SELECT country, count(*) AS cells
-FROM read_parquet('https://data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-cells/grid-cells.parquet')
-GROUP BY country ORDER BY cells DESC;
+```python
+import rasterio, numpy as np
+url = "https://data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-rasters/malawi/malawi.tif"
+with rasterio.open(url) as r:
+    print(r.crs, r.width, r.height, int(np.count_nonzero(r.read(1) == 1)))  # EPSG:4326 276 706 7865
 ```
-
-## Suitable uses
-
-- A first estimate of where medium-voltage lines run, for electrification and energy access
-  planning, where no utility data is open.
-
-## Not suitable for
-
-- Engineering or asset records: the lines are inferred from night lights and roads, with
-  about 70% accuracy by the publisher's estimate, and date from 2019.
 
 
 ## Styles
 
 - **Modelled grid cells** (`styles/grid.json`, default): The overview: red where a cell has a modelled grid line.
 
-This catalog hosts the converted files itself, with CORS, so a web browser can read them. The styles draw the overview COG.
+## License
 
-## License and citation
-
-CC BY 4.0, [legal code](https://creativecommons.org/licenses/by/4.0/legalcode). Attribute as "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0".
-Cite the HDX dataset, [Electrical Distribution Grid Maps](https://data.humdata.org/dataset/electricaldistributiongridmaps), by Data for Good at Meta (published as Facebook), and the model code at [many-to-many-dijkstra](https://github.com/facebookresearch/many-to-many-dijkstra).
-
-
-Contact for this catalog: nissim@radiant.earth.
+CC BY 4.0. Attribute as "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0". Cite the [HDX dataset](https://data.humdata.org/dataset/electricaldistributiongridmaps).
+The [Electrical distribution grid maps, six African countries](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+Contact: nissim@radiant.earth.

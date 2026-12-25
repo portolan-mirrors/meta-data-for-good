@@ -98,6 +98,7 @@
         "source"
       ],
       "title": "Nigeria: the zipped GeoTIFF on HDX",
+      "description": "The source of the COG, as HDX serves it.",
       "file:size": 60216,
       "file:checksum": "1220a8a3c55ff9dfcac6b6bbbe13faf309920b81a552c5a206f10f89f2a3a98568c6"
     }

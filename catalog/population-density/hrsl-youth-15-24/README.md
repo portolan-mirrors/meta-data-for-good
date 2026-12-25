@@ -5,60 +5,44 @@
 > Agents and scripts: read [AGENTS.md](AGENTS.md) first. Its queries were run against the
 > published files.
 
-An index of the 237 tiles of the [High Resolution Settlement Layer](https://registry.opendata.aws/dataforgood-fb-hrsl/) (HRSL) layer for youth aged 15 to 24, by Meta and CIESIN: the estimated number of people in each 1 arc-second cell (about 30 m) where imagery shows buildings, as Float64 cloud-optimized GeoTIFFs of about 10 by 10 degrees in EPSG:4326. The rows are the tiles that the publisher's `hrsl_youth_15_24-latest.vrt` mosaic lists, so each is the newest release of its area, and link each COG and its CSV where they sit in Meta's AWS bucket.
+The estimated number of youth aged 15 to 24 in each 1 arc-second cell (about 30 m) where imagery shows buildings: the 237 newest Float64 COG tiles of this [HRSL](https://registry.opendata.aws/dataforgood-fb-hrsl/) layer by Meta and CIESIN, as `hrsl_youth_15_24-latest.vrt` lists them, linked in Meta's AWS bucket with their CSVs.
 
-## What the data shows
+## This layer
 
-The [AWS registry entry](https://registry.opendata.aws/dataforgood-fb-hrsl/) describes HRSL: "Population data for a selection of countries, allocated to 1 arcsecond blocks and provided in a combination of CSV and Cloud-optimized GeoTIFF files. This refines CIESIN’s Gridded Population of the World using machine learning models on high-resolution worldwide Maxar satellite imagery. CIESIN population counts aggregated from worldwide census data are allocated to blocks where imagery appears to contain buildings." Cells with no
-building are NaN, not 0. See Meta's [methodology page](https://dataforgood.facebook.com/dfg/docs/methodology-high-resolution-population-density-maps).
+Each pixel is the estimated number of youth aged 15 to 24 in its 1 arc-second cell. [hrsl-general](../hrsl-general/README.md) is the total population; it also has the zonal-sum check against the CSVs. The CSV
+twin of each tile is under [`demographic_csvs/youth_15_24/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/youth_15_24/),
+and [`hrsl_youth_15_24-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_youth_15_24/hrsl_youth_15_24-latest.vrt) mosaics the 237 tiles
+indexed here.
 
-The publisher adds each new release of a tile beside the older ones (`v1/`, `v1.5/`) and
-lists releases in its [release feed](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/rss_feed.xml); `-latest.vrt` mosaics one file per
-area. The 237 rows here are the VRT's tiles. By
-release: 1.1 (81), 1.5.1 (36), 1.5.2 (35), 1.5.3 (22), 1.5.4 (30), 1.5.5 (15), 1.5.6 (5), 1.5.7 (6), 1.5.8 (3), 1.5.9 (1), 1.5.10 (3). 237 rows also link a CSV of the same cells.
+## New Caledonia, from the CSVs
 
-Every COG is hashed (sha256 in `file:checksum`).
+Cell values are fractions of a person: over New Caledonia's box, none of the 102,532 cells holds a whole young person aged 15 to 24, and the largest value is 0.98. The box is the one `hrsl-general` checks against its COGs.
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+SELECT count(*) AS cells, round(max(youth_15_24), 2) AS max_per_cell
+FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/youth_15_24/youth_15_24_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/youth_15_24/youth_15_24_lat_-20_lon_160.csv'])
+WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4;
+```
+
+<!-- This layer's stated total; the other figures are checked in their own layers.
+SELECT * FROM (SELECT round(sum(youth_15_24), 1) AS total FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/youth_15_24/youth_15_24_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/youth_15_24/youth_15_24_lat_-20_lon_160.csv'])
+  WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE total IS DISTINCT FROM 46561.9
+-->
 
 ## Quickstart
 
-The tile that holds Lagos, and its release:
+The tile that holds Mexico City, with its release and CSV:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
 SET s3_region = 'us-west-2';
 SELECT id, "hrsl:version", assets.data.href AS cog, assets.csv.href AS csv
 FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=*/items.parquet', hive_partitioning = true)
-WHERE bbox.xmin < 3.4 AND bbox.xmax > 3.4 AND bbox.ymin < 6.45 AND bbox.ymax > 6.45;
+WHERE bbox.xmin < -99.13 AND bbox.xmax > -99.13 AND bbox.ymin < 19.43 AND bbox.ymax > 19.43;
 ```
-
-## Files
-
-| Partition | Tiles | Index file |
-|---|---:|---|
-| `lat_south=-10` | 27 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=-10/items.parquet) |
-| `lat_south=-20` | 22 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=-20/items.parquet) |
-| `lat_south=-30` | 15 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=-30/items.parquet) |
-| `lat_south=-40` | 8 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=-40/items.parquet) |
-| `lat_south=-50` | 5 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=-50/items.parquet) |
-| `lat_south=-60` | 3 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=-60/items.parquet) |
-| `lat_south=0` | 25 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=0/items.parquet) |
-| `lat_south=10` | 27 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=10/items.parquet) |
-| `lat_south=20` | 26 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=20/items.parquet) |
-| `lat_south=30` | 22 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=30/items.parquet) |
-| `lat_south=40` | 22 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=40/items.parquet) |
-| `lat_south=50` | 18 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=50/items.parquet) |
-| `lat_south=60` | 11 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=60/items.parquet) |
-| `lat_south=70` | 6 | [items.parquet](https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-youth-15-24/index/lat_south=70/items.parquet) |
-
-## Suitable uses
-
-- Micro-planning for vaccination, cash transfers and disaster response, at settlement scale.
-- Weighting other data by where people live.
-
-## Not suitable for
-
-- Change over time: each area is one release, and releases differ in date by area.
-- Areas with no buildings visible in the imagery, which hold no people in these layers.
 
 
 ## Styles
@@ -66,35 +50,8 @@ WHERE bbox.xmin < 3.4 AND bbox.xmax > 3.4 AND bbox.ymin < 6.45 AND bbox.ymax > 6
 - **Youth aged 15 to 24 per km²** (`styles/density.json`, default): From the overview, in bins of under 10, 10-25, 25-50, 50-100, 100-250, 250-500, 500-1,000, 1,000-2,500 and 2,500 and more people per km².
 - **HRSL release of each tile** (`styles/release.json`): Tile footprints coloured by release: 1.1 (2021) or a 1.5 update (2021 to 2023).
 
-The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The styles draw the overview COG and the footprint tiles this catalog hosts.
+## License
 
-## Index columns
-
-| Column | Type | Description |
-|---|---|---|
-| `type` | `string` | STAC object type, `Feature`. |
-| `stac_version` | `string` | `1.1.0`. |
-| `stac_extensions` | `list<string>` | The file and projection extensions. |
-| `id` | `string` | The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
-| `geometry` | `geometry` | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
-| `bbox` | `struct<xmin, ymin, xmax, ymax>` | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
-| `collection` | `string` | The collection id. |
-| `links` | `list<struct>` | One `collection` link to this collection's JSON. |
-| `title` | `string` | A readable name for the tile. |
-| `updated` | `string` | When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC. |
-| `proj:code` | `string` | CRS of the linked rasters. |
-| `datetime` | `timestamp` | When Meta released the tile's file (its S3 LastModified time). The population reference year is not given per file. |
-| `hrsl:version` | `string` | The HRSL release of the tile, from the file name: `1.1`, or `1.5.<n>` for the 1.5 updates. |
-| `lat_tile` | `int` | The latitude in the file name: the south edge of the 10-degree cell, before the publisher's trim to the data. |
-| `lon_tile` | `int` | The longitude in the file name: the west edge of the 10-degree cell. |
-| `assets` | `struct` | `data`: the COG (Float64, people per cell, nodata NaN). `csv`: the same cells as `latitude,longitude,<count>` rows, released in March 2023, where one exists. Each has `href`, `type`, `roles`, `title`, `file:size` and `file:checksum` (sha256 of the COG, md5 of the CSV where known). |
-
-## License and citation
-
-CC BY 4.0, [legal code](https://creativecommons.org/licenses/by/4.0/legalcode). Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar".
-The [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks for this citation:
-
-> Meta and Center for International Earth Science Information Network - CIESIN - Columbia University. 2022. High Resolution Settlement Layer (HRSL). Source imagery for HRSL © 2016 Maxar.
-
-
-Contact for this catalog: nissim@radiant.earth.
+CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+Contact: nissim@radiant.earth.

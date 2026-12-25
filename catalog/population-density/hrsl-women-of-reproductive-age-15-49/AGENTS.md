@@ -1,26 +1,33 @@
 # Agent guide: High Resolution Settlement Layer: women of reproductive age, 15 to 49
 
-Every claim here is quoted from a source or measured from the data.
+- Counts women of reproductive age, 15 to 49 per 1 arc-second cell: Float64 COGs, EPSG:4326, NaN where there is no building.
+- `assets.csv` is the same tile as CSV, from `demographic_csvs/women_of_reproductive_age_15_49/`.
+- Over New Caledonia's box the CSVs hold 75,965.3 women of reproductive age, 15 to 49 (see README.md).
+- Related: `hrsl-general` holds the total population.
 
-- The index is STAC-GeoParquet, Hive-partitioned on `lat_south` (in the path only). Read all
-  partitions with the s3:// glob below; over HTTPS, name one partition at a time.
-- Each row is one publisher tile. Its files are in `assets.<key>.href` and stay in Meta's
-  bucket (`dataforgood-fb-data`, us-east-1, anonymous reads, no CORS).
-- Filter on `bbox` first: it skips row groups.
-- `datetime` is when Meta released the tile's file (its S3 LastModified time). It is not the population reference year, which the files do not give. There is no `start_datetime` or `end_datetime`.
-
-Count the rows of every partition:
+The tile over Addis Ababa:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
 SET s3_region = 'us-west-2';
-SELECT lat_south, count(*) AS tiles
+SELECT id, "hrsl:version", assets.data.href AS cog
 FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-women-of-reproductive-age-15-49/index/lat_south=*/items.parquet', hive_partitioning = true)
-GROUP BY lat_south ORDER BY lat_south;
+WHERE bbox.xmin < 38.74 AND bbox.xmax > 38.74 AND bbox.ymin < 9.03 AND bbox.ymax > 9.03;
 ```
 
-<!-- Every row links its data file(s), so a row without one disproves the claim.
-SELECT id FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-women-of-reproductive-age-15-49/index/lat_south=*/items.parquet') WHERE assets.data.href IS NULL
--->
+The New Caledonia figure, from this layer's CSVs:
 
-See [README.md](README.md) for the columns, quirks and more queries.
+```sql
+INSTALL httpfs; LOAD httpfs;
+SELECT round(100 * (SELECT sum(women_of_reproductive_age_15_49) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
+       / (SELECT sum(women) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS pct_of_women;
+```
+
+
+
+Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+[README.md](README.md).

@@ -32,32 +32,30 @@
       "source-layer": "tiles",
       "paint": {
         "fill-color": [
-          "case",
+          "step",
           [
-            "has",
-            "first_year"
-          ],
-          [
-            "step",
+            "coalesce",
             [
               "get",
               "first_year"
             ],
-            "#fde0c5",
-            2010,
-            "#c6dbef",
-            2015,
-            "#9ecae1",
-            2017,
-            "#6baed6",
-            2018,
-            "#3182bd",
-            2019,
-            "#08519c",
-            2020,
-            "#08306b"
+            0
           ],
-          "#bdbdbd"
+          "#bdbdbd",
+          1,
+          "#fde0c5",
+          2010,
+          "#c6dbef",
+          2015,
+          "#9ecae1",
+          2017,
+          "#6baed6",
+          2018,
+          "#3182bd",
+          2019,
+          "#08519c",
+          2020,
+          "#08306b"
         ],
         "fill-opacity": 0.75,
         "fill-outline-color": "rgba(0,0,0,0.25)"

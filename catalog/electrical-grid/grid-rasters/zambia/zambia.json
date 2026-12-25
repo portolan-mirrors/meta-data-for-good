@@ -98,6 +98,7 @@
         "source"
       ],
       "title": "Zambia: the zipped GeoTIFF on HDX",
+      "description": "The source of the COG, as HDX serves it.",
       "file:size": 30549,
       "file:checksum": "122035fec47d155049dbad7c965924288c501e1943e2e5791150322a87063e3fa33e"
     }

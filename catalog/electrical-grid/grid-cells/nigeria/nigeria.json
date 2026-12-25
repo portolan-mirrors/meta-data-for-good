@@ -85,6 +85,7 @@
         "source"
       ],
       "title": "Nigeria: the CSV on HDX",
+      "description": "The source of the GeoParquet, as HDX serves it.",
       "file:size": 1516416,
       "file:checksum": "1220d5fb9c9fb5f1e2292b0f53fec5cb2cbe12741d5b9a51b4d1214cd0c49bdb680d"
     }

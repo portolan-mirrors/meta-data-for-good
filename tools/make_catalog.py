@@ -46,10 +46,10 @@ HEIGHT_LEGEND = "0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more"
 POP_LEGEND = ("under 10, 10-25, 25-50, 50-100, 100-250, 250-500, 500-1,000, 1,000-2,500 "
               "and 2,500 and more people per km²")
 # Undated tiles have no first_year in the footprint tiles: drawn grey.
-YEAR_STEPS = ["case", ["has", "first_year"],
-              ["step", ["get", "first_year"], "#fde0c5", 2010, "#c6dbef", 2015, "#9ecae1",
-               2017, "#6baed6", 2018, "#3182bd", 2019, "#08519c", 2020, "#08306b"],
-              "#bdbdbd"]
+# A top-level step (so the browser can build a legend), with 0 for undated tiles.
+YEAR_STEPS = ["step", ["coalesce", ["get", "first_year"], 0], "#bdbdbd", 1, "#fde0c5",
+              2010, "#c6dbef", 2015, "#9ecae1", 2017, "#6baed6", 2018, "#3182bd", 2019,
+              "#08519c", 2020, "#08306b"]
 YEAR_LEGEND = ("before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, "
                "with grey for tiles with no observation date")
 
@@ -164,8 +164,9 @@ COMMON_COLS = [
     ("type", "string", "STAC object type, `Feature`."),
     ("stac_version", "string", "`1.1.0`."),
     ("stac_extensions", "list<string>", "The file and projection extensions."),
-    ("id", "string", "The tile's id, unique in the collection: its quadkey for the CHM "
-     "tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."),
+    ("id", "string", "The tile's id, unique in the collection: its quadkey for the "
+     "quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude "
+     "in the file name."),
     ("geometry", "geometry", "The tile footprint, a polygon in OGC:CRS84 longitude and latitude."),
     ("bbox", "struct<xmin, ymin, xmax, ymax>", "Bounding box of `geometry`, in degrees. Filter "
      "on it to skip row groups."),
@@ -176,7 +177,7 @@ COMMON_COLS = [
      "`start_datetime` and `end_datetime`."),
     ("start_datetime", "timestamp", "Start of the dates the tile covers, UTC."),
     ("end_datetime", "timestamp", "End of the dates the tile covers, UTC."),
-    ("updated", "string", "When the publisher last wrote the tile's main file (the S3 "
+    ("updated", "timestamp", "When the publisher last wrote the tile's main file (the S3 "
      "LastModified time of the object), UTC."),
     ("proj:code", "string", "CRS of the linked rasters."),
 ]
@@ -261,7 +262,8 @@ def colls() -> dict[str, dict]:
                       "polygon per quadkey tile, column `tile`."),
             "tiles-geojson": (f"{T.UP}/forests/v2/global/dinov3_global_chm_v2_ml3/tiles.geojson",
                               "application/geo+json", ["source"],
-                              "Tile footprints, the publisher's tiles.geojson", None),
+                              "Tile footprints, the publisher's tiles.geojson",
+                              "The source of tiles.parquet, in Meta's bucket (no CORS)."),
         },
         "partition_assets": {
             "dates": (lambda v: f"../dates/qk={v}/acquisition-dates.parquet", PARQUET, ["data"],
@@ -317,7 +319,9 @@ def colls() -> dict[str, dict]:
                       "The publisher's tile index converted with no change to any value: "
                       "`tile`, `source_children` (the 1 m tiles mosaicked into it), `url`."),
             "readme": (T.V2_10M_README, "text/markdown", ["metadata"],
-                       "The publisher's README for the 10 m derivative", None),
+                       "The publisher's README for the 10 m derivative",
+                       "How Meta derived the 10 m mean and p95 tiles from CHMv2, in Meta's "
+                       "bucket."),
         },
         "thumb": (20, 0, 60),
     }
@@ -370,16 +374,18 @@ def colls() -> dict[str, dict]:
             "acquisition-date-source": (
                 f"{T.UP}/forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif",
                 "image/tiff; application=geotiff", ["source"],
-                "Source image date, the publisher's stripped GeoTIFF", None),
+                "Source image date, the publisher's stripped GeoTIFF",
+                "The source of acquisition-date.tif, in Meta's bucket (no CORS)."),
             "tiles": ("tiles.parquet", PARQUET, ["metadata"],
                       "Tile footprints (GeoParquet, from the publisher's tiles.geojson)",
                       "The publisher's tile index converted with no change to any value: one "
                       "polygon per quadkey tile, column `tile`."),
             "tiles-geojson": (f"{T.UP}/forests/v1/alsgedi_global_v6_float/tiles.geojson",
                               "application/geo+json", ["source"],
-                              "Tile footprints, the publisher's tiles.geojson", None),
+                              "Tile footprints, the publisher's tiles.geojson",
+                              "The source of tiles.parquet, in Meta's bucket (no CORS)."),
         },
-        "thumb": (-55, -10, 60),
+        "thumb": (110, 0, 40),
     }
     out["chm-v1-downsampled"] = {
         "group": "canopy-height", "stats": v1d, "key": "lat_top",
@@ -419,7 +425,7 @@ def colls() -> dict[str, dict]:
                     f"Tile footprints coloured by the first year in the acquisition-date "
                     f"raster: {YEAR_LEGEND}.")],
         "extra_assets": {},
-        "thumb": (15, 5, 70),
+        "thumb": (-100, 45, 60),
     }
     for layer, (cid, csvtype, what) in HRSL.items():
         s = load(cid)
@@ -431,14 +437,12 @@ def colls() -> dict[str, dict]:
             "title": f"High Resolution Settlement Layer: {what}",
             "short": f"HRSL {what}",
             "summary": (f"{n(s['items'])} 10-degree COGs of {what} per 1 arc-second cell, "
-                        f"{tb(s['data_bytes'])}"),
-            "desc": (f"An index of the {n(s['items'])} tiles of the [High Resolution Settlement "
-                     f"Layer]({T.REG_HRSL}) (HRSL) layer for {what}, by Meta and CIESIN: the "
-                     "estimated number of people in each 1 arc-second cell (about 30 m) where "
-                     "imagery shows buildings, as Float64 cloud-optimized GeoTIFFs of about 10 "
-                     "by 10 degrees in EPSG:4326. The rows are the tiles that the publisher's "
-                     f"`{layer}-latest.vrt` mosaic lists, so each is the newest release of its "
-                     "area, and link each COG and its CSV where they sit in Meta's AWS bucket. "
+                        f"with a CSV of the same cells: {tb(s['data_bytes'])} of COGs and CSVs"),
+            "desc": (f"The estimated number of {what} in each 1 arc-second cell (about 30 m) "
+                     f"where imagery shows buildings: the {n(s['items'])} newest Float64 COG "
+                     f"tiles of this [HRSL]({T.REG_HRSL}) layer by Meta and CIESIN, as "
+                     f"`{layer}-latest.vrt` lists them, linked in Meta's AWS bucket with their "
+                     "CSVs. "
                      "Read [AGENTS.md](AGENTS.md) for the queries."),
             "keywords": ["population", "demographics", "settlements", "HRSL", "COG",
                          "GeoParquet", what],
@@ -901,6 +905,7 @@ def grid_cell_items(c: dict) -> list[tuple[str, dict]]:
                          **hosted(f"{path}/{cid}/{cid}.parquet")},
                 "source": {"href": src["url"], "type": "text/csv", "roles": ["source"],
                            "title": f"{v['name']}: the CSV on HDX",
+                           "description": "The source of the GeoParquet, as HDX serves it.",
                            "file:size": src["size"], "file:checksum": "1220" + src["sha256"]},
             },
         }
@@ -939,6 +944,7 @@ def grid_raster_items(c: dict) -> list[tuple[str, dict]]:
                          **hosted(rel)},
                 "source": {"href": src["url"], "type": "application/zip", "roles": ["source"],
                            "title": f"{v['name']}: the zipped GeoTIFF on HDX",
+                           "description": "The source of the COG, as HDX serves it.",
                            "file:size": src["size"], "file:checksum": "1220" + src["sha256"]},
             },
         }
@@ -971,36 +977,62 @@ def coll_readme(cid: str, c: dict, coll: dict) -> str:
 ## Styles
 
 {styles}
-
-{browser_note(c)}
 {columns_table(c)}
-## License and citation
+## License
 
-CC BY 4.0, [legal code]({T.LICENSE_URL}). Attribute as "{coll['attribution']}".
-{CITES[c['group']]}
-
-Contact for this catalog: {T.CONTACT}.
+CC BY 4.0. Attribute as "{coll['attribution']}". {OWN_CITE[c['group']](cid)}
+The [{GROUPS[c['group']]['title']}](../README.md) README covers the index layout{SHARED_COLS_NOTE}.
+Contact: {T.CONTACT}.
 """
 
 
-def browser_note(c: dict) -> str:
-    if c["group"] == "electrical-grid":
-        what = ("the cell PMTiles" if c["id"] == "grid-cells" else "the overview COG")
-        return ("This catalog hosts the converted files itself, with CORS, so a web browser "
-                f"can read them. The styles draw {what}.")
-    return ("The publisher's bucket sends no CORS headers, so a web browser cannot read its "
-            "files. The styles draw the overview COG and the footprint tiles this catalog "
-            "hosts.")
+SHARED_COLS_NOTE = ", the columns every collection shares, and the full citations"
+
+
+def shared_cols(gid: str, cs: dict) -> list[tuple]:
+    """The index columns every tiled collection of a group has, with the same text."""
+    lists = [cs[c]["columns"] for c in GROUPS[gid]["children"] if "columns" in cs[c]]
+    if not lists:
+        return []
+    common = set(lists[0]).intersection(*map(set, lists[1:]))
+    return [x for x in lists[0] if x in common]
+
+
+SHARED: dict[str, list[tuple]] = {}  # group -> its shared columns, set in main()
+
+
+def col_rows(cols_: list[tuple]) -> str:
+    rows = ["| Column | Type | Description |", "|---|---|---|"]
+    for name, typ, desc in cols_:
+        rows.append(f"| `{name}` | `{typ}` | {desc.replace('|', '\\|')} |")
+    return "\n".join(rows)
 
 
 def columns_table(c: dict) -> str:
-    """The index columns, for the tiled collections (the grid has its own sections)."""
+    """This collection's own index columns; the shared ones are in the group README."""
     if "columns" not in c:
         return ""
-    rows = ["\n## Index columns\n", "| Column | Type | Description |", "|---|---|---|"]
-    for name, typ, desc in c["columns"]:
-        rows.append(f"| `{name}` | `{typ}` | {desc.replace('|', '\\|')} |")
-    return "\n".join(rows) + "\n"
+    own = [x for x in c["columns"] if x not in SHARED.get(c["group"], [])]
+    if not own:
+        return ""
+    return f"\n## Columns of this index\n\nBesides the shared columns:\n\n{col_rows(own)}\n"
+
+
+def browser_note(gid: str) -> str:
+    if gid == "electrical-grid":
+        return ("This catalog hosts the converted files itself, with CORS, so a web browser "
+                "can read them.")
+    return ("The publisher's bucket sends no CORS headers, so a web browser cannot read its "
+            "files. The styles draw the overview COGs and the footprint tiles this catalog "
+            "hosts.")
+
+
+OWN_CITE = {
+    "canopy-height": lambda cid: ("Cite " + (f"[CHMv2]({T.V2_PAPER})" if cid.startswith("chm-v2")
+                                             else f"[CHMv1]({T.V1_ARXIV})") + "."),
+    "population-density": lambda cid: f"Cite HRSL as the [AWS registry entry]({T.REG_YAML_HRSL}) asks.",
+    "electrical-grid": lambda cid: f"Cite the [HDX dataset]({T.HDX}).",
+}
 
 
 def cite_block(*lines: str) -> str:
@@ -1223,11 +1255,117 @@ WHERE bbox.xmin <= -60 AND bbox.xmax > -60 AND bbox.ymin < -3 AND bbox.ymax >= -
 """
 
 
+HRSL_CITIES = {
+    "hrsl-general": ("Delhi", 77.21, 28.61),
+    "hrsl-men": ("Lagos", 3.4, 6.45),
+    "hrsl-women": ("Nairobi", 36.82, -1.29),
+    "hrsl-children-under-five": ("Dhaka", 90.41, 23.81),
+    "hrsl-youth-15-24": ("Mexico City", -99.13, 19.43),
+    "hrsl-elderly-60-plus": ("Rome", 12.5, 41.9),
+    "hrsl-women-of-reproductive-age-15-49": ("Addis Ababa", 38.74, 9.03),
+}
+
+
+def hrsl_layer(cid: str) -> tuple[str, str, str]:
+    """(layer, csv type, what it counts) of an HRSL collection."""
+    return next((k, v[1], v[2]) for k, v in HRSL.items() if v[0] == cid)
+
+
+NCL_BOX = "longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4"
+
+
+def ncl_csv(t: str) -> str:
+    """The two March 2023 CSV tiles of one layer that cover New Caledonia."""
+    return (f"read_csv(['{T.UP}/demographic_csvs/{t}/{t}_lat_-30_lon_160.csv',\n"
+            f"                '{T.UP}/demographic_csvs/{t}/{t}_lat_-20_lon_160.csv'])")
+
+
+def ncl_sum(t: str) -> str:
+    col = "population" if t == "population" else t
+    return f"(SELECT sum({col}) FROM {ncl_csv(t)}\n   WHERE {NCL_BOX})"
+
+
+# Measured over New Caledonia's box (the hrsl-general check): (people, prose, SQL, expected).
+HRSL_NCL = {
+    "hrsl-men": (
+        "144,734.3",
+        "Men and women add up to the total population: over New Caledonia's box,"
+        " 144,734.3 men and 140,756.7 women make the 285,491.0 people of "
+        "`hrsl-general`.",
+        lambda: (f"SELECT round({ncl_sum('men')}, 1) AS men,\n"
+                 f"       round({ncl_sum('women')}, 1) AS women,\n"
+                 f"       round({ncl_sum('population')}, 1) AS total"),
+        "men <> 144734.3 OR women <> 140756.7 OR round(men + women, 1) <> total"),
+    "hrsl-women": (
+        "140,756.7",
+        "A box around Nouméa (166.3 to 166.6 E, 22.35 to 22.15 S) holds 83,434.8 of the "
+        "140,756.7 women over New Caledonia's box, 59.3%.",
+        lambda: ("SELECT round(sum(women) FILTER (WHERE longitude BETWEEN 166.3 AND 166.6\n"
+                 "         AND latitude BETWEEN -22.35 AND -22.15), 1) AS noumea_box,\n"
+                 "       round(sum(women), 1) AS all_women\n"
+                 f"FROM {ncl_csv('women')}\nWHERE {NCL_BOX}"),
+        "noumea_box <> 83434.8"),
+    "hrsl-children-under-five": (
+        "23,028.2",
+        "The child-woman ratio, children under five per woman aged 15 to 49, is 0.303 over "
+        "New Caledonia's box (23,028.2 children, 75,965.3 women).",
+        lambda: (f"SELECT round({ncl_sum('children_under_five')}\n"
+                 f"       / {ncl_sum('women_of_reproductive_age_15_49')}, 3) AS child_woman_ratio"),
+        "child_woman_ratio <> 0.303"),
+    "hrsl-youth-15-24": (
+        "46,561.9",
+        "Cell values are fractions of a person: over New Caledonia's box, none of the 102,532 "
+        "cells holds a whole young person aged 15 to 24, and the largest value is 0.98.",
+        lambda: (f"SELECT count(*) AS cells, round(max(youth_15_24), 2) AS max_per_cell\n"
+                 f"FROM {ncl_csv('youth_15_24')}\nWHERE {NCL_BOX}"),
+        "cells <> 102532 OR max_per_cell <> 0.98"),
+    "hrsl-elderly-60-plus": (
+        "31,438.4",
+        "The ageing index, people aged 60 and over per child under five, is 1.365 over New "
+        "Caledonia's box (31,438.4 elderly, 23,028.2 children).",
+        lambda: (f"SELECT round({ncl_sum('elderly_60_plus')}\n"
+                 f"       / {ncl_sum('children_under_five')}, 3) AS ageing_index"),
+        "ageing_index <> 1.365"),
+    "hrsl-women-of-reproductive-age-15-49": (
+        "75,965.3",
+        "Women aged 15 to 49 are 54.0% of all women over New Caledonia's box (75,965.3 of "
+        "140,756.7).",
+        lambda: (f"SELECT round(100 * {ncl_sum('women_of_reproductive_age_15_49')}\n"
+                 f"       / {ncl_sum('women')}, 1) AS pct_of_women"),
+        "pct_of_women <> 54.0"),
+}
+
+
+def hrsl_ncl_section(cid: str) -> str:
+    people, prose, sql, _bad = HRSL_NCL[cid]
+    q = sql()
+    t = hrsl_layer(cid)[1]
+    total = people.replace(",", "")
+    return f"""
+## New Caledonia, from the CSVs
+
+{prose} The box is the one `hrsl-general` checks against its COGs.
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+{q};
+```
+
+<!-- This layer's stated total; the other figures are checked in their own layers.
+SELECT * FROM (SELECT round(sum({t}), 1) AS total FROM {ncl_csv(t)}
+  WHERE {NCL_BOX}) WHERE total IS DISTINCT FROM {total}
+-->
+"""
+
+
 def sec_hrsl(cid: str, c: dict) -> str:
     s = c["stats"]
-    vers = ", ".join(f"{v} ({k})" for v, k in sorted(s["versions"].items(),
-                                                       key=lambda kv: [int(x) for x in kv[0].split(".")]))
+    layer, csvtype, what = hrsl_layer(cid)
+    city, x, y = HRSL_CITIES[cid]
     general = cid == "hrsl-general"
+    split = ("The six other layers split this total by sex and age." if general else
+             "[hrsl-general](../hrsl-general/README.md) is the total population; it also has "
+             "the zonal-sum check against the CSVs.")
     check = f"""
 ## Check: a zonal sum against the CSV
 
@@ -1275,7 +1413,44 @@ SELECT * FROM (
   FROM read_csv('{T.UP}/csv/month=2019-06/country=NCL/type=total_population/NCL_total_population.csv.gz'))
 WHERE cells <> 104920 OR people IS DISTINCT FROM 263118
 -->
-""" if general else ""
+""" if general else hrsl_ncl_section(cid)
+    return f"""## This layer
+
+Each pixel is the estimated number of {what} in its 1 arc-second cell. {split} The CSV
+twin of each tile is under [`demographic_csvs/{csvtype}/`]({T.UP}/demographic_csvs/{csvtype}/),
+and [`{layer}-latest.vrt`]({T.UP}/{s['vrt']['key']}) mosaics the {n(s['items'])} tiles
+indexed here.
+{check}
+## Quickstart
+
+The tile that holds {city}, with its release and CSV:
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+SET s3_region = 'us-west-2';
+SELECT id, "hrsl:version", assets.data.href AS cog, assets.csv.href AS csv
+FROM read_parquet('{T.S3}/population-density/{cid}/index/lat_south=*/items.parquet', hive_partitioning = true)
+WHERE bbox.xmin < {x} AND bbox.xmax > {x} AND bbox.ymin < {y} AND bbox.ymax > {y};
+```
+"""
+
+
+def hrsl_group_text(cs: dict) -> str:
+    """What every HRSL layer shares: the releases, the partitions, the uses."""
+    c = cs["hrsl-general"]
+    s = c["stats"]
+    vers = ", ".join(f"{v} ({k})" for v, k in sorted(
+        s["versions"].items(), key=lambda kv: [int(x) for x in kv[0].split(".")]))
+    same = all(cs[k]["stats"]["versions"] == s["versions"]
+               and {p: q["rows"] for p, q in cs[k]["stats"]["partitions"].items()}
+               == {p: q["rows"] for p, q in s["partitions"].items()}
+               for k in GROUPS["population-density"]["children"])
+    rows = ["| Partition | Tiles |", "|---|---:|"] + [
+        f"| `lat_south={v}` | {n(p['rows'])} |" for v, p in sorted(
+            s["partitions"].items(), key=lambda kv: int(kv[0]))]
+    layout = ("All seven layers have the same tiles, releases and partitions:" if same else
+              "Releases and partitions of `hrsl-general` (the other layers differ; see their "
+              "collection JSON):")
     return f"""## What the data shows
 
 The [AWS registry entry]({T.REG_HRSL}) describes HRSL: "{T.HRSL_DESC}" Cells with no
@@ -1283,26 +1458,12 @@ building are NaN, not 0. See Meta's [methodology page]({T.HRSL_METHOD}).
 
 The publisher adds each new release of a tile beside the older ones (`v1/`, `v1.5/`) and
 lists releases in its [release feed]({T.HRSL_RSS}); `-latest.vrt` mosaics one file per
-area. The {n(s['items'])} rows here are the VRT's tiles. By
-release: {vers}. {n(s['csv_assets'])} rows also link a CSV of the same cells.
+area, and each layer indexes that VRT's tiles. Every COG is hashed (sha256 in
+`file:checksum`). {layout} {n(s['items'])} tiles, by release {vers}.
 
-Every COG is hashed (sha256 in `file:checksum`).
-{check}
-## Quickstart
+{chr(10).join(rows)}
 
-The tile that holds Lagos, and its release:
-
-```sql
-INSTALL httpfs; LOAD httpfs;
-SET s3_region = 'us-west-2';
-SELECT id, "hrsl:version", assets.data.href AS cog, assets.csv.href AS csv
-FROM read_parquet('{T.S3}/population-density/{cid}/index/lat_south=*/items.parquet', hive_partitioning = true)
-WHERE bbox.xmin < 3.4 AND bbox.xmax > 3.4 AND bbox.ymin < 6.45 AND bbox.ymax > 6.45;
-```
-
-## Files
-
-{files_line(c)}
+Each partition's index is `<layer>/index/lat_south=<N>/items.parquet`.
 
 ## Suitable uses
 
@@ -1316,45 +1477,11 @@ WHERE bbox.xmin < 3.4 AND bbox.xmax > 3.4 AND bbox.ymin < 6.45 AND bbox.ymax > 6
 """
 
 
-def sec_grid(cid: str, c: dict) -> str:
-    g = load("grid")
-    per = g["cells"]["per_country"]
-    names = {v["iso"]: v["name"] for v in g["rasters"]["countries"].values()}
-    table = "\n".join(f"| {names[i]} | {i} | {n(per[i])} |" for i in sorted(per))
-    rasters = "\n".join(f"| {v['name']} | {v['shape'][1]} × {v['shape'][0]} | {n(v['cells'])} |"
-                        for _s, _c, v in GRID_ORDER(g["rasters"]["countries"]))
+def grid_group_text() -> str:
     return f"""## What the data shows
 
 The [HDX record]({T.HDX}) says: "{T.GRID_NOTES}" Its methodology: "{T.GRID_METHOD}" And:
 "{T.GRID_ACCURACY}". The record adds: "{T.GRID_CAVEAT}" See [Gridfinder]({T.GRIDFINDER}).
-
-| Country | ISO | Cells |
-|---|---|---:|
-{table}
-
-Each CSV row is a point at the exact centre of a zoom-15 Bing Maps tile (the build checks
-every one), and `grid` is 1 in every row. The HDX record says "{T.GRID_RES}", but the CSV
-file names say `_15` and the points sit on zoom-15 centres.
-
-The GeoTIFFs hold the same cells on a grid in degrees, {n(sum(v['cells'] for v in g['rasters']['countries'].values()))} cells of 1 in all:
-
-| Country | Columns × rows | Cells of 1 |
-|---|---|---:|
-{rasters}
-
-The GeoTIFFs on HDX have no CRS. Their grid matches the CSV coordinates in degrees, so the
-COGs declare EPSG:4326; the values (1, nodata -9999, Float32) are unchanged.
-
-## Quickstart
-
-Cells per country:
-
-```sql
-INSTALL httpfs; LOAD httpfs;
-SELECT country, count(*) AS cells
-FROM read_parquet('{T.PUBLIC}/electrical-grid/grid-cells/grid-cells.parquet')
-GROUP BY country ORDER BY cells DESC;
-```
 
 ## Suitable uses
 
@@ -1368,57 +1495,171 @@ GROUP BY country ORDER BY cells DESC;
 """
 
 
-SECTIONS = {"chm-v2": sec_chm_v2, "chm-v2-10m": sec_chm_v2_10m, "chm-v1": sec_chm_v1,
-            "chm-v1-downsampled": sec_chm_v1d, "population-density": sec_hrsl,
-            "electrical-grid": sec_grid}
+def sec_grid(cid: str, c: dict) -> str:
+    g = load("grid")
+    if cid == "grid-cells":
+        per = g["cells"]["per_country"]
+        names = {v["iso"]: v["name"] for v in g["rasters"]["countries"].values()}
+        table = "\n".join(f"| {names[i]} | {i} | {n(per[i])} |" for i in sorted(per))
+        return f"""## The cells
+
+| Country | ISO | Cells |
+|---|---|---:|
+{table}
+
+Each CSV row is a point at the exact centre of a zoom-15 Bing Maps tile (the build checks
+every one), and `grid` is 1 in every row. The HDX record says "{T.GRID_RES}", but the CSV
+file names say `_15` and the points sit on zoom-15 centres. `grid-cells.parquet` holds every
+country; each country item links its own file.
+
+## Quickstart
+
+Cells per country:
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+SELECT country, count(*) AS cells
+FROM read_parquet('{T.PUBLIC}/electrical-grid/grid-cells/grid-cells.parquet')
+GROUP BY country ORDER BY cells DESC;
+```
+"""
+    countries = g["rasters"]["countries"]
+    rasters = "\n".join(f"| {v['name']} | {v['shape'][1]} × {v['shape'][0]} | {n(v['cells'])} |"
+                        for _s, _c, v in GRID_ORDER(countries))
+    mw = countries["malawi"]
+    return f"""## The rasters
+
+| Country | Columns × rows | Cells of 1 |
+|---|---|---:|
+{rasters}
+
+The GeoTIFFs on HDX have no CRS. Their grid matches the CSV coordinates in degrees, so the
+COGs declare EPSG:4326; the values (1 on a modelled line, nodata -9999, Float32) are
+unchanged. They are a raster form of the same model output as `grid-cells`.
+
+## Quickstart
+
+Count Malawi's grid cells with rasterio (the comment gives the output):
+
+```python
+import rasterio, numpy as np
+url = "{T.PUBLIC}/electrical-grid/grid-rasters/malawi/malawi.tif"
+with rasterio.open(url) as r:
+    print(r.crs, r.width, r.height, int(np.count_nonzero(r.read(1) == 1)))  # EPSG:4326 {mw['shape'][1]} {mw['shape'][0]} {mw['cells']}
+```
+"""
 
 
-REQUIRED_ASSETS = {"chm-v2": ["chm"], "chm-v2-10m": ["mean", "p95"], "chm-v1": ["chm"],
-                   "chm-v1-downsampled": list(("avg", "median", "p95", "stdev", "cover",
-                                               "cover5m", "count", "count5m", "clouds"))}
+AG_FACTS = {
+    "chm-v2": [
+        "Rasters: Byte COGs of canopy height in metres, EPSG:3857, `gsd` 1.19 m.",
+        "Observation dates: `acquisition_dates` per row; the polygons are in "
+        "`dates/qk=<NN>/acquisition-dates.parquet`, whose `tile` is the index `id` and `NN` "
+        "its first two digits.",
+        "Related: `chm-v2-10m`, whose `id` is the first seven digits of a CHMv2 quadkey.",
+    ],
+    "chm-v2-10m": [
+        "Rasters: two COGs per row, `assets.mean` and `assets.p95`, EPSG:3857, `gsd` 9.55 m.",
+        "`id` is a zoom-7 quadkey; the CHMv2 tiles inside it have quadkeys that start with it.",
+        "Related: `chm-v2`, the 1 m tiles these were derived from.",
+    ],
+    "chm-v1": [
+        "Rasters: Byte GeoTIFFs of canopy height in metres, EPSG:3857, `gsd` 1.19 m, stripped "
+        "(not cloud-optimized): a window read costs one request per row.",
+        "`assets.mask` is the cloud mask, false where the source image was cloudy.",
+        "Tile dates come from the acquisition-date raster, hosted as the collection asset "
+        "`acquisition-date`.",
+        "Related: `chm-v1-downsampled` summarises these tiles; `chm-v2` supersedes them.",
+    ],
+    "chm-v1-downsampled": [
+        "Rasters: one stripped uint16 GeoTIFF per statistic, nodata 65535, EPSG:4326, "
+        "1/4000 degree.",
+        "The partition key `lat_top` is the top-edge latitude (path only); the `lat_tile` "
+        "column holds the same value.",
+        "Related: `chm-v1`, the 1 m tiles these statistics summarise.",
+    ],
+}
 
 
 def coll_agents(cid: str, c: dict) -> str:
     path = f"{c['group']}/{cid}"
     if c["group"] == "electrical-grid":
         if cid == "grid-cells":
-            q = f"""```sql
+            q = f"""- CRS: OGC:CRS84. Join key: `quadkey` (zoom 15); `country` is ISO 3166-1 alpha-3.
+
+```sql
 INSTALL httpfs; LOAD httpfs;
 SELECT country, quadkey FROM read_parquet('{T.PUBLIC}/{path}/grid-cells.parquet')
 WHERE bbox.xmin < 7.5 AND bbox.xmax > 7.4 AND bbox.ymin < 9.1 AND bbox.ymax > 9.0;
 ```
 
-<!-- Every CSV row has grid = 1, so a row with another value disproves the claim.
+<!-- Every CSV row has grid = 1; any other value disproves the claim.
 SELECT grid FROM read_parquet('{T.PUBLIC}/{path}/grid-cells.parquet') WHERE grid <> 1
 -->"""
         else:
-            q = f"""```sql
+            q = f"""- CRS: EPSG:4326, assigned by this mirror (the source GeoTIFFs declare none).
+- Values: 1 on a modelled line, nodata -9999, Float32. `country` is ISO 3166-1 alpha-3.
+
+```sql
 INSTALL httpfs; LOAD httpfs;
 SELECT id, assets.data.href FROM read_parquet('{T.PUBLIC}/{path}/items.parquet') ORDER BY id;
 ```"""
         return f"""# Agent guide: {c['title']}
 
-Every claim here is quoted from a source or measured from the data.
-
-- CRS: OGC:CRS84 for the GeoParquet; EPSG:4326 for the COGs (assigned by this mirror; the
-  source GeoTIFFs declare none).
-- Join key: `quadkey` (zoom 15) in the cells; `country` (ISO 3166-1 alpha-3) everywhere.
-- The data is a 2019 model output, not a utility record.
-
 {q}
+
+Shared notes for the grid: [../AGENTS.md](../AGENTS.md).
 """
     key = c["key"]
     s3glob = f"{T.S3}/{path}/index/{key}=*/items.parquet"
     required = REQUIRED_ASSETS.get(cid, ["data"])
     missing = " OR ".join(f"assets.{a}.href IS NULL" for a in required)
+    check = f"""<!-- Every row links its data file(s), so a row without one disproves the claim.
+SELECT id FROM read_parquet('{s3glob}') WHERE {missing}
+-->"""
+    if c["group"] == "population-density" and cid != "hrsl-general":
+        check = ""  # each layer's README has its own claim check
     if c["group"] == "population-density":
-        time_note = ("- `datetime` is when Meta released the tile's file (its S3 LastModified "
-                     "time). It is not the population reference year, which the files do not "
-                     "give. There is no `start_datetime` or `end_datetime`.")
+        layer, csvtype, what = hrsl_layer(cid)
+        city, x, y = HRSL_CITIES[cid]
+        facts = [f"Counts {what} per 1 arc-second cell: Float64 COGs, EPSG:4326, NaN where "
+                 "there is no building.",
+                 f"`assets.csv` is the same tile as CSV, from `demographic_csvs/{csvtype}/`.",
+                 "Over New Caledonia's box the CSVs hold "
+                 + ("285,491.0 people, as the COGs do" if cid == "hrsl-general" else
+                    f"{HRSL_NCL[cid][0]} {what}") + " (see README.md).",
+                 "Related: " + ("the six other layers split this total by sex and age."
+                                if cid == "hrsl-general" else
+                                "`hrsl-general` holds the total population.")]
+        q = f"""The tile over {city}:
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+SET s3_region = 'us-west-2';
+SELECT id, "hrsl:version", assets.data.href AS cog
+FROM read_parquet('{s3glob}', hive_partitioning = true)
+WHERE bbox.xmin < {x} AND bbox.xmax > {x} AND bbox.ymin < {y} AND bbox.ymax > {y};
+```"""
+        if cid in HRSL_NCL:
+            q += f"""
+
+The New Caledonia figure, from this layer's CSVs:
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+{HRSL_NCL[cid][2]()};
+```"""
     else:
-        time_note = ("- `datetime` is null; use `start_datetime` and `end_datetime`, the span of "
-                     "the source image dates. Where `dated` is false the tile has no "
-                     "observation date and carries the collection's whole span.")
+        facts = AG_FACTS[cid]
+        q = f"""Rows per partition (`{key}`):
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+SET s3_region = 'us-west-2';
+SELECT {key}, count(*) AS tiles
+FROM read_parquet('{s3glob}', hive_partitioning = true)
+GROUP BY {key} ORDER BY {key};
+```"""
     extra = ""
     if cid == "chm-v2":
         extra = f"""
@@ -1432,39 +1673,57 @@ FROM read_parquet('{T.S3}/{path}/dates/qk=*/acquisition-dates.parquet')
 GROUP BY acq_date ORDER BY polygons DESC LIMIT 5;
 ```
 """
+    bullets = "\n".join(f"- {f}" for f in facts)
     return f"""# Agent guide: {c['title']}
 
-Every claim here is quoted from a source or measured from the data.
+{bullets}
 
-- The index is STAC-GeoParquet, Hive-partitioned on `{key}` (in the path only). Read all
-  partitions with the s3:// glob below; over HTTPS, name one partition at a time.
-- Each row is one publisher tile. Its files are in `assets.<key>.href` and stay in Meta's
-  bucket (`dataforgood-fb-data`, us-east-1, anonymous reads, no CORS).
-- Filter on `bbox` first: it skips row groups.
-{time_note}
+{q}
 
-Count the rows of every partition:
-
-```sql
-INSTALL httpfs; LOAD httpfs;
-SET s3_region = 'us-west-2';
-SELECT {key}, count(*) AS tiles
-FROM read_parquet('{s3glob}', hive_partitioning = true)
-GROUP BY {key} ORDER BY {key};
-```
-
-<!-- Every row links its data file(s), so a row without one disproves the claim.
-SELECT id FROM read_parquet('{s3glob}') WHERE {missing}
--->
+{check}
 {extra}
-See [README.md](README.md) for the columns, quirks and more queries.
+Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+[README.md](README.md).
 """
+
+
+GROUP_KEYS = {"canopy-height": "`qk`, the first two quadkey digits, or `lat_top` for "
+                              "chm-v1-downsampled",
+              "population-density": "`lat_south`, the tile's south edge"}
+GROUP_TIME = {
+    "canopy-height": ("`datetime` is null; use `start_datetime` and `end_datetime`, the span "
+                      "of the source image dates. Where `dated` is false the tile has no "
+                      "observation date and carries the collection's whole span."),
+    "population-density": ("`datetime` is when Meta released the tile's file (its S3 "
+                           "LastModified time). It is not the population reference year, "
+                           "which the files do not give. There is no `start_datetime` or "
+                           "`end_datetime`."),
+}
 
 
 def group_docs(gid: str, g: dict, children: dict) -> tuple[str, str]:
     rows = "\n".join(f"| [{children[c]['title']}]({browser(f'{gid}/{c}/collection.json')}) | "
                      f"{children[c]['summary']} | [README]({c}/README.md) · "
                      f"[agent guide]({c}/AGENTS.md) |" for c in g["children"])
+    layout = ""
+    if gid in GROUP_TIME:
+        layout = f"""
+## Index layout
+
+Each collection indexes the publisher's tiles as STAC-GeoParquet, Hive-partitioned on a key
+that is in the path only ({GROUP_KEYS[gid]}). Each row is one tile; its files are in `assets.<key>.href` and stay in Meta's bucket
+(`dataforgood-fb-data`, us-east-1, anonymous range reads). {GROUP_TIME[gid]}
+
+{browser_note(gid)}
+
+## Index columns
+
+The columns every collection here shares (each collection README lists its own):
+
+{col_rows(SHARED[gid])}
+"""
+    extra = {"population-density": hrsl_group_text(children),
+             "electrical-grid": grid_group_text() + f"\n{browser_note(gid)}\n"}.get(gid, "")
     readme = f"""# {g['title']}
 
 {nav_line(f'{gid}/catalog.json')}
@@ -1476,7 +1735,11 @@ def group_docs(gid: str, g: dict, children: dict) -> tuple[str, str]:
 | Collection | Holds | Docs |
 |---|---|---|
 {rows}
+{layout}
+{extra}
+## License and citation
 
+CC BY 4.0, [legal code]({T.LICENSE_URL}).
 {CITES[gid]}
 """
     choose = {
@@ -1489,17 +1752,38 @@ def group_docs(gid: str, g: dict, children: dict) -> tuple[str, str]:
                                "tile grid and file names, so a query written for one runs on "
                                "the others with the collection id changed."),
         "electrical-grid": ("Use `grid-cells` for analysis (GeoParquet with quadkeys) and "
-                            "`grid-rasters` for the country rasters."),
+                            "`grid-rasters` for the country rasters. The data is a 2019 model "
+                            "output, not a utility record."),
     }[gid]
+    shared = ""
+    if gid in GROUP_TIME:
+        shared = f"""
+- Each index is STAC-GeoParquet, Hive-partitioned on the key the collection guide names (in
+  the path only). Read all partitions with the s3:// glob; over HTTPS, name one partition
+  at a time.
+- Each row is one publisher tile. Its files are in `assets.<key>.href`, in Meta's bucket
+  (`dataforgood-fb-data`, us-east-1, anonymous reads, no CORS).
+- Filter on `bbox` first: it skips row groups.
+- {GROUP_TIME[gid]}
+- Column list: `table:columns` in each collection.json, or the tables in the READMEs.
+"""
     agents = f"""# Agent guide: {g['title']}
 
-Every claim here is quoted from a source or measured from the data.
-
 {choose}
-
-Each collection's AGENTS.md has its queries.
+{shared}
+Each collection's AGENTS.md has its own facts and queries.
 """
     return readme, agents
+
+
+SECTIONS = {"chm-v2": sec_chm_v2, "chm-v2-10m": sec_chm_v2_10m, "chm-v1": sec_chm_v1,
+            "chm-v1-downsampled": sec_chm_v1d, "population-density": sec_hrsl,
+            "electrical-grid": sec_grid}
+
+
+REQUIRED_ASSETS = {"chm-v2": ["chm"], "chm-v2-10m": ["mean", "p95"], "chm-v1": ["chm"],
+                   "chm-v1-downsampled": list(("avg", "median", "p95", "stdev", "cover",
+                                               "cover5m", "count", "count5m", "clouds"))}
 
 
 def root_docs(counts: dict) -> tuple[str, str]:
@@ -1585,6 +1869,8 @@ def main() -> None:
     cs.update(make_grid())
     for cid, c in cs.items():
         c["id"] = cid
+    for gid in GROUPS:
+        SHARED[gid] = shared_cols(gid, cs)
     done: dict[str, dict] = {}
     for cid, c in cs.items():
         if c["group"] == "electrical-grid":

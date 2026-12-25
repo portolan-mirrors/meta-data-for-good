@@ -98,6 +98,7 @@
         "source"
       ],
       "title": "Uganda: the zipped GeoTIFF on HDX",
+      "description": "The source of the COG, as HDX serves it.",
       "file:size": 13817,
       "file:checksum": "1220edcf61b9387f5e5328caea23a246971f78338c95676295d3c873150b0b5a3f39"
     }

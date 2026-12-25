@@ -126,7 +126,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
+      "description": "The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",
@@ -170,7 +170,7 @@
     },
     {
       "name": "updated",
-      "type": "string",
+      "type": "timestamp",
       "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
     },
     {
@@ -333,6 +333,7 @@
         "metadata"
       ],
       "title": "The publisher's README for the 10 m derivative",
+      "description": "How Meta derived the 10 m mean and p95 tiles from CHMv2, in Meta's bucket.",
       "file:checksum": "d501100660336b522a65e8797f024b658ae39e",
       "file:size": 3537
     },
@@ -367,8 +368,8 @@
       ],
       "title": "Year of the earliest source image",
       "description": "Tile footprints coloured by the earliest observation year of the 1 m tiles inside: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.",
-      "file:size": 1672,
-      "file:checksum": "1220a92d6af95144aa8657cb381e98535a9cfd292b178f0a3f19f0f100793774d7da"
+      "file:size": 1609,
+      "file:checksum": "12201a305cf039b6583ebd989446928e5740dc0b156bad033bbdce1decf8df03aebe"
     }
   },
   "links": [

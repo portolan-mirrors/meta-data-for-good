@@ -85,6 +85,7 @@
         "source"
       ],
       "title": "Côte d'Ivoire: the CSV on HDX",
+      "description": "The source of the GeoParquet, as HDX serves it.",
       "file:size": 797251,
       "file:checksum": "1220f2b6068b3b75cecc50ede17e682dbae072947862165154e7c440ef168854669c"
     }

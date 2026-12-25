@@ -127,7 +127,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
+      "description": "The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",
@@ -171,7 +171,7 @@
     },
     {
       "name": "updated",
-      "type": "string",
+      "type": "timestamp",
       "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
     },
     {
@@ -218,8 +218,8 @@
       ],
       "title": "CHMv1 tiles: default style",
       "description": "The default style over a basemap, framed on an area with data.",
-      "file:size": 318962,
-      "file:checksum": "1220e9f732096917188e069712cf2d09411ba0766917c414106961a8726600323f48"
+      "file:size": 185762,
+      "file:checksum": "122039dd41a730591393e6130a06dc560f902a68481c0e9793132a6a1737c66d8ef6"
     },
     "overview": {
       "href": "./overview.tif",
@@ -292,6 +292,7 @@
         "source"
       ],
       "title": "Source image date, the publisher's stripped GeoTIFF",
+      "description": "The source of acquisition-date.tif, in Meta's bucket (no CORS).",
       "file:checksum": "12207fe1b2446081ed7bfc9557bea7556dd7696d383b6f57e63d746650c04dacb6a7",
       "file:size": 2014008198
     },
@@ -313,6 +314,7 @@
         "source"
       ],
       "title": "Tile footprints, the publisher's tiles.geojson",
+      "description": "The source of tiles.parquet, in Meta's bucket (no CORS).",
       "file:checksum": "122064222bfa5843970106853521b700d17e7c19539defbd0a317d42c1d9c9338222",
       "file:size": 15167629
     },
@@ -336,8 +338,8 @@
       ],
       "title": "Year of the earliest source image",
       "description": "Tile footprints coloured by the first year the acquisition-date raster holds inside the tile: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.",
-      "file:size": 1683,
-      "file:checksum": "1220542668dcbb0db87905ac7e07cde8ab084dc54aedb962424d5fec0ca27bd4c85f"
+      "file:size": 1620,
+      "file:checksum": "1220ad3ccd4c51aee6ef4fb5298f665e86a62cecd397ab772ee1f89469390d40fb47"
     }
   },
   "links": [

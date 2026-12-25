@@ -85,6 +85,7 @@
         "source"
       ],
       "title": "Democratic Republic of the Congo: the CSV on HDX",
+      "description": "The source of the GeoParquet, as HDX serves it.",
       "file:size": 459249,
       "file:checksum": "1220c6970d240f4097838349771aba944d03ceadad9c404df04ba54fcde199fb8d63"
     }

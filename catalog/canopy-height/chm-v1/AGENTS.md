@@ -1,15 +1,11 @@
 # Agent guide: Canopy height v1 (CHMv1), global, 1 m
 
-Every claim here is quoted from a source or measured from the data.
+- Rasters: Byte GeoTIFFs of canopy height in metres, EPSG:3857, `gsd` 1.19 m, stripped (not cloud-optimized): a window read costs one request per row.
+- `assets.mask` is the cloud mask, false where the source image was cloudy.
+- Tile dates come from the acquisition-date raster, hosted as the collection asset `acquisition-date`.
+- Related: `chm-v1-downsampled` summarises these tiles; `chm-v2` supersedes them.
 
-- The index is STAC-GeoParquet, Hive-partitioned on `qk` (in the path only). Read all
-  partitions with the s3:// glob below; over HTTPS, name one partition at a time.
-- Each row is one publisher tile. Its files are in `assets.<key>.href` and stay in Meta's
-  bucket (`dataforgood-fb-data`, us-east-1, anonymous reads, no CORS).
-- Filter on `bbox` first: it skips row groups.
-- `datetime` is null; use `start_datetime` and `end_datetime`, the span of the source image dates. Where `dated` is false the tile has no observation date and carries the collection's whole span.
-
-Count the rows of every partition:
+Rows per partition (`qk`):
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -23,4 +19,5 @@ GROUP BY qk ORDER BY qk;
 SELECT id FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1/index/qk=*/items.parquet') WHERE assets.chm.href IS NULL
 -->
 
-See [README.md](README.md) for the columns, quirks and more queries.
+Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+[README.md](README.md).

@@ -98,6 +98,7 @@
         "source"
       ],
       "title": "Malawi: the zipped GeoTIFF on HDX",
+      "description": "The source of the COG, as HDX serves it.",
       "file:size": 11116,
       "file:checksum": "122050bdda7325bc44a0322f63bec973baa5962328c8efc3cccc58fc600264fc2171"
     }

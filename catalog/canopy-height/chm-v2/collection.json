@@ -127,7 +127,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
+      "description": "The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",
@@ -171,7 +171,7 @@
     },
     {
       "name": "updated",
-      "type": "string",
+      "type": "timestamp",
       "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
     },
     {
@@ -302,6 +302,7 @@
         "source"
       ],
       "title": "Tile footprints, the publisher's tiles.geojson",
+      "description": "The source of tiles.parquet, in Meta's bucket (no CORS).",
       "file:checksum": "12203f3d102d4a4d2d221125744c9c081b2420ce1cf1322e08c568ebf48678e84c2e",
       "file:size": 58856501
     },
@@ -325,8 +326,8 @@
       ],
       "title": "Year of the earliest source image",
       "description": "Tile footprints coloured by the year of the tile's earliest observation date: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.",
-      "file:size": 1667,
-      "file:checksum": "1220ca55db31b241993ae3523bede40f1c1aa986fddb68623a3685df16d945744781"
+      "file:size": 1604,
+      "file:checksum": "12201821cd5a44c188b85d09d0329ffb794d87f6461cabea1d59bbf26713eed594b9"
     }
   },
   "links": [

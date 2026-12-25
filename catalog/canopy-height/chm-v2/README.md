@@ -92,47 +92,20 @@ The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this mi
 - **Mean canopy height** (`styles/canopy-height.json`, default): Mean canopy height from the overview, in bins of 0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more.
 - **Year of the earliest source image** (`styles/first-image-year.json`): Tile footprints coloured by the year of the tile's earliest observation date: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.
 
-The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The styles draw the overview COG and the footprint tiles this catalog hosts.
+## Columns of this index
 
-## Index columns
+Besides the shared columns:
 
 | Column | Type | Description |
 |---|---|---|
-| `type` | `string` | STAC object type, `Feature`. |
-| `stac_version` | `string` | `1.1.0`. |
-| `stac_extensions` | `list<string>` | The file and projection extensions. |
-| `id` | `string` | The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
-| `geometry` | `geometry` | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
-| `bbox` | `struct<xmin, ymin, xmax, ymax>` | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
-| `collection` | `string` | The collection id. |
-| `links` | `list<struct>` | One `collection` link to this collection's JSON. |
-| `title` | `string` | A readable name for the tile. |
-| `datetime` | `timestamp` | Null in this collection except where stated; the dates are in `start_datetime` and `end_datetime`. |
-| `start_datetime` | `timestamp` | Start of the dates the tile covers, UTC. |
-| `end_datetime` | `timestamp` | End of the dates the tile covers, UTC. |
-| `updated` | `string` | When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC. |
-| `proj:code` | `string` | CRS of the linked rasters. |
 | `quadkey` | `string` | The tile's Web Mercator quadkey, the publisher's file name. Its length is the zoom level. |
 | `gsd` | `double` | Pixel size of the linked rasters in metres (Web Mercator metres). |
-| `dated` | `boolean` | True where the tile has its own observation dates. False where it has none, and `start_datetime` and `end_datetime` hold the collection's whole span. |
 | `acquisition_dates` | `list<string>` | The distinct `acq_date` values in the tile's observation-date GeoJSON, sorted, as ISO dates. Empty for a tile with no such file. |
 | `acquisition_date_shares` | `list<double>` | For each date in `acquisition_dates`, its share of the tile's observation-date polygon area (planar degrees weighted by the cosine of latitude), rounded to 4 places. |
 | `assets` | `struct` | `chm`: the canopy height COG (Byte, metres). `observation-dates`: the publisher's GeoJSON of observation-date polygons. Each has `href`, `type`, `roles`, `title`, `file:size`, and `file:checksum` where it is known (see the README). |
 
-## License and citation
+## License
 
-CC BY 4.0, [legal code](https://creativecommons.org/licenses/by/4.0/legalcode). Attribute as "Meta and WRI, CC BY 4.0. Source imagery © 2016 Maxar (CHMv1) and Vantor (CHMv2)".
-The AWS registry entries ask for these citations:
-
-> Meta and World Resources Institute (WRI) - 2026. Version 2 High Resolution Canopy Height Maps (CHMv2). Source imagery for CHM © 2016 Vantor.
-
-> Meta and World Resources Institute (WRI) - 2024. High Resolution Canopy Height Maps (CHM). Source imagery for CHM © 2016 Maxar.
-
-The papers:
-
-> Brandt, J., Yi, S., Tolan, J., Li, X., Potapov, P., Ertel, J., Spore, J., Vo, H. V., Ramamonjisoa, M., Labatut, P., Bojanowski, P. and Couprie, C. (2026). CHMv2: Improvements in Global Canopy Height Mapping using DINOv3. arXiv:2603.06382.
-
-> Tolan, J., Yang, H.-I., Nosarzewski, B., Couairon, G., Vo, H. V., Brandt, J., Spore, J., Majumdar, S., Haziza, D., Vamaraju, J., Moutakanni, T., Bojanowski, P., Johns, T., White, B., Tiecke, T. and Couprie, C. (2024). Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar. Remote Sensing of Environment, 300, 113888.
-
-
-Contact for this catalog: nissim@radiant.earth.
+CC BY 4.0. Attribute as "Meta and WRI, CC BY 4.0. Source imagery © 2016 Maxar (CHMv1) and Vantor (CHMv2)". Cite [CHMv2](https://arxiv.org/abs/2603.06382).
+The [Canopy height (Meta and WRI)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+Contact: nissim@radiant.earth.

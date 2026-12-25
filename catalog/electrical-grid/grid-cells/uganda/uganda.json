@@ -85,6 +85,7 @@
         "source"
       ],
       "title": "Uganda: the CSV on HDX",
+      "description": "The source of the GeoParquet, as HDX serves it.",
       "file:size": 275955,
       "file:checksum": "1220925fa0adbeacf04d61c1244ca405060f7ab5fae814fab45ef9370eb2bfc92997"
     }

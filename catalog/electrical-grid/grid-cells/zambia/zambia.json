@@ -85,6 +85,7 @@
         "source"
       ],
       "title": "Zambia: the CSV on HDX",
+      "description": "The source of the GeoParquet, as HDX serves it.",
       "file:size": 528370,
       "file:checksum": "1220801457a2c99b5c4db54fe24d21352845bd03f8b2762a3590da97b66687c80b2a"
     }

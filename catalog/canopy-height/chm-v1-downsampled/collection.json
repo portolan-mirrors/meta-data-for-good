@@ -126,7 +126,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection: its quadkey for the CHM tiles, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
+      "description": "The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",
@@ -170,7 +170,7 @@
     },
     {
       "name": "updated",
-      "type": "string",
+      "type": "timestamp",
       "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
     },
     {
@@ -217,8 +217,8 @@
       ],
       "title": "CHMv1 downsampled tiles: default style",
       "description": "The default style over a basemap, framed on an area with data.",
-      "file:size": 287113,
-      "file:checksum": "12202c651a0fcef9334cafcee59672764a3fffb083352e7c80d87396e46187bace60"
+      "file:size": 414798,
+      "file:checksum": "1220f8dce3f02dbf6502a918179b27a64e06ba0128f6c8fedd6cd6a31ff34b84d6a7"
     },
     "overview": {
       "href": "../chm-v1/overview.tif",
@@ -293,8 +293,8 @@
       ],
       "title": "Year of the earliest source image",
       "description": "Tile footprints coloured by the first year in the acquisition-date raster: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.",
-      "file:size": 1664,
-      "file:checksum": "1220edc6bfd1e53cdd891ca653b08c7eed2f992705a4cf228330346c8193e082a4f3"
+      "file:size": 1601,
+      "file:checksum": "122027589a8b41fd0fd10909b08e1b96652b5f43e29f710740e0dae6233ccaae1e48"
     }
   },
   "links": [
