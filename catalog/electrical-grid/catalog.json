@@ -1,0 +1,82 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "electrical-grid",
+  "title": "Electrical distribution grid maps, six African countries",
+  "description": "Meta's [modelled medium-voltage electrical distribution grid](https://data.humdata.org/dataset/electricaldistributiongridmaps) for Côte d'Ivoire, the Democratic Republic of the Congo, Malawi, Nigeria, Uganda and Zambia, released in 2019 on HDX. This catalog converts the CSVs to GeoParquet and PMTiles and the GeoTIFFs to COGs. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "updated": "2026-12-25T03:53:39Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Catalog README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Catalog agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/catalog.json",
+      "type": "text/html",
+      "title": "Electrical distribution grid maps, six African countries in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "child",
+      "href": "./grid-cells/collection.json",
+      "type": "application/json",
+      "title": "Electrical distribution grid cells, six African countries (2019)"
+    },
+    {
+      "rel": "child",
+      "href": "./grid-rasters/collection.json",
+      "type": "application/json",
+      "title": "Electrical distribution grid rasters, six African countries (2019)"
+    }
+  ]
+}

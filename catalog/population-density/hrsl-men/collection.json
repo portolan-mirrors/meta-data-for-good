@@ -1,0 +1,490 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "hrsl-men",
+  "title": "High Resolution Settlement Layer: men",
+  "description": "An index of the 237 tiles of the [High Resolution Settlement Layer](https://registry.opendata.aws/dataforgood-fb-hrsl/) (HRSL) layer for men, by Meta and CIESIN: the estimated number of people in each 1 arc-second cell (about 30 m) where imagery shows buildings, as Float64 cloud-optimized GeoTIFFs of about 10 by 10 degrees in EPSG:4326. The rows are the tiles that the publisher's `hrsl_men-latest.vrt` mosaic lists, so each is the newest release of its area, and link each COG and its CSV where they sit in Meta's AWS bucket. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "population",
+    "demographics",
+    "settlements",
+    "HRSL",
+    "COG",
+    "GeoParquet",
+    "men"
+  ],
+  "providers": [
+    {
+      "name": "Data for Good at Meta",
+      "url": "https://dataforgood.facebook.com/",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "description": "Built the settlement model and the population layers, and publishes the COGs on the Registry of Open Data on AWS."
+    },
+    {
+      "name": "Center for International Earth Science Information Network (CIESIN), Columbia University",
+      "roles": [
+        "producer"
+      ],
+      "url": "https://www.ciesin.columbia.edu/",
+      "description": "Co-produced HRSL; its census-based population counts are the totals the layers allocate."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the tile indexes, overviews, conversions, STAC metadata and documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -55.9854167,
+          179.8201389,
+          71.3306944
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2021-04-16T04:03:02Z",
+          "2023-04-06T03:03:40Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T03:53:39Z",
+  "partition:scheme": "hive",
+  "partition:strategy": "attribute",
+  "partition:keys": [
+    {
+      "name": "lat_south",
+      "type": "string",
+      "description": "The latitude in the tile file names (the cell's south edge), in the path only."
+    }
+  ],
+  "partition:file_count": 14,
+  "partition:glob": "s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-men/index/lat_south=*/items.parquet",
+  "table:row_count": 237,
+  "table:primary_geometry": "geometry",
+  "table:columns": [
+    {
+      "name": "type",
+      "type": "string",
+      "description": "STAC object type, `Feature`."
+    },
+    {
+      "name": "stac_version",
+      "type": "string",
+      "description": "`1.1.0`."
+    },
+    {
+      "name": "stac_extensions",
+      "type": "list<string>",
+      "description": "The file and projection extensions."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "The tile's id, unique in the collection. See the collection README."
+    },
+    {
+      "name": "geometry",
+      "type": "geometry",
+      "description": "The tile footprint, a polygon in OGC:CRS84 longitude and latitude."
+    },
+    {
+      "name": "bbox",
+      "type": "struct<xmin, ymin, xmax, ymax>",
+      "description": "Bounding box of `geometry`, in degrees. Filter on it to skip row groups."
+    },
+    {
+      "name": "collection",
+      "type": "string",
+      "description": "The collection id."
+    },
+    {
+      "name": "links",
+      "type": "list<struct>",
+      "description": "One `collection` link to this collection's JSON."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "A readable name for the tile."
+    },
+    {
+      "name": "updated",
+      "type": "string",
+      "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
+    },
+    {
+      "name": "proj:code",
+      "type": "string",
+      "description": "CRS of the linked rasters."
+    },
+    {
+      "name": "datetime",
+      "type": "timestamp",
+      "description": "When Meta released the tile's file (its S3 LastModified time). The population reference year is not given per file."
+    },
+    {
+      "name": "hrsl:version",
+      "type": "string",
+      "description": "The HRSL release of the tile, from the file name: `1.1`, or `1.5.<n>` for the 1.5 updates."
+    },
+    {
+      "name": "lat_tile",
+      "type": "int",
+      "description": "The latitude in the file name: the south edge of the 10-degree cell, before the publisher's trim to the data."
+    },
+    {
+      "name": "lon_tile",
+      "type": "int",
+      "description": "The longitude in the file name: the west edge of the 10-degree cell."
+    },
+    {
+      "name": "assets",
+      "type": "struct",
+      "description": "`data`: the COG (Float64, people per cell, nodata NaN). `csv`: the same cells as `latitude,longitude,<count>` rows, released in March 2023, where one exists. Each has `href`, `type`, `roles`, `title`, `file:size` and `file:checksum` (sha256 of the COG, md5 of the CSV where known)."
+    }
+  ],
+  "item_assets": {
+    "data": {
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition (STAC-GeoParquet)"
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "HRSL men: default style",
+      "description": "The default style over a basemap, framed on an area with data.",
+      "file:size": 466198,
+      "file:checksum": "1220cbadfe12d310109fcb488a86edb728200e460d46c9ef149b83a174a7c101904f"
+    },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: men per km² at 32 arc-seconds, built by this mirror",
+      "description": "Each tile's 1/32 internal overview, which the publisher built by summing, divided by the cell area, binned to colours: under 10, 10-25, 25-50, 50-100, 100-250, 250-500, 500-1,000, 1,000-2,500 and 2,500 and more people per km². Alpha 0 where no one is mapped.",
+      "start_datetime": "2021-04-16T04:03:02Z",
+      "end_datetime": "2023-04-06T03:03:40Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        15188,
+        40500
+      ],
+      "proj:transform": [
+        0.008888888889,
+        0.0,
+        -180.0,
+        0.0,
+        -0.008888888889,
+        75.0
+      ],
+      "data_type": "uint8",
+      "bands": [
+        {
+          "name": "red"
+        },
+        {
+          "name": "green"
+        },
+        {
+          "name": "blue"
+        },
+        {
+          "name": "alpha"
+        }
+      ],
+      "file:size": 29835668,
+      "file:checksum": "1220b5c2719bcf82aab87f379655a835a99c4916199d525ed998687a00c84a6c1ffd"
+    },
+    "tiles-pmtiles": {
+      "href": "./tiles.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Tile footprints (PMTiles)",
+      "description": "Vector tiles of the footprints, layer `tiles`, with the fields the styles read.",
+      "file:size": 212439,
+      "file:checksum": "1220e2af4fc5f92909b5e361b45506a455e9239e002aed5835abc6e2538f288d0fb0"
+    },
+    "vrt": {
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_men/hrsl_men-latest.vrt",
+      "type": "application/xml",
+      "roles": [
+        "data"
+      ],
+      "title": "The publisher's -latest.vrt mosaic of these tiles (GDAL VRT)",
+      "description": "Open it with GDAL to read every tile as one raster; it references the COGs by relative path.",
+      "file:checksum": "1220b11dc6daab6839d63bfc0f207002188c7e2674bf7956a4e80e72558f119ffeb5",
+      "file:size": 109175
+    },
+    "style-density": {
+      "href": "./styles/density.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Men per km²",
+      "description": "From the overview, in bins of under 10, 10-25, 25-50, 50-100, 100-250, 250-500, 500-1,000, 1,000-2,500 and 2,500 and more people per km².",
+      "file:size": 1133,
+      "file:checksum": "1220fb5fb2608ae3b52f6fd04b93b08793923e2ce828870b38e2205dfce21977a36a"
+    },
+    "style-release": {
+      "href": "./styles/release.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "HRSL release of each tile",
+      "description": "Tile footprints coloured by release: 1.1 (2021) or a 1.5 update (2021 to 2023).",
+      "file:size": 1209,
+      "file:checksum": "12205649645ad9e4811e5aef64298b6e437917f48711b06624ff3f3080496213d0af"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-men/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://registry.opendata.aws/dataforgood-fb-hrsl/",
+      "type": "text/html",
+      "title": "HRSL on the Registry of Open Data on AWS"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://dataforgood.facebook.com/dfg/docs/methodology-high-resolution-population-density-maps",
+      "type": "text/html",
+      "title": "Meta's HRSL methodology page"
+    },
+    {
+      "rel": "related",
+      "href": "https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml",
+      "type": "text/html",
+      "title": "The registry entry, with the licence and citation"
+    },
+    {
+      "rel": "related",
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/rss_feed.xml",
+      "type": "text/xml",
+      "title": "The publisher's release feed for the HRSL COGs"
+    },
+    {
+      "rel": "related",
+      "href": "https://parquetry.geomermaids.com/worldpop/catalog/catalog.json",
+      "type": "application/json",
+      "title": "WorldPop on H3, in the Portolan registry"
+    },
+    {
+      "rel": "related",
+      "href": "https://data.source.coop/nlebovits/ghsl/catalog.json",
+      "type": "application/json",
+      "title": "GHSL, in the Portolan registry"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./tiles.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Tile footprints",
+      "pmtiles:layers": [
+        "tiles"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-men/collection.json",
+      "type": "text/html",
+      "title": "High Resolution Settlement Layer: men in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-10s/lat-10s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 10°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-20s/lat-20s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 20°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-30s/lat-30s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 30°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-40s/lat-40s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 40°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-50s/lat-50s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 50°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-60s/lat-60s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 60°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-0n/lat-0n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 0°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-10n/lat-10n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 10°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-20n/lat-20n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 20°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-30n/lat-30n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 30°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-40n/lat-40n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 40°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-50n/lat-50n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 50°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-60n/lat-60n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 60°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-70n/lat-70n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose south edge is 70°N"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": 8,
+  "name": "Elderly people aged 60 and over per km²",
+  "metadata": {
+    "portolan:description": "From the overview, in bins of under 10, 10-25, 25-50, 50-100, 100-250, 250-500, 500-1,000, 1,000-2,500 and 2,500 and more people per km². Needs maplibre-cog-protocol for cog:// sources."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "overview": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-elderly-60-plus/overview.tif",
+      "attribution": "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "overview",
+      "type": "raster",
+      "source": "overview",
+      "paint": {
+        "raster-resampling": "nearest"
+      }
+    }
+  ]
+}

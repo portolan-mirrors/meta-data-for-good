@@ -1,0 +1,94 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "canopy-height",
+  "title": "Canopy height (Meta and WRI)",
+  "description": "Meta and the World Resources Institute's global canopy height maps at about 1 m: [version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2, 2026), its 10 m derivative, [version 1](https://registry.opendata.aws/dataforgood-fb-forests/) (CHMv1, 2024) and CHMv1's 1/4000 degree statistics. The tiles stay in Meta's AWS bucket; each collection indexes them as STAC-GeoParquet and adds an overview and styles. Read [AGENTS.md](AGENTS.md) to choose a version.",
+  "updated": "2026-12-25T03:53:39Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Catalog README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Catalog agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/catalog.json",
+      "type": "text/html",
+      "title": "Canopy height (Meta and WRI) in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "child",
+      "href": "./chm-v2/collection.json",
+      "type": "application/json",
+      "title": "Canopy height v2 (CHMv2), global, 1 m"
+    },
+    {
+      "rel": "child",
+      "href": "./chm-v2-10m/collection.json",
+      "type": "application/json",
+      "title": "Canopy height v2 (CHMv2), 10 m mean and 95th percentile"
+    },
+    {
+      "rel": "child",
+      "href": "./chm-v1/collection.json",
+      "type": "application/json",
+      "title": "Canopy height v1 (CHMv1), global, 1 m"
+    },
+    {
+      "rel": "child",
+      "href": "./chm-v1-downsampled/collection.json",
+      "type": "application/json",
+      "title": "Canopy height v1 (CHMv1), 1/4000 degree statistics"
+    }
+  ]
+}

@@ -1,37 +1,18 @@
-# AGENTS.md — Example Catalog
+# Agent guide: Meta Data for Good
 
-Guidance for AI agents and automated clients working with this catalog.
+Every claim here is quoted from a source or measured from the data.
 
-**One rule survives every edit to this file.** Every claim here is either quoted
-from a source or measured from the data. If you cannot point at where a fact
-came from, it does not belong in this file. An agent acting on an invented join
-key or an invented column name produces a confident wrong answer, and nothing
-downstream catches it.
+- Three subcatalogs: `canopy-height`, `population-density`, `electrical-grid`. Each has an
+  AGENTS.md that says which collection to use.
+- Tiled collections are STAC-GeoParquet indexes, Hive-partitioned. Read them with DuckDB:
+  `SET s3_region = 'us-west-2'` and the `s3://us-west-2.opendata.source.coop/...` glob each
+  collection guide gives. Over HTTPS, read one partition at a time.
+- Linked rasters are in `s3://dataforgood-fb-data` (us-east-1): anonymous reads and range
+  requests work; browsers are blocked (no CORS).
 
-## What this catalog holds
-
-TODO(setup): the collections, and what each one covers. Name the public root
-URL so a client that arrived here by another route can orient itself.
-
-## How to read it
-
-TODO(setup): one worked query per format you publish, each one run against the
-published files before it was written down.
-
-## Join keys
-
-TODO(setup): the columns that join collections to each other, and their types.
-State which side is unique. If no two collections join, say that instead.
-
-## Quirks that produce silently wrong answers
-
-TODO(setup): the traps. A projection that is not WGS84, so lengths come out in
-feet. A column whose name differs from the one the source documentation uses. A
-category field with inconsistent casing. A geometry column that GDAL names
-`geometry_bbox` where the query you copied says `bbox`. These are the entries
-that earn this file, so write them as you find them.
-
-## Structure
-
-Assets and structural links resolve relative to the object that carries them.
-Catalogs here carry no `self` link, so a client tracks its own location.
+```sql
+INSTALL httpfs; LOAD httpfs;
+SET s3_region = 'us-west-2';
+SELECT count(*) AS chmv2_tiles
+FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v2/index/qk=*/items.parquet');
+```

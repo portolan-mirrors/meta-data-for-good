@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-50s",
+  "collection": "hrsl-men",
+  "bbox": [
+    -176.8873611,
+    -50.0045833,
+    178.8173611,
+    -39.9943056
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -176.8873611,
+          -50.0045833
+        ],
+        [
+          178.8173611,
+          -50.0045833
+        ],
+        [
+          178.8173611,
+          -39.9943056
+        ],
+        [
+          -176.8873611,
+          -39.9943056
+        ],
+        [
+          -176.8873611,
+          -50.0045833
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 50°S",
+    "description": "Index partition `lat_south=-50` of HRSL men: 5 tiles, linking 0 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:03:12Z",
+    "end_datetime": "2022-11-15T06:09:32Z",
+    "table:row_count": 5,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=-50/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=-50 (STAC-GeoParquet)",
+      "description": "One row per tile, 5 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 20687,
+      "file:checksum": "122053025fbc32c168c99ba08a3a86d3fc33af602c272fe07f21d54b4cea61d13d7a"
+    }
+  }
+}

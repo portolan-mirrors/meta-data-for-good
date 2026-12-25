@@ -1,0 +1,362 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "grid-cells",
+  "title": "Electrical distribution grid cells, six African countries (2019)",
+  "description": "Meta's modelled medium-voltage electrical distribution grid for six African countries, from the six CSVs on [HDX](https://data.humdata.org/dataset/electricaldistributiongridmaps): 133,369 cells where the model places a grid line. Each CSV row is the centre of a Bing Maps tile at zoom 15 (about 1.2 km at the equator); this GeoParquet holds that tile as a polygon, with its quadkey and country. One item per country holds the same rows for that country. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "electricity",
+    "power grid",
+    "medium voltage",
+    "energy access",
+    "Africa",
+    "GeoParquet",
+    "PMTiles"
+  ],
+  "providers": [
+    {
+      "name": "Data for Good at Meta",
+      "url": "https://dataforgood.facebook.com/",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "description": "Produced the grid model output and published it on the Humanitarian Data Exchange (HDX), as Facebook, in 2019."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the tile indexes, overviews, conversions, STAC metadata and documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -8.514404296875,
+          -17.999631614911877,
+          35.947265625,
+          13.784736549340208
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2019-01-24T00:00:00Z",
+          "2019-03-19T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T03:53:39Z",
+  "table:row_count": 133369,
+  "table:primary_geometry": "geometry",
+  "table:columns": [
+    {
+      "name": "country",
+      "type": "string",
+      "description": "ISO 3166-1 alpha-3 code of the CSV's country."
+    },
+    {
+      "name": "country_name",
+      "type": "string",
+      "description": "Country name."
+    },
+    {
+      "name": "quadkey",
+      "type": "string",
+      "description": "Bing Maps quadkey of the zoom-15 tile, 15 digits."
+    },
+    {
+      "name": "grid",
+      "type": "int64",
+      "description": "The CSV's `Electrical Distribution Grid` value, 1 in every row."
+    },
+    {
+      "name": "geometry",
+      "type": "geometry",
+      "description": "The zoom-15 tile as a polygon, OGC:CRS84."
+    },
+    {
+      "name": "bbox",
+      "type": "struct<xmin, ymin, xmax, ymax>",
+      "description": "Bounding box covering column."
+    }
+  ],
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Grid cells: default style",
+      "description": "The default style over a basemap, framed on an area with data.",
+      "file:size": 122722,
+      "file:checksum": "12201f15bcb729df772e55fec157511bdfecca4f9fa00bee5729e631c95d4c80cac3"
+    },
+    "overview": {
+      "href": "../grid-rasters/overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: grid cells at 1/90 degree, built by this mirror",
+      "description": "The six rasters on one 1/90 degree grid, red where a cell has a modelled grid line.",
+      "start_datetime": "2019-01-24T00:00:00Z",
+      "end_datetime": "2019-03-19T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2880,
+        4050
+      ],
+      "proj:transform": [
+        0.011111111111,
+        0.0,
+        -9.0,
+        0.0,
+        -0.011111111111,
+        14.0
+      ],
+      "data_type": "uint8",
+      "bands": [
+        {
+          "name": "red"
+        },
+        {
+          "name": "green"
+        },
+        {
+          "name": "blue"
+        },
+        {
+          "name": "alpha"
+        }
+      ],
+      "file:size": 272282,
+      "file:checksum": "122044621f0a35f1b3844a447a9c3bbab0cd48e7f6c37768eec75a26dcc2ba6a70f7"
+    },
+    "tiles-pmtiles": {
+      "href": "./grid-cells.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Grid cells (PMTiles)",
+      "description": "Vector tiles of the cells, layer `grid_cells`, zooms 0 to 12, with `country`, `quadkey` and `grid`.",
+      "file:size": 14162118,
+      "file:checksum": "1220313f0305899670f9f7b22f15895e6fe38107752712cd5016af87200ed60997e8"
+    },
+    "data": {
+      "href": "./grid-cells.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Grid cells (GeoParquet, converted by this mirror)",
+      "description": "One row per CSV row: `country` (ISO 3166-1 alpha-3), `country_name`, `quadkey` (zoom 15), `grid` (1 in every row), `geometry` (the tile polygon), `bbox`.",
+      "file:size": 2523587,
+      "file:checksum": "12206b26117e0e7b43633ccebd227879808c035ec4ba14b080ed56a79fb996484e8e"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (STAC-GeoParquet)",
+      "description": "One row per country item, derived from the item JSON.",
+      "file:size": 22274,
+      "file:checksum": "1220adde7ca631e6ea3b20a0a3524872e6216bb9925c76e86bd2b6699db4f6434dea"
+    },
+    "style-cells": {
+      "href": "./styles/cells.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Modelled grid cells",
+      "description": "Every cell in one red (#d62728), as in the thumbnail.",
+      "file:size": 1014,
+      "file:checksum": "1220a2ad2a616358dffa1d54839a6552c1925a2668f6fdbeb7c51a12e5e06cfa66b6"
+    },
+    "style-country": {
+      "href": "./styles/country.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Grid cells by country",
+      "description": "Each cell coloured by country: Côte d'Ivoire (CIV), Democratic Republic of the Congo (COD), Malawi (MWI), Nigeria (NGA), Uganda (UGA), Zambia (ZMB).",
+      "file:size": 1447,
+      "file:checksum": "1220848effca32f02abe3bef1ec890c1437afdcd07ae194454ca83054b1564bd9e60"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-cells/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://data.humdata.org/dataset/electricaldistributiongridmaps",
+      "type": "text/html",
+      "title": "Electrical Distribution Grid Maps on HDX"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://github.com/facebookresearch/many-to-many-dijkstra",
+      "type": "text/html",
+      "title": "The model code, many-to-many-dijkstra"
+    },
+    {
+      "rel": "related",
+      "href": "https://gridfinder.org/",
+      "type": "text/html",
+      "title": "Gridfinder, the World Bank's global successor"
+    },
+    {
+      "rel": "related",
+      "href": "https://gee-community-catalog.org/projects/electric_grid/",
+      "type": "text/html",
+      "title": "The GEE community catalog entry"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./grid-cells.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Grid cells (PMTiles)",
+      "pmtiles:layers": [
+        "grid_cells"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-cells/collection.json",
+      "type": "text/html",
+      "title": "Electrical distribution grid cells, six African countries (2019) in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./cote-divoire/cote-divoire.json",
+      "type": "application/geo+json",
+      "title": "Côte d'Ivoire: modelled electrical distribution grid cells"
+    },
+    {
+      "rel": "item",
+      "href": "./dr-congo/dr-congo.json",
+      "type": "application/geo+json",
+      "title": "Democratic Republic of the Congo: modelled electrical distribution grid cells"
+    },
+    {
+      "rel": "item",
+      "href": "./malawi/malawi.json",
+      "type": "application/geo+json",
+      "title": "Malawi: modelled electrical distribution grid cells"
+    },
+    {
+      "rel": "item",
+      "href": "./nigeria/nigeria.json",
+      "type": "application/geo+json",
+      "title": "Nigeria: modelled electrical distribution grid cells"
+    },
+    {
+      "rel": "item",
+      "href": "./uganda/uganda.json",
+      "type": "application/geo+json",
+      "title": "Uganda: modelled electrical distribution grid cells"
+    },
+    {
+      "rel": "item",
+      "href": "./zambia/zambia.json",
+      "type": "application/geo+json",
+      "title": "Zambia: modelled electrical distribution grid cells"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif": {
+  "file:checksum": "12207fe1b2446081ed7bfc9557bea7556dd7696d383b6f57e63d746650c04dacb6a7",
+  "file:size": 2014008198
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/alsgedi_global_v6_float/tiles.geojson": {
+  "file:checksum": "122064222bfa5843970106853521b700d17e7c19539defbd0a317d42c1d9c9338222",
+  "file:size": 15167629
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/tiles.geojson": {
+  "file:checksum": "12203f3d102d4a4d2d221125744c9c081b2420ce1cf1322e08c568ebf48678e84c2e",
+  "file:size": 58856501
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/README.md": {
+  "file:checksum": "d501100660336b522a65e8797f024b658ae39e",
+  "file:size": 3537
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/tiles.geojson": {
+  "file:checksum": "1220087be54dbe5d68d4b1078320be46fb289d74da175c32906f4f147c99b38b9f1d",
+  "file:size": 1770317
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_children_under_five/hrsl_children_under_five-latest.vrt": {
+  "file:checksum": "122098ed512ba361c94951d1982b7bf5d8c188ddefc6e3711fdfdc4e5e7973fdd88e",
+  "file:size": 112967
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_elderly_60_plus/hrsl_elderly_60_plus-latest.vrt": {
+  "file:checksum": "1220e4809145321fbbf7d45db342b826d00ab26b0509684ec30ead2da7c76cee546d",
+  "file:size": 112019
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_general/hrsl_general-latest.vrt": {
+  "file:checksum": "12208b14b44ae50e2fcd0ebb99782c563e221e0fcef66e1dac6fe31b13745afd076e",
+  "file:size": 110123
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_men/hrsl_men-latest.vrt": {
+  "file:checksum": "1220b11dc6daab6839d63bfc0f207002188c7e2674bf7956a4e80e72558f119ffeb5",
+  "file:size": 109175
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_women/hrsl_women-latest.vrt": {
+  "file:checksum": "1220bb23ef7186ff94e6a8f9f5ea2a01a1b7c429e5989a131d0de70bd417fc614f02",
+  "file:size": 109649
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_women_of_reproductive_age_15_49/hrsl_women_of_reproductive_age_15_49-latest.vrt": {
+  "file:checksum": "12200fb8b1bae2a05f9f65120933bb562cbcc6de34b7717a11e6afefca69aa736a2d",
+  "file:size": 115811
+ },
+ "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_youth_15_24/hrsl_youth_15_24-latest.vrt": {
+  "file:checksum": "122038f43c5a198fb914e1aa8bfb133f90497839812d70a8ccddd4bc7442aae666ae",
+  "file:size": 111071
+ }
+}

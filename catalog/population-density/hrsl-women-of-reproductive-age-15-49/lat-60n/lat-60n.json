@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-60n",
+  "collection": "hrsl-women-of-reproductive-age-15-49",
+  "bbox": [
+    -166.0679167,
+    59.9920833,
+    31.5048611,
+    70.0040278
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -166.0679167,
+          59.9920833
+        ],
+        [
+          31.5048611,
+          59.9920833
+        ],
+        [
+          31.5048611,
+          70.0040278
+        ],
+        [
+          -166.0679167,
+          70.0040278
+        ],
+        [
+          -166.0679167,
+          59.9920833
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 60°N",
+    "description": "Index partition `lat_south=60` of HRSL women of reproductive age, 15 to 49: 11 tiles, linking 0 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:11:00Z",
+    "end_datetime": "2021-07-12T22:28:51Z",
+    "table:row_count": 11,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=60/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=60 (STAC-GeoParquet)",
+      "description": "One row per tile, 11 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 22795,
+      "file:checksum": "12205ccd24bfd5e8bbdb6ff1f6c5f0233f23b05b6a77a2cf5ed326a4f74e3b5e1ca6"
+    }
+  }
+}

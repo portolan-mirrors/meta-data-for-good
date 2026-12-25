@@ -1,0 +1,59 @@
+{
+  "version": 8,
+  "name": "Grid cells by country",
+  "metadata": {
+    "portolan:description": "Each cell coloured by country: Côte d'Ivoire (CIV), Democratic Republic of the Congo (COD), Malawi (MWI), Nigeria (NGA), Uganda (UGA), Zambia (ZMB)."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../grid-cells.pmtiles",
+      "attribution": "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "grid_cells",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "grid_cells",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "country"
+          ],
+          "CIV",
+          "#e6550d",
+          "COD",
+          "#756bb1",
+          "MWI",
+          "#31a354",
+          "NGA",
+          "#3182bd",
+          "UGA",
+          "#d6616b",
+          "ZMB",
+          "#8c6d31",
+          "#999999"
+        ],
+        "fill-opacity": 0.85,
+        "fill-outline-color": "rgba(0,0,0,0.25)"
+      }
+    }
+  ]
+}

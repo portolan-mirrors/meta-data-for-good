@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-20n",
+  "collection": "hrsl-women-of-reproductive-age-15-49",
+  "bbox": [
+    -178.3029167,
+    19.9945833,
+    153.9881944,
+    30.0070833
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -178.3029167,
+          19.9945833
+        ],
+        [
+          153.9881944,
+          19.9945833
+        ],
+        [
+          153.9881944,
+          30.0070833
+        ],
+        [
+          -178.3029167,
+          30.0070833
+        ],
+        [
+          -178.3029167,
+          19.9945833
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 20°N",
+    "description": "Index partition `lat_south=20` of HRSL women of reproductive age, 15 to 49: 26 tiles, linking 8 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:10:35Z",
+    "end_datetime": "2023-03-22T00:37:43Z",
+    "table:row_count": 26,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=20/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=20 (STAC-GeoParquet)",
+      "description": "One row per tile, 26 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 25054,
+      "file:checksum": "1220de9e3254818f43f94eec93040435f10d2ff113fa19c5c7908ad9a5f804e273e6"
+    }
+  }
+}

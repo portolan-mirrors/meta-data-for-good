@@ -1,0 +1,373 @@
+{
+ "hdx": {
+  "metadata_modified": "2025-11-19T10:29:28.985416",
+  "last_modified": "2019-03-19T11:48:41.570783",
+  "license_id": "cc-by",
+  "state": {
+   "metadata_modified": "2025-11-19T10:29:28.985416",
+   "count": 12,
+   "sha256": "817bbaf37e6a931a1df172e2251bf0227c2b9c73b5ded27336b8a033e3631b17"
+  }
+ },
+ "resources": {
+  "cote_divoire": {
+   "csv": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/f1143ea6-0349-423d-9aeb-7eb905f5ffc8/download/electrical_grid_cote_divoire_15.csv",
+    "name": "electrical_grid_cote_divoire_15.csv",
+    "size": 797251,
+    "sha256": "f2b6068b3b75cecc50ede17e682dbae072947862165154e7c440ef168854669c",
+    "last_modified": "2019-03-15T16:19:09.782343"
+   },
+   "tif-zip": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/b1d4c926-42eb-4227-b024-809302ee035f/download/electrical_grid_cote_divoire_15_electrical_distribution_grid-1.tif.zip",
+    "name": "electrical_grid_cote_divoire_15_electrical_distribution_grid (1).tif.zip",
+    "size": 24294,
+    "sha256": "82e6a67713a08edb92ecae9ea7a82a6a76d8deb4a1892c6a752178d272aa30b4",
+    "last_modified": "2019-03-19T01:53:15.866733"
+   }
+  },
+  "democratic_republic_of_congo": {
+   "csv": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/90d917c8-e7c3-4192-bec4-184203bf0d0c/download/electrical_grid_democratic_republic_of_congo_15-1.csv",
+    "name": "electrical_grid_democratic_republic_of_congo_15 (1).csv",
+    "size": 459249,
+    "sha256": "c6970d240f4097838349771aba944d03ceadad9c404df04ba54fcde199fb8d63",
+    "last_modified": "2019-03-19T11:16:59.701977"
+   },
+   "tif-zip": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/a2b3a0bb-8c97-4b86-86ae-45b3f2640946/download/electrical_grid_democratic_republic_of_congo_15_electrical_distribution_grid.tif.zip",
+    "name": "electrical_grid_democratic_republic_of_congo_15_electrical_distribution_grid.tif.zip",
+    "size": 40721,
+    "sha256": "82a007cd8884f099b93be81f9214012326cc97fdd92bbc1c6fce3968a54b0ab0",
+    "last_modified": "2019-03-19T11:17:02.459160"
+   }
+  },
+  "malawi": {
+   "csv": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/b2b84057-9673-460f-b852-e9b3e38c5532/download/electrical_grid_malawi_15.csv",
+    "name": "electrical_grid_malawi_15.csv",
+    "size": 218492,
+    "sha256": "ee7f8492e74c59db79d998f575a08f0286d24cac18d84f201c98754d7b953f64",
+    "last_modified": "2019-03-19T11:19:52.147050"
+   },
+   "tif-zip": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/823d2b07-8d56-4ee2-a54a-1d5b05e9c83f/download/electrical_grid_malawi_15_electrical_distribution_grid.tif.zip",
+    "name": "electrical_grid_malawi_15_electrical_distribution_grid.tif.zip",
+    "size": 11116,
+    "sha256": "50bdda7325bc44a0322f63bec973baa5962328c8efc3cccc58fc600264fc2171",
+    "last_modified": "2019-03-19T11:19:54.429490"
+   }
+  },
+  "nigeria": {
+   "csv": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/bda367ce-1888-4c84-babf-1b851ecf5592/download/electrical_grid_nigeria_15.csv",
+    "name": "electrical_grid_nigeria_15.csv",
+    "size": 1516416,
+    "sha256": "d5fb9c9fb5f1e2292b0f53fec5cb2cbe12741d5b9a51b4d1214cd0c49bdb680d",
+    "last_modified": "2019-03-19T11:23:37.436915"
+   },
+   "tif-zip": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/55e0416e-5c24-44c7-bb59-b90d225e801a/download/electrical_grid_nigeria_15_electrical_distribution_grid.tif.zip",
+    "name": "electrical_grid_nigeria_15_electrical_distribution_grid.tif.zip",
+    "size": 60216,
+    "sha256": "a8a3c55ff9dfcac6b6bbbe13faf309920b81a552c5a206f10f89f2a3a98568c6",
+    "last_modified": "2019-03-19T11:35:41.626985"
+   }
+  },
+  "uganda": {
+   "csv": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/faea552a-bb9e-4c1c-8bf3-ba5b0136be49/download/electrical_grid_uganda_15-2.csv",
+    "name": "electrical_grid_uganda_15 (2).csv",
+    "size": 275955,
+    "sha256": "925fa0adbeacf04d61c1244ca405060f7ab5fae814fab45ef9370eb2bfc92997",
+    "last_modified": "2019-03-19T11:45:57.761729"
+   },
+   "tif-zip": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/f0ee4799-a345-447f-88e4-25e4d8eb6bf3/download/electrical_grid_uganda_15_electrical_distribution_grid.tif.zip",
+    "name": "electrical_grid_uganda_15_electrical_distribution_grid.tif.zip",
+    "size": 13817,
+    "sha256": "edcf61b9387f5e5328caea23a246971f78338c95676295d3c873150b0b5a3f39",
+    "last_modified": "2019-03-19T11:46:00.824118"
+   }
+  },
+  "zambia": {
+   "csv": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/28bdc2e3-69b7-4ac6-8732-6a853f5de6af/download/electrical_grid_zambia_15.csv",
+    "name": "electrical_grid_zambia_15.csv",
+    "size": 528370,
+    "sha256": "801457a2c99b5c4db54fe24d21352845bd03f8b2762a3590da97b66687c80b2a",
+    "last_modified": "2019-03-19T11:48:38.242884"
+   },
+   "tif-zip": {
+    "url": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/c5fa2453-1f52-4ad4-9696-d519e4bb4319/download/electrical_grid_zambia_15_electrical_distribution_grid.tif.zip",
+    "name": "electrical_grid_zambia_15_electrical_distribution_grid.tif.zip",
+    "size": 30549,
+    "sha256": "35fec47d155049dbad7c965924288c501e1943e2e5791150322a87063e3fa33e",
+    "last_modified": "2019-03-19T11:48:41.570783"
+   }
+  }
+ },
+ "cells": {
+  "rows": 133369,
+  "per_country": {
+   "CIV": 22856,
+   "COD": 16740,
+   "MWI": 7865,
+   "NGA": 56637,
+   "UGA": 10243,
+   "ZMB": 19028
+  },
+  "bbox": [
+   -8.514404296875,
+   -17.999631614911877,
+   35.947265625,
+   13.784736549340208
+  ],
+  "files": {
+   "cote-divoire": {
+    "iso": "CIV",
+    "rows": 22856,
+    "bbox": [
+     -8.514404296875,
+     4.401182938278343,
+     -2.581787109375,
+     10.628216112538691
+    ]
+   },
+   "dr-congo": {
+    "iso": "COD",
+    "rows": 16740,
+    "bbox": [
+     12.183837890625,
+     -13.197164523281987,
+     30.706787109375,
+     4.368320420876235
+    ]
+   },
+   "malawi": {
+    "iso": "MWI",
+    "rows": 7865,
+    "bbox": [
+     32.9150390625,
+     -17.004261786290368,
+     35.947265625,
+     -9.459898921269605
+    ]
+   },
+   "nigeria": {
+    "iso": "NGA",
+    "rows": 56637,
+    "bbox": [
+     2.70263671875,
+     4.291635632570908,
+     14.150390625,
+     13.784736549340208
+    ]
+   },
+   "uganda": {
+    "iso": "UGA",
+    "rows": 10243,
+    "bbox": [
+     29.608154296875,
+     -1.428074771366936,
+     35.068359375,
+     3.6669277409287195
+    ]
+   },
+   "zambia": {
+    "iso": "ZMB",
+    "rows": 19028,
+    "bbox": [
+     22.093505859375,
+     -17.999631614911877,
+     33.55224609375,
+     -8.385431015567708
+    ]
+   }
+  }
+ },
+ "rasters": {
+  "countries": {
+   "cote-divoire": {
+    "iso": "CIV",
+    "name": "Côte d'Ivoire",
+    "bbox": [
+     -8.5089111328125,
+     4.4066598635942995,
+     -2.5872802734375,
+     10.622817090244
+    ],
+    "shape": [
+     572,
+     540
+    ],
+    "transform": [
+     0.010965983072916666,
+     0.0,
+     -8.5089111328125,
+     0.0,
+     -0.010867407738898079,
+     10.622817090244
+    ],
+    "cells": 22856,
+    "nodata": -9999.0,
+    "values": [
+     1.0
+    ],
+    "source_member": "electrical_grid_cote_divoire_15_electrical_distribution_grid (1).tif"
+   },
+   "dr-congo": {
+    "iso": "COD",
+    "name": "Democratic Republic of the Congo",
+    "bbox": [
+     12.189331054688001,
+     -13.191816315539999,
+     30.701293945312,
+     4.3628431743882
+    ],
+    "shape": [
+     1610,
+     1686
+    ],
+    "transform": [
+     0.010979811916147093,
+     0.0,
+     12.189331054688001,
+     0.0,
+     -0.010903515211135527,
+     4.3628431743882
+    ],
+    "cells": 16740,
+    "nodata": -9999.0,
+    "values": [
+     1.0
+    ],
+    "source_member": "electrical_grid_democratic_republic_of_congo_15_electrical_distribution_grid.tif"
+   },
+   "malawi": {
+    "iso": "MWI",
+    "name": "Malawi",
+    "bbox": [
+     32.920532226562,
+     -16.999008619592,
+     35.941772460938,
+     -9.4653172977003
+    ],
+    "shape": [
+     706,
+     276
+    ],
+    "transform": [
+     0.010946522588318821,
+     0.0,
+     32.920532226562,
+     0.0,
+     -0.01067095088086643,
+     -9.4653172977003
+    ],
+    "cells": 7865,
+    "nodata": -9999.0,
+    "values": [
+     1.0
+    ],
+    "source_member": "electrical_grid_malawi_15_electrical_distribution_grid.tif"
+   },
+   "nigeria": {
+    "iso": "NGA",
+    "name": "Nigeria",
+    "bbox": [
+     2.7081298828125,
+     4.297113354845299,
+     14.144897460938001,
+     13.779401478698
+    ],
+    "shape": [
+     876,
+     1042
+    ],
+    "transform": [
+     0.010975784623920827,
+     0.0,
+     2.7081298828125,
+     0.0,
+     -0.010824529821749659,
+     13.779401478698
+    ],
+    "cells": 56637,
+    "nodata": -9999.0,
+    "values": [
+     1.0
+    ],
+    "source_member": "electrical_grid_nigeria_15_electrical_distribution_grid.tif"
+   },
+   "uganda": {
+    "iso": "UGA",
+    "name": "Uganda",
+    "bbox": [
+     29.613647460938,
+     -1.4225833004043,
+     35.062866210938,
+     3.6614457894332
+    ],
+    "shape": [
+     464,
+     497
+    ],
+    "transform": [
+     0.010964222837022126,
+     0.0,
+     29.613647460938,
+     0.0,
+     -0.01095695924533944,
+     3.6614457894332
+    ],
+    "cells": 10243,
+    "nodata": -9999.0,
+    "values": [
+     1.0
+    ],
+    "source_member": "electrical_grid_uganda_15_electrical_distribution_grid.tif"
+   },
+   "zambia": {
+    "iso": "ZMB",
+    "name": "Zambia",
+    "bbox": [
+     22.098999023438,
+     -17.994407139771,
+     33.546752929688,
+     -8.3908653786529
+    ],
+    "shape": [
+     900,
+     1043
+    ],
+    "transform": [
+     0.010975794732742086,
+     0.0,
+     22.098999023438,
+     0.0,
+     -0.010670601956797887,
+     -8.3908653786529
+    ],
+    "cells": 19028,
+    "nodata": -9999.0,
+    "values": [
+     1.0
+    ],
+    "source_member": "electrical_grid_zambia_15_electrical_distribution_grid.tif"
+   }
+  },
+  "overview": {
+   "bbox": [
+    -9,
+    -18,
+    36,
+    14
+   ],
+   "shape": [
+    2880,
+    4050
+   ]
+  }
+ }
+}

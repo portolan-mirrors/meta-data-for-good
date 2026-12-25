@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-70n",
+  "collection": "hrsl-women",
+  "bbox": [
+    -160.0384722,
+    69.9998611,
+    31.1243056,
+    71.3306944
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -160.0384722,
+          69.9998611
+        ],
+        [
+          31.1243056,
+          69.9998611
+        ],
+        [
+          31.1243056,
+          71.3306944
+        ],
+        [
+          -160.0384722,
+          71.3306944
+        ],
+        [
+          -160.0384722,
+          69.9998611
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 70°N",
+    "description": "Index partition `lat_south=70` of HRSL women: 6 tiles, linking 0 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:05:31Z",
+    "end_datetime": "2021-07-12T22:26:12Z",
+    "table:row_count": 6,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=70/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=70 (STAC-GeoParquet)",
+      "description": "One row per tile, 6 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 20992,
+      "file:checksum": "1220a12306d19437adb40dee5d480ca9dc5d85008320696b3401f1283251337649fd"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-40s",
+  "collection": "hrsl-youth-15-24",
+  "bbox": [
+    -178.8251389,
+    -40.0045833,
+    178.5515278,
+    -29.9956944
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -178.8251389,
+          -40.0045833
+        ],
+        [
+          178.5515278,
+          -40.0045833
+        ],
+        [
+          178.5515278,
+          -29.9956944
+        ],
+        [
+          -178.8251389,
+          -29.9956944
+        ],
+        [
+          -178.8251389,
+          -40.0045833
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 40°S",
+    "description": "Index partition `lat_south=-40` of HRSL youth aged 15 to 24: 8 tiles, linking 1 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:08:03Z",
+    "end_datetime": "2022-11-15T06:11:08Z",
+    "table:row_count": 8,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=-40/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=-40 (STAC-GeoParquet)",
+      "description": "One row per tile, 8 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 21591,
+      "file:checksum": "12209837de8407ac84cf3420d00ff300bf1cfbfc66b41b8d58c8ded568b9eee580c7"
+    }
+  }
+}

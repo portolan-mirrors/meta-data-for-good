@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-30s",
+  "collection": "hrsl-women",
+  "bbox": [
+    -178.7529167,
+    -30.0081944,
+    169.9023611,
+    -19.9918056
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -178.7529167,
+          -30.0081944
+        ],
+        [
+          169.9023611,
+          -30.0081944
+        ],
+        [
+          169.9023611,
+          -19.9918056
+        ],
+        [
+          -178.7529167,
+          -19.9918056
+        ],
+        [
+          -178.7529167,
+          -30.0081944
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 30°S",
+    "description": "Index partition `lat_south=-30` of HRSL women: 15 tiles, linking 3 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:04:54Z",
+    "end_datetime": "2023-04-06T03:03:55Z",
+    "table:row_count": 15,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=-30/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=-30 (STAC-GeoParquet)",
+      "description": "One row per tile, 15 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 22400,
+      "file:checksum": "1220054cfcc36f92019235c2a774e4a7192ed62f68d4adee8888f815f73b4be039ca"
+    }
+  }
+}

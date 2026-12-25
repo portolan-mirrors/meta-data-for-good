@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-90n",
+  "collection": "chm-v1-downsampled",
+  "bbox": [
+    -110.0,
+    80.0,
+    110.0,
+    90.0
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -110.0,
+          80.0
+        ],
+        [
+          110.0,
+          80.0
+        ],
+        [
+          110.0,
+          90.0
+        ],
+        [
+          -110.0,
+          90.0
+        ],
+        [
+          -110.0,
+          80.0
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose top edge is 90°N",
+    "description": "Index partition `lat_top=90` of CHMv1 downsampled tiles: 17 tiles, linking 3 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2002-03-01T00:00:00Z",
+    "end_datetime": "2020-08-31T23:59:59Z",
+    "table:row_count": 17,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_top=90/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_top=90 (STAC-GeoParquet)",
+      "description": "One row per tile, 17 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 41820,
+      "file:checksum": "1220b9a4dc95db959b53949fc6e541d6ec680e9f727bf2797929c8536f8e02a34d72"
+    }
+  }
+}

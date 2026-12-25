@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-20s",
+  "collection": "hrsl-youth-15-24",
+  "bbox": [
+    -180.0,
+    -20.00875,
+    179.7418056,
+    -9.9915278
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          -20.00875
+        ],
+        [
+          179.7418056,
+          -20.00875
+        ],
+        [
+          179.7418056,
+          -9.9915278
+        ],
+        [
+          -180.0,
+          -9.9915278
+        ],
+        [
+          -180.0,
+          -20.00875
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 20°S",
+    "description": "Index partition `lat_south=-20` of HRSL youth aged 15 to 24: 22 tiles, linking 2 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:07:56Z",
+    "end_datetime": "2023-04-05T22:34:06Z",
+    "table:row_count": 22,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=-20/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=-20 (STAC-GeoParquet)",
+      "description": "One row per tile, 22 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 23810,
+      "file:checksum": "1220833a0bdfcdd74bd32b6dcb91d9d9be706bf9231ac2b016476e6b1e14a6e14784"
+    }
+  }
+}

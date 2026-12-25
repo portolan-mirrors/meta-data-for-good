@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "qk-31",
+  "collection": "chm-v2-10m",
+  "bbox": [
+    95.625,
+    -55.77657301866769,
+    180.0,
+    0.0
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          95.625,
+          -55.77657301866769
+        ],
+        [
+          180.0,
+          -55.77657301866769
+        ],
+        [
+          180.0,
+          0.0
+        ],
+        [
+          95.625,
+          0.0
+        ],
+        [
+          95.625,
+          -55.77657301866769
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles with quadkeys starting 31",
+    "description": "Index partition `qk=31` of CHMv2 10 m tiles: 296 tiles, linking 78 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2002-03-08T00:00:00Z",
+    "end_datetime": "2020-08-31T23:59:59Z",
+    "table:row_count": 296,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/qk=31/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition qk=31 (STAC-GeoParquet)",
+      "description": "One row per tile, 296 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 41058,
+      "file:checksum": "1220633c3b19eb538931ccf9f8cf8345b217b0f5eb2163ee40ab125d8368ac833c30"
+    }
+  }
+}

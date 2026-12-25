@@ -1,0 +1,51 @@
+{
+  "version": 8,
+  "name": "HRSL release of each tile",
+  "metadata": {
+    "portolan:description": "Tile footprints coloured by release: 1.1 (2021) or a 1.5 update (2021 to 2023)."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../tiles.pmtiles",
+      "attribution": "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "tiles",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tiles",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "release"
+          ],
+          "1.1",
+          "#9ecae1",
+          "1.5",
+          "#e6550d",
+          "#bdbdbd"
+        ],
+        "fill-opacity": 0.75,
+        "fill-outline-color": "rgba(0,0,0,0.25)"
+      }
+    }
+  ]
+}

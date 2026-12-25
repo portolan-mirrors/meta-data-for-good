@@ -1,0 +1,92 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "cote-divoire",
+  "collection": "grid-cells",
+  "bbox": [
+    -8.514404296875,
+    4.401182938278343,
+    -2.581787109375,
+    10.628216112538691
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -8.514404296875,
+          4.401182938278343
+        ],
+        [
+          -2.581787109375,
+          4.401182938278343
+        ],
+        [
+          -2.581787109375,
+          10.628216112538691
+        ],
+        [
+          -8.514404296875,
+          10.628216112538691
+        ],
+        [
+          -8.514404296875,
+          4.401182938278343
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Côte d'Ivoire: modelled electrical distribution grid cells",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "CIV",
+    "table:row_count": 22856,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./cote-divoire.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Côte d'Ivoire: grid cells (GeoParquet, converted by this mirror)",
+      "description": "22,856 rows, the same columns as grid-cells.parquet.",
+      "file:size": 423848,
+      "file:checksum": "1220343151eb0772c8c1e15c716e7b8809373c52f095d2eeb6dc45b383df9a178497"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/f1143ea6-0349-423d-9aeb-7eb905f5ffc8/download/electrical_grid_cote_divoire_15.csv",
+      "type": "text/csv",
+      "roles": [
+        "source"
+      ],
+      "title": "Côte d'Ivoire: the CSV on HDX",
+      "file:size": 797251,
+      "file:checksum": "1220f2b6068b3b75cecc50ede17e682dbae072947862165154e7c440ef168854669c"
+    }
+  }
+}

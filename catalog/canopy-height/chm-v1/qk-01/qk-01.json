@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "qk-01",
+  "collection": "chm-v1",
+  "bbox": [
+    -90.0,
+    66.51326044311186,
+    -7.734375,
+    83.27770503961696
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -90.0,
+          66.51326044311186
+        ],
+        [
+          -7.734375,
+          66.51326044311186
+        ],
+        [
+          -7.734375,
+          83.27770503961696
+        ],
+        [
+          -90.0,
+          83.27770503961696
+        ],
+        [
+          -90.0,
+          66.51326044311186
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles with quadkeys starting 01",
+    "description": "Index partition `qk=01` of CHMv1 tiles: 2,620 tiles, linking 58 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2002-03-01T00:00:00Z",
+    "end_datetime": "2020-08-31T23:59:59Z",
+    "table:row_count": 2620,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/qk=01/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition qk=01 (STAC-GeoParquet)",
+      "description": "One row per tile, 2,620 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 224818,
+      "file:checksum": "1220f5ab326b4f8b3e28dc901952696c2de2449afc41e8b206f1c6505497e42b27b3"
+    }
+  }
+}

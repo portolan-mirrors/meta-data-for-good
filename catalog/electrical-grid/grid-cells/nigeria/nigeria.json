@@ -1,0 +1,92 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "nigeria",
+  "collection": "grid-cells",
+  "bbox": [
+    2.70263671875,
+    4.291635632570908,
+    14.150390625,
+    13.784736549340208
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          2.70263671875,
+          4.291635632570908
+        ],
+        [
+          14.150390625,
+          4.291635632570908
+        ],
+        [
+          14.150390625,
+          13.784736549340208
+        ],
+        [
+          2.70263671875,
+          13.784736549340208
+        ],
+        [
+          2.70263671875,
+          4.291635632570908
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Nigeria: modelled electrical distribution grid cells",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "NGA",
+    "table:row_count": 56637,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./nigeria.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Nigeria: grid cells (GeoParquet, converted by this mirror)",
+      "description": "56,637 rows, the same columns as grid-cells.parquet.",
+      "file:size": 1035787,
+      "file:checksum": "1220789f7ce9e253a64d0ebadcd67e4fc453754575c33da2108cc59784198dcadd2e"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/bda367ce-1888-4c84-babf-1b851ecf5592/download/electrical_grid_nigeria_15.csv",
+      "type": "text/csv",
+      "roles": [
+        "source"
+      ],
+      "title": "Nigeria: the CSV on HDX",
+      "file:size": 1516416,
+      "file:checksum": "1220d5fb9c9fb5f1e2292b0f53fec5cb2cbe12741d5b9a51b4d1214cd0c49bdb680d"
+    }
+  }
+}

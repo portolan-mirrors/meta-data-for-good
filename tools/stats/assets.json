@@ -1,0 +1,404 @@
+{
+ "canopy-height/chm-v1-downsampled/tiles.pmtiles": {
+  "sha256": "9d07569e4ef9875c29d0deef0deb5313addbf7742329cf3df74a714d9930da65",
+  "size": 146565
+ },
+ "canopy-height/chm-v1/acquisition-date.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "d9ae23cbcd762a8866725b41e71c3e0e9db0ca46132345f97570f64c9ec3a2a2",
+  "shape": [
+   13985,
+   36001
+  ],
+  "size": 40348050,
+  "transform": [
+   0.01,
+   0.0,
+   -180.0025,
+   0.0,
+   -0.01,
+   83.2375
+  ]
+ },
+ "canopy-height/chm-v1/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "312a40cc607ce1d6eb4d08048dde99492cf24fd1f4b353885c7e85c779bcf3a0",
+  "shape": [
+   15000,
+   36000
+  ],
+  "size": 55774488,
+  "transform": [
+   0.01,
+   0.0,
+   -180.0,
+   0.0,
+   -0.01,
+   90.0
+  ]
+ },
+ "canopy-height/chm-v1/tiles.parquet": {
+  "sha256": "be8c52b812307cc54a6a64fecf4e1fa9539f6f7d6feddcc0706d7c0542447a75",
+  "size": 822461
+ },
+ "canopy-height/chm-v1/tiles.pmtiles": {
+  "sha256": "e7ae32dde15cd6321dec07d06ae2faa2f92d1006ad770af06f7512cef2301480",
+  "size": 25215483
+ },
+ "canopy-height/chm-v2-10m/overview-mean.tif": {
+  "crs": "EPSG:3857",
+  "sha256": "463e52c6b5f15c840edde7c778b035f4f112f14b14ac7e08efd05811c43b15eb",
+  "shape": [
+   21248,
+   32768
+  ],
+  "size": 59668242,
+  "transform": [
+   1222.99245256282,
+   0.0,
+   -20037508.342789244,
+   0.0,
+   -1222.99245256282,
+   18158991.93565275
+  ]
+ },
+ "canopy-height/chm-v2-10m/overview-p95.tif": {
+  "crs": "EPSG:3857",
+  "sha256": "84d1950c25978e3579c3dd22296d4b5061c6830dc3bfb014834f7e1d43d6f494",
+  "shape": [
+   21248,
+   32768
+  ],
+  "size": 63417082,
+  "transform": [
+   1222.99245256282,
+   0.0,
+   -20037508.342789244,
+   0.0,
+   -1222.99245256282,
+   18158991.93565275
+  ]
+ },
+ "canopy-height/chm-v2-10m/tiles.parquet": {
+  "sha256": "4b7ebe65e9f92f4fbd1f4c98b7189076f1917bdb66437cc3bb0d01b024e6c24a",
+  "size": 73351
+ },
+ "canopy-height/chm-v2-10m/tiles.pmtiles": {
+  "sha256": "3327fad0579b191713a89e7dfa8b9a6f58f6065919de97848341c3956dc3a203",
+  "size": 2006887
+ },
+ "canopy-height/chm-v2/tiles.parquet": {
+  "sha256": "d69f32e6e400f1bc4faf550475abb4c2b7058b5bdf255efcfc4098e1c33898dd",
+  "size": 3125175
+ },
+ "canopy-height/chm-v2/tiles.pmtiles": {
+  "sha256": "5d649c2d1efe82db5e3efa4e33bcb7cb9f15438387e5a31f5f49012420c9babc",
+  "size": 93897642
+ },
+ "electrical-grid/grid-cells/cote-divoire/cote-divoire.parquet": {
+  "sha256": "343151eb0772c8c1e15c716e7b8809373c52f095d2eeb6dc45b383df9a178497",
+  "size": 423848
+ },
+ "electrical-grid/grid-cells/dr-congo/dr-congo.parquet": {
+  "sha256": "3abdc31555e7449585e0b498c942ad96bb875068846b46914036d20742df3eb7",
+  "size": 356874
+ },
+ "electrical-grid/grid-cells/grid-cells.parquet": {
+  "sha256": "6b26117e0e7b43633ccebd227879808c035ec4ba14b080ed56a79fb996484e8e",
+  "size": 2523587
+ },
+ "electrical-grid/grid-cells/grid-cells.pmtiles": {
+  "sha256": "313f0305899670f9f7b22f15895e6fe38107752712cd5016af87200ed60997e8",
+  "size": 14162118
+ },
+ "electrical-grid/grid-cells/items.parquet": {
+  "sha256": "adde7ca631e6ea3b20a0a3524872e6216bb9925c76e86bd2b6699db4f6434dea",
+  "size": 22274
+ },
+ "electrical-grid/grid-cells/malawi/malawi.parquet": {
+  "sha256": "8669a97233374fc43b6a3c69630a40371899141d0d2072a0856bc584df1fcd52",
+  "size": 155590
+ },
+ "electrical-grid/grid-cells/nigeria/nigeria.parquet": {
+  "sha256": "789f7ce9e253a64d0ebadcd67e4fc453754575c33da2108cc59784198dcadd2e",
+  "size": 1035787
+ },
+ "electrical-grid/grid-cells/uganda/uganda.parquet": {
+  "sha256": "33449a9abc15bc14a276d2243c96619127f07ecca94ae3798b0250e993f74094",
+  "size": 195205
+ },
+ "electrical-grid/grid-cells/zambia/zambia.parquet": {
+  "sha256": "c23f75fdee88dc7a4b4f53ef89d20e57f914ba9c99f09e1e28b628ca76b15836",
+  "size": 378261
+ },
+ "electrical-grid/grid-rasters/cote-divoire/cote-divoire.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "8ce97ccf54de44321cf5a01a883d27db4d88b47f9db9d136e46038fce270beb8",
+  "shape": [
+   572,
+   540
+  ],
+  "size": 88311,
+  "transform": [
+   0.010965983073,
+   0.0,
+   -8.508911132812,
+   0.0,
+   -0.010867407739,
+   10.622817090244
+  ]
+ },
+ "electrical-grid/grid-rasters/dr-congo/dr-congo.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "a944ecb4ae3fb4688c2194ab1edcccb61ee9be1a4c2d35a617d15009c0819d4d",
+  "shape": [
+   1610,
+   1686
+  ],
+  "size": 173450,
+  "transform": [
+   0.010979811916,
+   0.0,
+   12.189331054688,
+   0.0,
+   -0.010903515211,
+   4.362843174388
+  ]
+ },
+ "electrical-grid/grid-rasters/items.parquet": {
+  "sha256": "8bc729d791ab49654442627059cf4c056a75f59b7cde40d3e4847ad244a7869f",
+  "size": 24052
+ },
+ "electrical-grid/grid-rasters/malawi/malawi.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "67f10517aab091378d600a8e7c53112695afb00f846928a286e1e0dbc08d0bd9",
+  "shape": [
+   706,
+   276
+  ],
+  "size": 44810,
+  "transform": [
+   0.010946522588,
+   0.0,
+   32.920532226562,
+   0.0,
+   -0.010670950881,
+   -9.4653172977
+  ]
+ },
+ "electrical-grid/grid-rasters/nigeria/nigeria.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "58e32c0a84e9e736a4d2aefa4538cd002e7beaeae37439f138cfda8ff6253823",
+  "shape": [
+   876,
+   1042
+  ],
+  "size": 222590,
+  "transform": [
+   0.010975784624,
+   0.0,
+   2.708129882812,
+   0.0,
+   -0.010824529822,
+   13.779401478698
+  ]
+ },
+ "electrical-grid/grid-rasters/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "44621f0a35f1b3844a447a9c3bbab0cd48e7f6c37768eec75a26dcc2ba6a70f7",
+  "shape": [
+   2880,
+   4050
+  ],
+  "size": 272282,
+  "transform": [
+   0.011111111111,
+   0.0,
+   -9.0,
+   0.0,
+   -0.011111111111,
+   14.0
+  ]
+ },
+ "electrical-grid/grid-rasters/uganda/uganda.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "6e84d08ccb9777895dd1735e14ff0790a0908d787038876c50c0ff72f13a11ef",
+  "shape": [
+   464,
+   497
+  ],
+  "size": 33084,
+  "transform": [
+   0.010964222837,
+   0.0,
+   29.613647460938,
+   0.0,
+   -0.010956959245,
+   3.661445789433
+  ]
+ },
+ "electrical-grid/grid-rasters/zambia/zambia.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "3323b8ca3f396436c07d2fc3476d9ee4556185bbe9b8264b032892b8d8bf8d1f",
+  "shape": [
+   900,
+   1043
+  ],
+  "size": 118184,
+  "transform": [
+   0.010975794733,
+   0.0,
+   22.098999023438,
+   0.0,
+   -0.010670601957,
+   -8.390865378653
+  ]
+ },
+ "population-density/hrsl-children-under-five/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "c3ec9dc830ed274723152716bbe9e0af09699624f023764bf9abbb7075cf6003",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 24469751,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-children-under-five/tiles.pmtiles": {
+  "sha256": "0a5fd9732f9374ecdd29b3b70c12c372009a052c0827f191587360ef53c8da0d",
+  "size": 212555
+ },
+ "population-density/hrsl-elderly-60-plus/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "9271b277e42bbe99fdd73ab9de64da90fec00acfbad08037c62e1738eef96b6b",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 25096110,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-elderly-60-plus/tiles.pmtiles": {
+  "sha256": "b119ad89c8258bdf344a182164b6bb373b57c9d7161f1e666a7d7816684884d5",
+  "size": 212417
+ },
+ "population-density/hrsl-general/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "c9cd1d2b6ee165ec1512f0aa7c8e842c0ed5371fcd15b0396bbf89cc42443f28",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 31593102,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-general/tiles.pmtiles": {
+  "sha256": "6ee10aa98f347aaec22a4d7ab75f8be5dc304304915722a05c2aa282f4d38337",
+  "size": 212406
+ },
+ "population-density/hrsl-men/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "b5c2719bcf82aab87f379655a835a99c4916199d525ed998687a00c84a6c1ffd",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 29835668,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-men/tiles.pmtiles": {
+  "sha256": "e2af4fc5f92909b5e361b45506a455e9239e002aed5835abc6e2538f288d0fb0",
+  "size": 212439
+ },
+ "population-density/hrsl-women-of-reproductive-age-15-49/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "81193e9992793ebe6054e0297398ec1cef06154531a3b74ead8e8d471d7d6404",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 27421228,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-women-of-reproductive-age-15-49/tiles.pmtiles": {
+  "sha256": "37b550837a7cc81f8a53a145e61d9c51d1937aaa5dcdcffe24497b2ab4da4adc",
+  "size": 212430
+ },
+ "population-density/hrsl-women/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "114524170a6117811e3b2f22dd6a5e55fbb1ea90d3a933792dd6c6217eeb1d61",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 29740095,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-women/tiles.pmtiles": {
+  "sha256": "b8482b7e75c1b7b673269730004ff635091c1bc64760208f165d4fac50c70042",
+  "size": 212409
+ },
+ "population-density/hrsl-youth-15-24/overview.tif": {
+  "crs": "EPSG:4326",
+  "sha256": "8413d69029b84be72d34efd43749e160ea4d80771e35a2f5544e6c7f6c4f742e",
+  "shape": [
+   15188,
+   40500
+  ],
+  "size": 26180464,
+  "transform": [
+   0.008888888889,
+   0.0,
+   -180.0,
+   0.0,
+   -0.008888888889,
+   75.0
+  ]
+ },
+ "population-density/hrsl-youth-15-24/tiles.pmtiles": {
+  "sha256": "0bbb20d025df995977d163691711553bc59fd1f9b2fa629493aecfbc24eec7c7",
+  "size": 212412
+ }
+}

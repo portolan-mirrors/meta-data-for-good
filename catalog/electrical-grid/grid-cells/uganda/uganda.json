@@ -1,0 +1,92 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "uganda",
+  "collection": "grid-cells",
+  "bbox": [
+    29.608154296875,
+    -1.428074771366936,
+    35.068359375,
+    3.6669277409287195
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          29.608154296875,
+          -1.428074771366936
+        ],
+        [
+          35.068359375,
+          -1.428074771366936
+        ],
+        [
+          35.068359375,
+          3.6669277409287195
+        ],
+        [
+          29.608154296875,
+          3.6669277409287195
+        ],
+        [
+          29.608154296875,
+          -1.428074771366936
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Uganda: modelled electrical distribution grid cells",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "UGA",
+    "table:row_count": 10243,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./uganda.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Uganda: grid cells (GeoParquet, converted by this mirror)",
+      "description": "10,243 rows, the same columns as grid-cells.parquet.",
+      "file:size": 195205,
+      "file:checksum": "122033449a9abc15bc14a276d2243c96619127f07ecca94ae3798b0250e993f74094"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/faea552a-bb9e-4c1c-8bf3-ba5b0136be49/download/electrical_grid_uganda_15-2.csv",
+      "type": "text/csv",
+      "roles": [
+        "source"
+      ],
+      "title": "Uganda: the CSV on HDX",
+      "file:size": 275955,
+      "file:checksum": "1220925fa0adbeacf04d61c1244ca405060f7ab5fae814fab45ef9370eb2bfc92997"
+    }
+  }
+}

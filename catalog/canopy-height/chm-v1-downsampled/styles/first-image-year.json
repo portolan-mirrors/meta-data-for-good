@@ -1,0 +1,67 @@
+{
+  "version": 8,
+  "name": "Year of the earliest source image",
+  "metadata": {
+    "portolan:description": "Tile footprints coloured by the first year in the acquisition-date raster: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../tiles.pmtiles",
+      "attribution": "Meta and WRI, CC BY 4.0. Source imagery © 2016 Maxar (CHMv1) and Vantor (CHMv2)"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "tiles",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tiles",
+      "paint": {
+        "fill-color": [
+          "case",
+          [
+            "has",
+            "first_year"
+          ],
+          [
+            "step",
+            [
+              "get",
+              "first_year"
+            ],
+            "#fde0c5",
+            2010,
+            "#c6dbef",
+            2015,
+            "#9ecae1",
+            2017,
+            "#6baed6",
+            2018,
+            "#3182bd",
+            2019,
+            "#08519c",
+            2020,
+            "#08306b"
+          ],
+          "#bdbdbd"
+        ],
+        "fill-opacity": 0.75,
+        "fill-outline-color": "rgba(0,0,0,0.25)"
+      }
+    }
+  ]
+}

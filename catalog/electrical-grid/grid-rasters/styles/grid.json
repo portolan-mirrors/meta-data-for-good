@@ -1,0 +1,38 @@
+{
+  "version": 8,
+  "name": "Modelled grid cells",
+  "metadata": {
+    "portolan:description": "The overview: red where a cell has a modelled grid line. Needs maplibre-cog-protocol for cog:// sources."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "overview": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-rasters/overview.tif",
+      "attribution": "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "overview",
+      "type": "raster",
+      "source": "overview",
+      "paint": {
+        "raster-resampling": "nearest"
+      }
+    }
+  ]
+}

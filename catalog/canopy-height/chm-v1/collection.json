@@ -1,0 +1,513 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "chm-v1",
+  "title": "Canopy height v1 (CHMv1), global, 1 m",
+  "description": "An index of the 56,145 tiles of Meta and WRI's [global canopy height map, version 1](https://registry.opendata.aws/dataforgood-fb-forests/) (CHMv1), released in 2024. Each tile is a Web Mercator quadkey tile at zoom 9, a Byte GeoTIFF of canopy height in metres at about 1.19 m per pixel. These GeoTIFFs are not cloud-optimized: they are stripped, with no internal overviews. The rows link each tile, its cloud-cover mask and its observation-date GeoJSON where they sit in Meta's AWS bucket. The collection also hosts the publisher's acquisition-date raster as a COG. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "canopy height",
+    "forest",
+    "vegetation structure",
+    "CHMv1",
+    "DINOv2",
+    "GeoTIFF",
+    "GeoParquet"
+  ],
+  "providers": [
+    {
+      "name": "Data for Good at Meta",
+      "url": "https://dataforgood.facebook.com/",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "description": "Built the canopy height model and maps with WRI, and publishes the tiles on the Registry of Open Data on AWS."
+    },
+    {
+      "name": "World Resources Institute",
+      "roles": [
+        "producer"
+      ],
+      "url": "https://www.wri.org/",
+      "description": "Co-produced the canopy height maps with Meta."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the tile indexes, overviews, conversions, STAC metadata and documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Meta and WRI, CC BY 4.0. Source imagery © 2016 Maxar (CHMv1) and Vantor (CHMv2)",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -56.944974180851595,
+          180.0,
+          83.27770503961696
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2002-03-01T00:00:00Z",
+          "2020-08-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T03:53:39Z",
+  "partition:scheme": "hive",
+  "partition:strategy": "attribute",
+  "partition:keys": [
+    {
+      "name": "qk",
+      "type": "string",
+      "description": "The first two digits of the tile's quadkey, in the path only, not in the files."
+    }
+  ],
+  "partition:file_count": 12,
+  "partition:glob": "s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1/index/qk=*/items.parquet",
+  "table:row_count": 56145,
+  "table:primary_geometry": "geometry",
+  "table:columns": [
+    {
+      "name": "type",
+      "type": "string",
+      "description": "STAC object type, `Feature`."
+    },
+    {
+      "name": "stac_version",
+      "type": "string",
+      "description": "`1.1.0`."
+    },
+    {
+      "name": "stac_extensions",
+      "type": "list<string>",
+      "description": "The file and projection extensions."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "The tile's id, unique in the collection. See the collection README."
+    },
+    {
+      "name": "geometry",
+      "type": "geometry",
+      "description": "The tile footprint, a polygon in OGC:CRS84 longitude and latitude."
+    },
+    {
+      "name": "bbox",
+      "type": "struct<xmin, ymin, xmax, ymax>",
+      "description": "Bounding box of `geometry`, in degrees. Filter on it to skip row groups."
+    },
+    {
+      "name": "collection",
+      "type": "string",
+      "description": "The collection id."
+    },
+    {
+      "name": "links",
+      "type": "list<struct>",
+      "description": "One `collection` link to this collection's JSON."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "A readable name for the tile."
+    },
+    {
+      "name": "datetime",
+      "type": "timestamp",
+      "description": "Null in this collection except where stated; the dates are in `start_datetime` and `end_datetime`."
+    },
+    {
+      "name": "start_datetime",
+      "type": "timestamp",
+      "description": "Start of the dates the tile covers, UTC."
+    },
+    {
+      "name": "end_datetime",
+      "type": "timestamp",
+      "description": "End of the dates the tile covers, UTC."
+    },
+    {
+      "name": "updated",
+      "type": "string",
+      "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
+    },
+    {
+      "name": "proj:code",
+      "type": "string",
+      "description": "CRS of the linked rasters."
+    },
+    {
+      "name": "quadkey",
+      "type": "string",
+      "description": "The tile's Web Mercator quadkey, the publisher's file name. Its length is the zoom level."
+    },
+    {
+      "name": "gsd",
+      "type": "double",
+      "description": "Pixel size of the linked rasters in metres (Web Mercator metres)."
+    },
+    {
+      "name": "dated",
+      "type": "boolean",
+      "description": "True where the tile has its own observation dates. False where it has none, and `start_datetime` and `end_datetime` hold the collection's whole span."
+    },
+    {
+      "name": "assets",
+      "type": "struct",
+      "description": "`chm`: the canopy height GeoTIFF (Byte, metres). `mask`: the cloud-cover mask, where one exists. `observation-dates`: the publisher's GeoJSON of observation-date polygons, where one exists. Each has `href`, `type`, `roles`, `title`, `file:size` and, where known, `file:checksum`."
+    }
+  ],
+  "item_assets": {
+    "data": {
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition (STAC-GeoParquet)"
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "CHMv1 tiles: default style",
+      "description": "The default style over a basemap, framed on an area with data.",
+      "file:size": 318962,
+      "file:checksum": "1220e9f732096917188e069712cf2d09411ba0766917c414106961a8726600323f48"
+    },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: 95th-percentile canopy height at 1/100 degree, built by this mirror",
+      "description": "The publisher's 1/4000 degree p95 tiles, averaged to 1/100 degree in EPSG:4326, binned to colours: 0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more.",
+      "start_datetime": "2002-03-01T00:00:00Z",
+      "end_datetime": "2020-08-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        15000,
+        36000
+      ],
+      "proj:transform": [
+        0.01,
+        0.0,
+        -180.0,
+        0.0,
+        -0.01,
+        90.0
+      ],
+      "data_type": "uint8",
+      "bands": [
+        {
+          "name": "red"
+        },
+        {
+          "name": "green"
+        },
+        {
+          "name": "blue"
+        },
+        {
+          "name": "alpha"
+        }
+      ],
+      "file:size": 55774488,
+      "file:checksum": "1220312a40cc607ce1d6eb4d08048dde99492cf24fd1f4b353885c7e85c779bcf3a0"
+    },
+    "tiles-pmtiles": {
+      "href": "./tiles.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Tile footprints (PMTiles)",
+      "description": "Vector tiles of the footprints, layer `tiles`, with the fields the styles read.",
+      "file:size": 25215483,
+      "file:checksum": "1220e7ae32dde15cd6321dec07d06ae2faa2f92d1006ad770af06f7512cef2301480"
+    },
+    "acquisition-date": {
+      "href": "./acquisition-date.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Source image date, 1/100 degree (COG, converted by this mirror)",
+      "description": "The publisher's CHM_acquisition_date.tif rewritten as a COG (ZSTD, the same Float32 values, nodata 0). A value is (year - 2000) + month / 12, so 19.5 is June 2019 and 20.0 is December 2019; see the README for the check.",
+      "file:size": 40348050,
+      "file:checksum": "1220d9ae23cbcd762a8866725b41e71c3e0e9db0ca46132345f97570f64c9ec3a2a2"
+    },
+    "acquisition-date-source": {
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif",
+      "type": "image/tiff; application=geotiff",
+      "roles": [
+        "source"
+      ],
+      "title": "Source image date, the publisher's stripped GeoTIFF",
+      "file:checksum": "12207fe1b2446081ed7bfc9557bea7556dd7696d383b6f57e63d746650c04dacb6a7",
+      "file:size": 2014008198
+    },
+    "tiles": {
+      "href": "./tiles.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "metadata"
+      ],
+      "title": "Tile footprints (GeoParquet, from the publisher's tiles.geojson)",
+      "description": "The publisher's tile index converted with no change to any value: one polygon per quadkey tile, column `tile`.",
+      "file:size": 822461,
+      "file:checksum": "1220be8c52b812307cc54a6a64fecf4e1fa9539f6f7d6feddcc0706d7c0542447a75"
+    },
+    "tiles-geojson": {
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/alsgedi_global_v6_float/tiles.geojson",
+      "type": "application/geo+json",
+      "roles": [
+        "source"
+      ],
+      "title": "Tile footprints, the publisher's tiles.geojson",
+      "file:checksum": "122064222bfa5843970106853521b700d17e7c19539defbd0a317d42c1d9c9338222",
+      "file:size": 15167629
+    },
+    "style-canopy-height": {
+      "href": "./styles/canopy-height.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "95th-percentile canopy height",
+      "description": "From the overview, in bins of 0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more.",
+      "file:size": 1112,
+      "file:checksum": "122029fc762928609d3dacf3e361a5e9f6e663dbc02c0c5a7639aa26a21ba06c36cd"
+    },
+    "style-first-image-year": {
+      "href": "./styles/first-image-year.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Year of the earliest source image",
+      "description": "Tile footprints coloured by the first year the acquisition-date raster holds inside the tile: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.",
+      "file:size": 1683,
+      "file:checksum": "1220542668dcbb0db87905ac7e07cde8ab084dc54aedb962424d5fec0ca27bd4c85f"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://registry.opendata.aws/dataforgood-fb-forests/",
+      "type": "text/html",
+      "title": "CHMv1 on the Registry of Open Data on AWS"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.1016/j.rse.2023.113888",
+      "type": "text/html",
+      "title": "Very high resolution canopy height maps from RGB imagery (RSE 2024)"
+    },
+    {
+      "rel": "related",
+      "href": "https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-forests.yaml",
+      "type": "text/html",
+      "title": "The registry entry, with the licence and citation"
+    },
+    {
+      "rel": "related",
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/readme.txt",
+      "type": "text/plain",
+      "title": "The publisher's readme.txt for CHMv1"
+    },
+    {
+      "rel": "related",
+      "href": "https://github.com/facebookresearch/HighResCanopyHeight",
+      "type": "text/html",
+      "title": "Model code: HighResCanopyHeight"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./tiles.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Tile footprints",
+      "pmtiles:layers": [
+        "tiles"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1/collection.json",
+      "type": "text/html",
+      "title": "Canopy height v1 (CHMv1), global, 1 m in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-00/qk-00.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 00"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-01/qk-01.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 01"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-02/qk-02.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 02"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-03/qk-03.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 03"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-10/qk-10.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 10"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-11/qk-11.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 11"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-12/qk-12.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 12"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-13/qk-13.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 13"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-20/qk-20.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 20"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-21/qk-21.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 21"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-30/qk-30.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 30"
+    },
+    {
+      "rel": "item",
+      "href": "./qk-31/qk-31.json",
+      "type": "application/geo+json",
+      "title": "Tiles with quadkeys starting 31"
+    }
+  ]
+}

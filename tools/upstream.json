@@ -1,0 +1,141 @@
+{
+ "prefixes": {
+  "": [
+   "csv/",
+   "demographic_csvs/",
+   "forests/",
+   "gadm_hrsl_pop/",
+   "hrsl-cogs/",
+   "test/"
+  ],
+  "demographic_csvs/": [
+   "demographic_csvs/children_under_five/",
+   "demographic_csvs/elderly_60_plus/",
+   "demographic_csvs/men/",
+   "demographic_csvs/population/",
+   "demographic_csvs/women/",
+   "demographic_csvs/women_of_reproductive_age_15_49/",
+   "demographic_csvs/youth_15_24/"
+  ],
+  "forests/": [
+   "forests/v1/",
+   "forests/v2/"
+  ],
+  "forests/v1/": [
+   "forests/v1//",
+   "forests/v1/California/",
+   "forests/v1/alsgedi_global_v6_float/",
+   "forests/v1/alsgedi_global_v6_float_epsg4326_v3_10deg/",
+   "forests/v1/examples/",
+   "forests/v1/models/",
+   "forests/v1/sao_paulo/",
+   "forests/v1/subsaharan_africa/"
+  ],
+  "forests/v2/": [
+   "forests/v2/California/",
+   "forests/v2/global/",
+   "forests/v2/gt/"
+  ],
+  "forests/v2/global/": [
+   "forests/v2/global/dinov3_global_chm_v2_ml3/",
+   "forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/",
+   "forests/v2/global/dinov3_global_chm_v2_ml3_10m_p95/"
+  ],
+  "hrsl-cogs/": [
+   "hrsl-cogs/hrsl_children_under_five/",
+   "hrsl-cogs/hrsl_elderly_60_plus/",
+   "hrsl-cogs/hrsl_general/",
+   "hrsl-cogs/hrsl_men/",
+   "hrsl-cogs/hrsl_women/",
+   "hrsl-cogs/hrsl_women_of_reproductive_age_15_49/",
+   "hrsl-cogs/hrsl_youth_15_24/"
+  ]
+ },
+ "sources": {
+  "chm-v1": {
+   "count": 157642,
+   "sha256": "8ff0f365e82fe2886c97ef0563a2573eaa2a4966acc634482d4b5af9042e3a2c"
+  },
+  "chm-v1-downsampled": {
+   "count": 3286,
+   "sha256": "dac8d8871f70fe1514fc2312929128d394f3e1812a06d99898acc9fdef8cd986"
+  },
+  "chm-v2": {
+   "count": 421715,
+   "sha256": "7c5ce2feb141e046ae6441ae52a8123de71a2fc1858a6e47b62f64204f0d8f63"
+  },
+  "chm-v2-10m-mean": {
+   "count": 4379,
+   "sha256": "4be263e9a3fe619bcbdbc3adf52459f09c3cb0d225fd045aef6dda58825bc403"
+  },
+  "chm-v2-10m-p95": {
+   "count": 4376,
+   "sha256": "6f47ecc652f748e5ec104769440ddd0eb158a09c5577c034d0e901c14848f2e5"
+  },
+  "hdx": {
+   "count": 12,
+   "metadata_modified": "2025-11-19T10:29:28.985416",
+   "sha256": "817bbaf37e6a931a1df172e2251bf0227c2b9c73b5ded27336b8a033e3631b17"
+  },
+  "hrsl-csv:children_under_five": {
+   "count": 238,
+   "sha256": "086036e0e148aa56824fabeefd20d816fe972036947e25b3c36a8609eb83cf8f"
+  },
+  "hrsl-csv:elderly_60_plus": {
+   "count": 238,
+   "sha256": "1c5f48a834d8b3996a28eb6a167294bed737874aa56cdd600a4c99d0a78766fc"
+  },
+  "hrsl-csv:men": {
+   "count": 238,
+   "sha256": "b4b6d5969aa5b84b6eb434d6bd7187e08dfabd2ae73f96adf83e5b8316496f04"
+  },
+  "hrsl-csv:population": {
+   "count": 238,
+   "sha256": "712e93b7151f9e6424c1e554194f8b10f5327a8754e3072a0d04b34b78f9a1a1"
+  },
+  "hrsl-csv:women": {
+   "count": 239,
+   "sha256": "241c6116a5043e60873d57b15cd68d988507323b8c3424c4c53751abbca4eea5"
+  },
+  "hrsl-csv:women_of_reproductive_age_15_49": {
+   "count": 238,
+   "sha256": "4644d0f79074cc031416b67daa645d20edc6da84814dd2d071d87f70659ac01f"
+  },
+  "hrsl-csv:youth_15_24": {
+   "count": 238,
+   "sha256": "1850744d2df99fb09a281bd954e0e34731caee578d10a0d1f72ae37fcbb80e37"
+  },
+  "hrsl:hrsl_children_under_five": {
+   "count": 1503,
+   "sha256": "f2ba6e22413d2d4343d677bb2dd8a51c81d72f31305953f57216665638e22abc"
+  },
+  "hrsl:hrsl_elderly_60_plus": {
+   "count": 1506,
+   "sha256": "6675ab7ee25ff5a091c22614017139fc5e1db3ee5c9bee9b28769dc07e75dc73"
+  },
+  "hrsl:hrsl_general": {
+   "count": 1507,
+   "sha256": "67405a1cda0a679c4961b80be9cef77b2f998cdaf744ab3e4ca25b94c0d54a37"
+  },
+  "hrsl:hrsl_men": {
+   "count": 1505,
+   "sha256": "20bcad9505235801af2ccc7f8f20b8cb87f54b1f29f7d42ac1e7f94a0b62b4c1"
+  },
+  "hrsl:hrsl_women": {
+   "count": 1506,
+   "sha256": "6e33a70c3aa61c3943b044ecdd5a93a2d4df6f2abe0bfb1fa234abe9d846d42d"
+  },
+  "hrsl:hrsl_women_of_reproductive_age_15_49": {
+   "count": 1506,
+   "sha256": "8b66b1fe192e512352374ab687607c7ece4849cec02e42db91acf0c57a6129b3"
+  },
+  "hrsl:hrsl_youth_15_24": {
+   "count": 1506,
+   "sha256": "c1e2efc3f3dbf0b9a34e9c17667eec59806674fe9d30ac305d40a92e1efa184f"
+  }
+ },
+ "v2_summary": {
+  "name": "chm-v2-date-summary-e7b498f76517465e.parquet",
+  "sha256": "e7b498f76517465ed70ed17dc907006ace78462e74bc1d6bf1274e4290d34aac"
+ }
+}

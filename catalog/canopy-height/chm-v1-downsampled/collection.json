@@ -1,0 +1,476 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "chm-v1-downsampled",
+  "title": "Canopy height v1 (CHMv1), 1/4000 degree statistics",
+  "description": "An index of Meta's downsampled CHMv1 products: 365 tiles of 10 by 10 degrees in EPSG:4326, each with nine uint16 GeoTIFFs at 1/4000 degree (about 28 m): the mean, median, 95th percentile and standard deviation of canopy height in centimetres, the share and the count of canopy over 1 m and over 5 m, and a cloud mask. The GeoTIFFs are not cloud-optimized. The rows link them where they sit in Meta's AWS bucket. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "canopy height",
+    "canopy cover",
+    "forest",
+    "CHMv1",
+    "GeoTIFF",
+    "GeoParquet"
+  ],
+  "providers": [
+    {
+      "name": "Data for Good at Meta",
+      "url": "https://dataforgood.facebook.com/",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "description": "Built the canopy height model and maps with WRI, and publishes the tiles on the Registry of Open Data on AWS."
+    },
+    {
+      "name": "World Resources Institute",
+      "roles": [
+        "producer"
+      ],
+      "url": "https://www.wri.org/",
+      "description": "Co-produced the canopy height maps with Meta."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the tile indexes, overviews, conversions, STAC metadata and documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Meta and WRI, CC BY 4.0. Source imagery © 2016 Maxar (CHMv1) and Vantor (CHMv2)",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -60.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2002-03-01T00:00:00Z",
+          "2020-08-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T03:53:39Z",
+  "partition:scheme": "hive",
+  "partition:strategy": "attribute",
+  "partition:keys": [
+    {
+      "name": "lat_top",
+      "type": "string",
+      "description": "The latitude of the tiles' top edge, in the path only."
+    }
+  ],
+  "partition:file_count": 15,
+  "partition:glob": "s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/index/lat_top=*/items.parquet",
+  "table:row_count": 365,
+  "table:primary_geometry": "geometry",
+  "table:columns": [
+    {
+      "name": "type",
+      "type": "string",
+      "description": "STAC object type, `Feature`."
+    },
+    {
+      "name": "stac_version",
+      "type": "string",
+      "description": "`1.1.0`."
+    },
+    {
+      "name": "stac_extensions",
+      "type": "list<string>",
+      "description": "The file and projection extensions."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "The tile's id, unique in the collection. See the collection README."
+    },
+    {
+      "name": "geometry",
+      "type": "geometry",
+      "description": "The tile footprint, a polygon in OGC:CRS84 longitude and latitude."
+    },
+    {
+      "name": "bbox",
+      "type": "struct<xmin, ymin, xmax, ymax>",
+      "description": "Bounding box of `geometry`, in degrees. Filter on it to skip row groups."
+    },
+    {
+      "name": "collection",
+      "type": "string",
+      "description": "The collection id."
+    },
+    {
+      "name": "links",
+      "type": "list<struct>",
+      "description": "One `collection` link to this collection's JSON."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "A readable name for the tile."
+    },
+    {
+      "name": "datetime",
+      "type": "timestamp",
+      "description": "Null in this collection except where stated; the dates are in `start_datetime` and `end_datetime`."
+    },
+    {
+      "name": "start_datetime",
+      "type": "timestamp",
+      "description": "Start of the dates the tile covers, UTC."
+    },
+    {
+      "name": "end_datetime",
+      "type": "timestamp",
+      "description": "End of the dates the tile covers, UTC."
+    },
+    {
+      "name": "updated",
+      "type": "string",
+      "description": "When the publisher last wrote the tile's main file (the S3 LastModified time of the object), UTC."
+    },
+    {
+      "name": "proj:code",
+      "type": "string",
+      "description": "CRS of the linked rasters."
+    },
+    {
+      "name": "dated",
+      "type": "boolean",
+      "description": "True where the tile has its own observation dates. False where it has none, and `start_datetime` and `end_datetime` hold the collection's whole span."
+    },
+    {
+      "name": "lat_top",
+      "type": "double",
+      "description": "Latitude of the tile's top edge, from the file name."
+    },
+    {
+      "name": "lon_left",
+      "type": "double",
+      "description": "Longitude of the tile's left edge as the file name gives it. Seven tiles say 180; their footprint is written as 180 to 170 W."
+    },
+    {
+      "name": "assets",
+      "type": "struct",
+      "description": "One asset per statistic: `avg`, `median`, `p95`, `stdev` (cm), `cover`, `cover5m`, `count`, `count5m` and `clouds`. Each has `href`, `type`, `roles`, `title` and `file:size`."
+    }
+  ],
+  "item_assets": {
+    "data": {
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition (STAC-GeoParquet)"
+    }
+  },
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "CHMv1 downsampled tiles: default style",
+      "description": "The default style over a basemap, framed on an area with data.",
+      "file:size": 287113,
+      "file:checksum": "12202c651a0fcef9334cafcee59672764a3fffb083352e7c80d87396e46187bace60"
+    },
+    "overview": {
+      "href": "../chm-v1/overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: 95th-percentile canopy height at 1/100 degree, built by this mirror",
+      "description": "These tiles' p95 band, averaged to 1/100 degree, binned to colours: 0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more.",
+      "start_datetime": "2002-03-01T00:00:00Z",
+      "end_datetime": "2020-08-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        15000,
+        36000
+      ],
+      "proj:transform": [
+        0.01,
+        0.0,
+        -180.0,
+        0.0,
+        -0.01,
+        90.0
+      ],
+      "data_type": "uint8",
+      "bands": [
+        {
+          "name": "red"
+        },
+        {
+          "name": "green"
+        },
+        {
+          "name": "blue"
+        },
+        {
+          "name": "alpha"
+        }
+      ],
+      "file:size": 55774488,
+      "file:checksum": "1220312a40cc607ce1d6eb4d08048dde99492cf24fd1f4b353885c7e85c779bcf3a0"
+    },
+    "tiles-pmtiles": {
+      "href": "./tiles.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Tile footprints (PMTiles)",
+      "description": "Vector tiles of the footprints, layer `tiles`, with the fields the styles read.",
+      "file:size": 146565,
+      "file:checksum": "12209d07569e4ef9875c29d0deef0deb5313addbf7742329cf3df74a714d9930da65"
+    },
+    "style-canopy-height": {
+      "href": "./styles/canopy-height.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "95th-percentile canopy height",
+      "description": "From the overview, in bins of 0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more.",
+      "file:size": 1112,
+      "file:checksum": "122029fc762928609d3dacf3e361a5e9f6e663dbc02c0c5a7639aa26a21ba06c36cd"
+    },
+    "style-first-image-year": {
+      "href": "./styles/first-image-year.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Year of the earliest source image",
+      "description": "Tile footprints coloured by the first year in the acquisition-date raster: before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, with grey for tiles with no observation date.",
+      "file:size": 1664,
+      "file:checksum": "1220edc6bfd1e53cdd891ca653b08c7eed2f992705a4cf228330346c8193e082a4f3"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://registry.opendata.aws/dataforgood-fb-forests/",
+      "type": "text/html",
+      "title": "CHMv1 on the Registry of Open Data on AWS"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.1016/j.rse.2023.113888",
+      "type": "text/html",
+      "title": "Very high resolution canopy height maps from RGB imagery (RSE 2024)"
+    },
+    {
+      "rel": "related",
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/readme.txt",
+      "type": "text/plain",
+      "title": "The publisher's readme.txt, which describes these products"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./tiles.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Tile footprints",
+      "pmtiles:layers": [
+        "tiles"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/collection.json",
+      "type": "text/html",
+      "title": "Canopy height v1 (CHMv1), 1/4000 degree statistics in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-10s/lat-10s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 10°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-20s/lat-20s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 20°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-30s/lat-30s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 30°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-40s/lat-40s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 40°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-50s/lat-50s.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 50°S"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-0n/lat-0n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 0°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-10n/lat-10n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 10°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-20n/lat-20n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 20°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-30n/lat-30n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 30°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-40n/lat-40n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 40°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-50n/lat-50n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 50°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-60n/lat-60n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 60°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-70n/lat-70n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 70°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-80n/lat-80n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 80°N"
+    },
+    {
+      "rel": "item",
+      "href": "./lat-90n/lat-90n.json",
+      "type": "application/geo+json",
+      "title": "Tiles whose top edge is 90°N"
+    }
+  ]
+}

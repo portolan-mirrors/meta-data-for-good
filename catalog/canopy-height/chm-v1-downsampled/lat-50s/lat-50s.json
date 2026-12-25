@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-50s",
+  "collection": "chm-v1-downsampled",
+  "bbox": [
+    -80.0,
+    -60.0,
+    180.0,
+    -50.0
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -80.0,
+          -60.0
+        ],
+        [
+          180.0,
+          -60.0
+        ],
+        [
+          180.0,
+          -50.0
+        ],
+        [
+          -80.0,
+          -50.0
+        ],
+        [
+          -80.0,
+          -60.0
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose top edge is 50°S",
+    "description": "Index partition `lat_top=-50` of CHMv1 downsampled tiles: 7 tiles, linking 2 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2002-03-01T00:00:00Z",
+    "end_datetime": "2020-08-31T23:59:59Z",
+    "table:row_count": 7,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_top=-50/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_top=-50 (STAC-GeoParquet)",
+      "description": "One row per tile, 7 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 40428,
+      "file:checksum": "1220db670038f560c168f7014debfef16820b113d99b586001ac5686287a6f45ea4e"
+    }
+  }
+}

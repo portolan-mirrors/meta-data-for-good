@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-30n",
+  "collection": "chm-v1-downsampled",
+  "bbox": [
+    -180.0,
+    20.0,
+    160.0,
+    30.0
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -180.0,
+          20.0
+        ],
+        [
+          160.0,
+          20.0
+        ],
+        [
+          160.0,
+          30.0
+        ],
+        [
+          -180.0,
+          30.0
+        ],
+        [
+          -180.0,
+          20.0
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose top edge is 30°N",
+    "description": "Index partition `lat_top=30` of CHMv1 downsampled tiles: 27 tiles, linking 48 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2002-03-01T00:00:00Z",
+    "end_datetime": "2020-08-31T23:59:59Z",
+    "table:row_count": 27,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_top=30/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_top=30 (STAC-GeoParquet)",
+      "description": "One row per tile, 27 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 43511,
+      "file:checksum": "12205ff4910916eccf841ed0a2592dc19e8765568ad5b75eaf8653b22d48e8d4b2eb"
+    }
+  }
+}

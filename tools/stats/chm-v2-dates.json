@@ -1,0 +1,74 @@
+{
+ "00": {
+  "file_checksum": "1220c54fd1bd00a5af0d9282c699cd84824a000322497eafedd4b8f3a6686d50af33",
+  "file_size": 185290139,
+  "rows": 40473,
+  "tiles": 12687
+ },
+ "01": {
+  "file_checksum": "122043b4fd7b58343e7fb5566cfd256b1668218f79cb6bded2e75b92e054828a55f2",
+  "file_size": 83664281,
+  "rows": 26356,
+  "tiles": 9849
+ },
+ "02": {
+  "file_checksum": "12206306588ef19d9b5199e54da93c607d66cfa50207c3aa2fa6e618dc2d4a4c87e1",
+  "file_size": 1133042356,
+  "rows": 155907,
+  "tiles": 24852
+ },
+ "03": {
+  "file_checksum": "1220edc336514148b80d845d95c6477a50aa2855c00aa7acc0581432efbfc0455e6d",
+  "file_size": 1136735149,
+  "rows": 147447,
+  "tiles": 19297
+ },
+ "10": {
+  "file_checksum": "12206af652658004f4a792d89b1f1826acd479a2ab1d8509d73c97dc1ecc87469800",
+  "file_size": 129953280,
+  "rows": 29846,
+  "tiles": 8927
+ },
+ "11": {
+  "file_checksum": "122056e2e8cabaeced4c83fd954d58665ca7247a0dd1bcc5243077c3e5ed4b845ca9",
+  "file_size": 225931316,
+  "rows": 48277,
+  "tiles": 14938
+ },
+ "12": {
+  "file_checksum": "1220ddb9307372accd672c6316a2ae7d0caad019ab97b916511d6cdf26ea3ed3fb32",
+  "file_size": 3110648267,
+  "rows": 405822,
+  "tiles": 53808
+ },
+ "13": {
+  "file_checksum": "1220d44e2bfee650bf306ec8d83b0fbe8ca6dae6d77b268819bb95028665609d422b",
+  "file_size": 1721294452,
+  "rows": 231394,
+  "tiles": 33551
+ },
+ "20": {
+  "file_checksum": "1220b18f569501942b7b34e7d5939d452383d5a352a2f54042d971b58e5cac4d7393",
+  "file_size": 7738651,
+  "rows": 2016,
+  "tiles": 435
+ },
+ "21": {
+  "file_checksum": "12208df6859e36c24bee210f3621ac3293ddc8bc0bddbd6c6a7338ea5a7e253fd1ff",
+  "file_size": 981598009,
+  "rows": 112860,
+  "tiles": 12293
+ },
+ "30": {
+  "file_checksum": "12209e107bc9b5be4c32465f8bee442707f80b14f59d773fe66614e511004a2a1a1b",
+  "file_size": 563455354,
+  "rows": 63765,
+  "tiles": 7563
+ },
+ "31": {
+  "file_checksum": "122012c58b5febe8be9f3a478e15d5362fd36306daae5e598947b106eb68cd4bee9b",
+  "file_size": 734588260,
+  "rows": 90893,
+  "tiles": 10402
+ }
+}

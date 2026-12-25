@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-60s",
+  "collection": "hrsl-elderly-60-plus",
+  "bbox": [
+    -75.4706944,
+    -55.9854167,
+    169.2654167,
+    -49.9943056
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -75.4706944,
+          -55.9854167
+        ],
+        [
+          169.2654167,
+          -55.9854167
+        ],
+        [
+          169.2654167,
+          -49.9943056
+        ],
+        [
+          -75.4706944,
+          -49.9943056
+        ],
+        [
+          -75.4706944,
+          -55.9854167
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 60°S",
+    "description": "Index partition `lat_south=-60` of HRSL elderly people aged 60 and over: 3 tiles, linking 0 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:09:53Z",
+    "end_datetime": "2022-11-15T06:11:29Z",
+    "table:row_count": 3,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=-60/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=-60 (STAC-GeoParquet)",
+      "description": "One row per tile, 3 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 21014,
+      "file:checksum": "12209ee292641360d8e6c2bda86dc06225202b02937cde2060b5f3719399405b9f9d"
+    }
+  }
+}

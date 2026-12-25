@@ -1,0 +1,105 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "dr-congo",
+  "collection": "grid-rasters",
+  "bbox": [
+    12.189331054688001,
+    -13.191816315539999,
+    30.701293945312,
+    4.3628431743882
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          12.189331054688001,
+          -13.191816315539999
+        ],
+        [
+          30.701293945312,
+          -13.191816315539999
+        ],
+        [
+          30.701293945312,
+          4.3628431743882
+        ],
+        [
+          12.189331054688001,
+          4.3628431743882
+        ],
+        [
+          12.189331054688001,
+          -13.191816315539999
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Democratic Republic of the Congo: modelled electrical distribution grid",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "COD",
+    "proj:code": "EPSG:4326",
+    "proj:shape": [
+      1610,
+      1686
+    ],
+    "proj:transform": [
+      0.010979811916147093,
+      0.0,
+      12.189331054688001,
+      0.0,
+      -0.010903515211135527,
+      4.3628431743882
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./dr-congo.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Democratic Republic of the Congo: grid cells (COG, converted by this mirror)",
+      "description": "16,740 cells of 1 (a modelled grid line); nodata -9999. Float32, as in the source.",
+      "nodata": -9999.0,
+      "data_type": "float32",
+      "file:size": 173450,
+      "file:checksum": "1220a944ecb4ae3fb4688c2194ab1edcccb61ee9be1a4c2d35a617d15009c0819d4d"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/a2b3a0bb-8c97-4b86-86ae-45b3f2640946/download/electrical_grid_democratic_republic_of_congo_15_electrical_distribution_grid.tif.zip",
+      "type": "application/zip",
+      "roles": [
+        "source"
+      ],
+      "title": "Democratic Republic of the Congo: the zipped GeoTIFF on HDX",
+      "file:size": 40721,
+      "file:checksum": "122082a007cd8884f099b93be81f9214012326cc97fdd92bbc1c6fce3968a54b0ab0"
+    }
+  }
+}

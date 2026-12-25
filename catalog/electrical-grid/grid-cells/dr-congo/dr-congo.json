@@ -1,0 +1,92 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "dr-congo",
+  "collection": "grid-cells",
+  "bbox": [
+    12.183837890625,
+    -13.197164523281987,
+    30.706787109375,
+    4.368320420876235
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          12.183837890625,
+          -13.197164523281987
+        ],
+        [
+          30.706787109375,
+          -13.197164523281987
+        ],
+        [
+          30.706787109375,
+          4.368320420876235
+        ],
+        [
+          12.183837890625,
+          4.368320420876235
+        ],
+        [
+          12.183837890625,
+          -13.197164523281987
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Democratic Republic of the Congo: modelled electrical distribution grid cells",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "COD",
+    "table:row_count": 16740,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./dr-congo.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Democratic Republic of the Congo: grid cells (GeoParquet, converted by this mirror)",
+      "description": "16,740 rows, the same columns as grid-cells.parquet.",
+      "file:size": 356874,
+      "file:checksum": "12203abdc31555e7449585e0b498c942ad96bb875068846b46914036d20742df3eb7"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/90d917c8-e7c3-4192-bec4-184203bf0d0c/download/electrical_grid_democratic_republic_of_congo_15-1.csv",
+      "type": "text/csv",
+      "roles": [
+        "source"
+      ],
+      "title": "Democratic Republic of the Congo: the CSV on HDX",
+      "file:size": 459249,
+      "file:checksum": "1220c6970d240f4097838349771aba944d03ceadad9c404df04ba54fcde199fb8d63"
+    }
+  }
+}

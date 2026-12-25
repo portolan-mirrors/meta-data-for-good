@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-20n",
+  "collection": "hrsl-women",
+  "bbox": [
+    -178.3029167,
+    19.9945833,
+    153.9881944,
+    30.0070833
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -178.3029167,
+          19.9945833
+        ],
+        [
+          153.9881944,
+          19.9945833
+        ],
+        [
+          153.9881944,
+          30.0070833
+        ],
+        [
+          -178.3029167,
+          30.0070833
+        ],
+        [
+          -178.3029167,
+          19.9945833
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 20°N",
+    "description": "Index partition `lat_south=20` of HRSL women: 26 tiles, linking 8 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:05:05Z",
+    "end_datetime": "2023-03-22T00:36:48Z",
+    "table:row_count": 26,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=20/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=20 (STAC-GeoParquet)",
+      "description": "One row per tile, 26 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 23990,
+      "file:checksum": "122077e0a6bd7b6e1887932e4984d7f796473537cb6d31d79282940e314ade70d93a"
+    }
+  }
+}

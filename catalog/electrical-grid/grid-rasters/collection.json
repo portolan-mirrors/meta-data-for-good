@@ -1,0 +1,277 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "grid-rasters",
+  "title": "Electrical distribution grid rasters, six African countries (2019)",
+  "description": "The six zipped GeoTIFFs of Meta's modelled electrical distribution grid on [HDX](https://data.humdata.org/dataset/electricaldistributiongridmaps), one item per country, rewritten as cloud-optimized GeoTIFFs. A cell is 1 where the model places a medium-voltage line and nodata elsewhere. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "electricity",
+    "power grid",
+    "medium voltage",
+    "Africa",
+    "COG"
+  ],
+  "providers": [
+    {
+      "name": "Data for Good at Meta",
+      "url": "https://dataforgood.facebook.com/",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "description": "Produced the grid model output and published it on the Humanitarian Data Exchange (HDX), as Facebook, in 2019."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this catalog: the tile indexes, overviews, conversions, STAC metadata and documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ],
+      "links": [
+        {
+          "rel": "about",
+          "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+          "type": "text/html"
+        }
+      ],
+      "roles": [
+        "host",
+        "maintainer"
+      ]
+    }
+  ],
+  "attribution": "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -9,
+          -18,
+          36,
+          14
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2019-01-24T00:00:00Z",
+          "2019-03-19T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T03:53:39Z",
+  "assets": {
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Grid rasters: default style",
+      "description": "The default style over a basemap, framed on an area with data.",
+      "file:size": 118118,
+      "file:checksum": "12205ef28ab3d675e12e7f4dcd136b5a4a95ec763e44939d9e56c1a97c3f59d138b9"
+    },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: grid cells at 1/90 degree, built by this mirror",
+      "description": "The six rasters on one 1/90 degree grid, red where a cell has a modelled grid line.",
+      "start_datetime": "2019-01-24T00:00:00Z",
+      "end_datetime": "2019-03-19T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2880,
+        4050
+      ],
+      "proj:transform": [
+        0.011111111111,
+        0.0,
+        -9.0,
+        0.0,
+        -0.011111111111,
+        14.0
+      ],
+      "data_type": "uint8",
+      "bands": [
+        {
+          "name": "red"
+        },
+        {
+          "name": "green"
+        },
+        {
+          "name": "blue"
+        },
+        {
+          "name": "alpha"
+        }
+      ],
+      "file:size": 272282,
+      "file:checksum": "122044621f0a35f1b3844a447a9c3bbab0cd48e7f6c37768eec75a26dcc2ba6a70f7"
+    },
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (STAC-GeoParquet)",
+      "description": "One row per country item, derived from the item JSON.",
+      "file:size": 24052,
+      "file:checksum": "12208bc729d791ab49654442627059cf4c056a75f59b7cde40d3e4847ad244a7869f"
+    },
+    "style-grid": {
+      "href": "./styles/grid.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Modelled grid cells",
+      "description": "The overview: red where a cell has a modelled grid line.",
+      "file:size": 1064,
+      "file:checksum": "1220691044d6c40595413f071719cdfc5fe3ca77461bc2937b68f588f15c4547392b"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-rasters/collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://data.humdata.org/dataset/electricaldistributiongridmaps",
+      "type": "text/html",
+      "title": "Electrical Distribution Grid Maps on HDX"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://github.com/facebookresearch/many-to-many-dijkstra",
+      "type": "text/html",
+      "title": "The model code, many-to-many-dijkstra"
+    },
+    {
+      "rel": "related",
+      "href": "https://gridfinder.org/",
+      "type": "text/html",
+      "title": "Gridfinder, the World Bank's global successor"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/electrical-grid/grid-rasters/collection.json",
+      "type": "text/html",
+      "title": "Electrical distribution grid rasters, six African countries (2019) in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/meta-data-for-good/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/meta-data-for-good",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    },
+    {
+      "rel": "item",
+      "href": "./cote-divoire/cote-divoire.json",
+      "type": "application/geo+json",
+      "title": "Côte d'Ivoire: modelled electrical distribution grid"
+    },
+    {
+      "rel": "item",
+      "href": "./dr-congo/dr-congo.json",
+      "type": "application/geo+json",
+      "title": "Democratic Republic of the Congo: modelled electrical distribution grid"
+    },
+    {
+      "rel": "item",
+      "href": "./malawi/malawi.json",
+      "type": "application/geo+json",
+      "title": "Malawi: modelled electrical distribution grid"
+    },
+    {
+      "rel": "item",
+      "href": "./nigeria/nigeria.json",
+      "type": "application/geo+json",
+      "title": "Nigeria: modelled electrical distribution grid"
+    },
+    {
+      "rel": "item",
+      "href": "./uganda/uganda.json",
+      "type": "application/geo+json",
+      "title": "Uganda: modelled electrical distribution grid"
+    },
+    {
+      "rel": "item",
+      "href": "./zambia/zambia.json",
+      "type": "application/geo+json",
+      "title": "Zambia: modelled electrical distribution grid"
+    }
+  ]
+}

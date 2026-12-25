@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "lat-10n",
+  "collection": "hrsl-children-under-five",
+  "bbox": [
+    -156.0670833,
+    9.9943056,
+    170.87625,
+    20.0084722
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -156.0670833,
+          9.9943056
+        ],
+        [
+          170.87625,
+          9.9943056
+        ],
+        [
+          170.87625,
+          20.0084722
+        ],
+        [
+          -156.0670833,
+          20.0084722
+        ],
+        [
+          -156.0670833,
+          9.9943056
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Tiles whose south edge is 10°N",
+    "description": "Index partition `lat_south=10` of HRSL children under five: 27 tiles, linking 8 GB of data in the publisher's bucket.",
+    "datetime": null,
+    "start_datetime": "2021-04-16T04:07:30Z",
+    "end_datetime": "2023-04-05T23:56:28Z",
+    "table:row_count": 27,
+    "table:primary_geometry": "geometry"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../index/lat_south=10/items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "data"
+      ],
+      "title": "Tile index partition lat_south=10 (STAC-GeoParquet)",
+      "description": "One row per tile, 27 rows, with the tile's footprint, dates and the links to its files.",
+      "file:size": 24799,
+      "file:checksum": "1220fc759b8756efe8ab15e918e1917dcf2c87c60d4239c6a566afcf1eb0c927b159"
+    }
+  }
+}

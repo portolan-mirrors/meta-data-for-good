@@ -1,0 +1,105 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "zambia",
+  "collection": "grid-rasters",
+  "bbox": [
+    22.098999023438,
+    -17.994407139771,
+    33.546752929688,
+    -8.3908653786529
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          22.098999023438,
+          -17.994407139771
+        ],
+        [
+          33.546752929688,
+          -17.994407139771
+        ],
+        [
+          33.546752929688,
+          -8.3908653786529
+        ],
+        [
+          22.098999023438,
+          -8.3908653786529
+        ],
+        [
+          22.098999023438,
+          -17.994407139771
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Zambia: modelled electrical distribution grid",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "ZMB",
+    "proj:code": "EPSG:4326",
+    "proj:shape": [
+      900,
+      1043
+    ],
+    "proj:transform": [
+      0.010975794732742086,
+      0.0,
+      22.098999023438,
+      0.0,
+      -0.010670601956797887,
+      -8.3908653786529
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./zambia.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Zambia: grid cells (COG, converted by this mirror)",
+      "description": "19,028 cells of 1 (a modelled grid line); nodata -9999. Float32, as in the source.",
+      "nodata": -9999.0,
+      "data_type": "float32",
+      "file:size": 118184,
+      "file:checksum": "12203323b8ca3f396436c07d2fc3476d9ee4556185bbe9b8264b032892b8d8bf8d1f"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/c5fa2453-1f52-4ad4-9696-d519e4bb4319/download/electrical_grid_zambia_15_electrical_distribution_grid.tif.zip",
+      "type": "application/zip",
+      "roles": [
+        "source"
+      ],
+      "title": "Zambia: the zipped GeoTIFF on HDX",
+      "file:size": 30549,
+      "file:checksum": "122035fec47d155049dbad7c965924288c501e1943e2e5791150322a87063e3fa33e"
+    }
+  }
+}

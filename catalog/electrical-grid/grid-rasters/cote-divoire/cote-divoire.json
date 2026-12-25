@@ -1,0 +1,105 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "cote-divoire",
+  "collection": "grid-rasters",
+  "bbox": [
+    -8.5089111328125,
+    4.4066598635942995,
+    -2.5872802734375,
+    10.622817090244
+  ],
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -8.5089111328125,
+          4.4066598635942995
+        ],
+        [
+          -2.5872802734375,
+          4.4066598635942995
+        ],
+        [
+          -2.5872802734375,
+          10.622817090244
+        ],
+        [
+          -8.5089111328125,
+          10.622817090244
+        ],
+        [
+          -8.5089111328125,
+          4.4066598635942995
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "title": "Côte d'Ivoire: modelled electrical distribution grid",
+    "datetime": null,
+    "start_datetime": "2019-01-24T00:00:00Z",
+    "end_datetime": "2019-03-19T23:59:59Z",
+    "country": "CIV",
+    "proj:code": "EPSG:4326",
+    "proj:shape": [
+      572,
+      540
+    ],
+    "proj:transform": [
+      0.010965983072916666,
+      0.0,
+      -8.5089111328125,
+      0.0,
+      -0.010867407738898079,
+      10.622817090244
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "./cote-divoire.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Côte d'Ivoire: grid cells (COG, converted by this mirror)",
+      "description": "22,856 cells of 1 (a modelled grid line); nodata -9999. Float32, as in the source.",
+      "nodata": -9999.0,
+      "data_type": "float32",
+      "file:size": 88311,
+      "file:checksum": "12208ce97ccf54de44321cf5a01a883d27db4d88b47f9db9d136e46038fce270beb8"
+    },
+    "source": {
+      "href": "https://data.humdata.org/dataset/5040df47-96a2-4b3c-9a7f-2b7fb2b41316/resource/b1d4c926-42eb-4227-b024-809302ee035f/download/electrical_grid_cote_divoire_15_electrical_distribution_grid-1.tif.zip",
+      "type": "application/zip",
+      "roles": [
+        "source"
+      ],
+      "title": "Côte d'Ivoire: the zipped GeoTIFF on HDX",
+      "file:size": 24294,
+      "file:checksum": "122082e6a67713a08edb92ecae9ea7a82a6a76d8deb4a1892c6a752178d272aa30b4"
+    }
+  }
+}
