@@ -98,11 +98,9 @@ def source_state(listing: Path) -> dict:
 
 
 def hdx_state() -> dict:
+    from build_grid import hdx_digest
     with urllib.request.urlopen(HDX_API, timeout=60) as r:
-        pkg = json.load(r)["result"]
-    res = sorted((x["url"], x.get("size"), x.get("last_modified")) for x in pkg["resources"])
-    return {"metadata_modified": pkg["metadata_modified"],
-            **digest([json.dumps(x) for x in res])}
+        return hdx_digest(json.load(r)["result"])
 
 
 def fetch(url: str, dest: Path, required: bool = False, size: int | None = None) -> bool:
@@ -391,10 +389,17 @@ def main() -> None:
     work = Path(a.work).resolve()
     data = work / "publish"
     old = json.loads(STATE.read_text()) if STATE.exists() else {"sources": {}, "prefixes": {}}
-    py("list_upstream.py", str(work / "listing"))
+    if a.record_only:
+        # The state of the snapshot the full build used, not a fresh listing: a change
+        # during the build then stays due for the next sync.
+        grid = json.loads((work / "hdx" / "grid.json").read_text())
+        hdx = grid["state"]
+    else:
+        py("list_upstream.py", str(work / "listing"))
+        hdx = hdx_state()
     new = {"sources": source_state(work / "listing"),
            "prefixes": json.loads((work / "listing" / "prefixes.json").read_text())}
-    new["sources"]["hdx"] = hdx_state()
+    new["sources"]["hdx"] = hdx
     if "v2_summary" in old:
         new["v2_summary"] = old["v2_summary"]
     changed = {k for k, v in new["sources"].items()

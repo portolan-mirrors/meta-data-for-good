@@ -65,13 +65,21 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def hdx_digest(pkg: dict) -> dict:
+    """The change-detection state of the HDX record, as tools/sync.py compares it."""
+    res = sorted((x["url"], x.get("size"), x.get("last_modified")) for x in pkg["resources"])
+    lines = [json.dumps(x) for x in res]
+    return {"metadata_modified": pkg["metadata_modified"], "count": len(lines),
+            "sha256": hashlib.sha256("\n".join(lines).encode()).hexdigest()}
+
+
 def download(work: Path) -> dict:
     with urllib.request.urlopen(PACKAGE, timeout=60) as r:
         pkg = json.load(r)["result"]
     raw = work / "hdx" / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     out = {"metadata_modified": pkg["metadata_modified"], "last_modified": pkg["last_modified"],
-           "license_id": pkg["license_id"], "resources": {}}
+           "license_id": pkg["license_id"], "state": hdx_digest(pkg), "resources": {}}
     for res in pkg["resources"]:
         stem = country_of(res["name"])
         kind = "csv" if res["format"].upper() == "CSV" else "tif-zip"

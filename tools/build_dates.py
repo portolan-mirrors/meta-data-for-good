@@ -79,6 +79,10 @@ def main() -> None:
     parts = Path(a.parts)
     etags = listing_etags(Path(a.listing), V2_META) if a.listing else None
     tags, _rows = active(parts, etags)
+    if etags is not None and not a.only and set(tags) != set(etags):
+        # A full build must not mistake an unfinished conversion for removed tiles.
+        raise SystemExit(f"{len(set(etags) - set(tags))} listed date files have no "
+                         "conversion at their ETag: finish tools/convert_dates.py first")
     prefixes = a.only or sorted({t[:2] for t in tags})
     replace = set(Path(a.replace).read_text().split()) if a.replace else set()
     by_tag: dict[str, list[str]] = defaultdict(list)
