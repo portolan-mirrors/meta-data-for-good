@@ -673,6 +673,7 @@ def finish_collection(cid: str, c: dict, path: str, item_links: list, glob: str 
         {"rel": "cite-as", "href": c["cite"][0], "type": "text/html", "title": c["cite"][1]},
         *[{"rel": "related", "href": h, "type": "application/json" if h.endswith(".json")
            else "text/xml" if h.endswith(".xml") else "text/plain" if h.endswith(".txt")
+           else "text/markdown" if h.endswith(".md")
            else "text/html", "title": t} for h, t in c.get("related", [])],
     ]
     if pm_rel in ASSETS:
@@ -780,11 +781,14 @@ def make_grid() -> dict[str, dict]:
         "pmtiles_title": "Grid cells (PMTiles)",
         "pmtiles_desc": "Vector tiles of the cells, layer `grid_cells`, zooms 0 to 12, with "
                         "`country`, `quadkey` and `grid`.",
-        "styles": [("country", "Grid cells by country", "custom",
+        "styles": [("cells", "Modelled grid cells", "custom",
+                    "Every cell in one red (#d62728), as in the thumbnail."),
+                   ("country", "Grid cells by country", "custom",
                     "Each cell coloured by country: " + ", ".join(
                         f"{names[i]} ({i})" for i in colors) + ".")],
-        "style_body": lambda k, t, d, a: vector_style(t, d, a, match, "grid-cells.pmtiles",
-                                                      "grid_cells", 0.85),
+        "style_body": lambda k, t, d, a: vector_style(
+            t, d, a, "#d62728" if k == "cells" else match, "grid-cells.pmtiles", "grid_cells",
+            0.85),
         "extra_assets": {
             "data": ("grid-cells.parquet", PARQUET, ["data"],
                      "Grid cells (GeoParquet, converted by this mirror)",
@@ -1192,6 +1196,20 @@ Caledonia they hold 104,920 cells and 263,118 people.
 SELECT count(*) AS cells, round(sum(population)) AS people
 FROM read_csv('{T.UP}/csv/month=2019-06/country=NCL/type=total_population/NCL_total_population.csv.gz');
 ```
+
+<!-- The stated totals: a row here disproves them.
+SELECT * FROM (
+  SELECT count(*) AS cells, round(sum(population), 1) AS people
+  FROM read_csv(['{T.UP}/demographic_csvs/population/population_lat_-30_lon_160.csv',
+                 '{T.UP}/demographic_csvs/population/population_lat_-20_lon_160.csv'])
+  WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
+WHERE cells <> 102532 OR people IS DISTINCT FROM 285491.0
+UNION ALL
+SELECT * FROM (
+  SELECT count(*) AS cells, round(sum(population)) AS people
+  FROM read_csv('{T.UP}/csv/month=2019-06/country=NCL/type=total_population/NCL_total_population.csv.gz'))
+WHERE cells <> 104920 OR people IS DISTINCT FROM 263118
+-->
 """ if general else ""
     return f"""## What the data shows
 
