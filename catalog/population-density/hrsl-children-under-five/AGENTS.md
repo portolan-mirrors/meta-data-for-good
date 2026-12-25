@@ -29,5 +29,5 @@ SELECT round((SELECT sum(children_under_five) FROM read_csv(['https://dataforgoo
 
 
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).

@@ -11,7 +11,7 @@ Meta and the World Resources Institute's global canopy height maps at about 1 m:
 | [Canopy height v2 (CHMv2), global, 1 m](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v2/collection.json) | 213,109 canopy height COGs at about 1.2 m, quadkey zoom 10, 23.8 TB, with per-tile observation dates | [README](chm-v2/README.md) · [agent guide](chm-v2/AGENTS.md) |
 | [Canopy height v2 (CHMv2), 10 m mean and 95th percentile](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v2-10m/collection.json) | 4,376 quadkey zoom-7 tiles, each a mean and a p95 COG at about 9.6 m, 1.5 TB | [README](chm-v2-10m/README.md) · [agent guide](chm-v2-10m/AGENTS.md) |
 | [Canopy height v1 (CHMv1), global, 1 m](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1/collection.json) | 56,145 canopy height GeoTIFFs at about 1.2 m, quadkey zoom 9, 16.0 TB, with cloud masks and observation dates | [README](chm-v1/README.md) · [agent guide](chm-v1/AGENTS.md) |
-| [Canopy height v1 (CHMv1), 1/4000 degree statistics](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/collection.json) | 365 10-degree tiles, each with nine statistics of the 1 m map at 1/4000 degree, 769 GB | [README](chm-v1-downsampled/README.md) · [agent guide](chm-v1-downsampled/AGENTS.md) |
+| [Canopy height v1 (CHMv1), 1/4000 degree statistics](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/collection.json) | 365 10-degree tiles, each with eight statistics of the 1 m map and a cloud mask at 1/4000 degree, 769 GB | [README](chm-v1-downsampled/README.md) · [agent guide](chm-v1-downsampled/AGENTS.md) |
 
 ## Index layout
 
@@ -30,7 +30,7 @@ The columns every collection here shares (each collection README lists its own):
 | `type` | `string` | STAC object type, `Feature`. |
 | `stac_version` | `string` | `1.1.0`. |
 | `stac_extensions` | `list<string>` | The file and projection extensions. |
-| `id` | `string` | The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
+| `id` | `string` | The tile's id, unique in the collection: the quadkey where the publisher names tiles by quadkey (the CHM tiles, not chm-v1-downsampled), else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
 | `geometry` | `geometry` | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
 | `bbox` | `struct<xmin, ymin, xmax, ymax>` | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
 | `collection` | `string` | The collection id. |

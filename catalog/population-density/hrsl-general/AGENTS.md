@@ -19,5 +19,5 @@ WHERE bbox.xmin < 77.21 AND bbox.xmax > 77.21 AND bbox.ymin < 28.61 AND bbox.yma
 SELECT id FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/population-density/hrsl-general/index/lat_south=*/items.parquet') WHERE assets.data.href IS NULL
 -->
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).

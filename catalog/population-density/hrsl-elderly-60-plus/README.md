@@ -16,7 +16,7 @@ indexed here.
 
 ## New Caledonia, from the CSVs
 
-The ageing index, people aged 60 and over per child under five, is 1.365 over New Caledonia's box (31,438.4 elderly, 23,028.2 children). This layer's CSV rows there sum to 31,438.4 elderly people aged 60 and over. The box is the one
+People aged 60 and over per child under five (not the standard ageing index, which counts all under-15s) is 1.365 over New Caledonia's box (31,438.4 elderly, 23,028.2 children). This layer's CSV rows there sum to 31,438.4 elderly people aged 60 and over. The box is the one
 `hrsl-general` checks against its COGs.
 
 ```sql
@@ -26,7 +26,7 @@ SELECT round((SELECT sum(elderly_60_plus) FROM read_csv(['https://dataforgood-fb
    WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
        / (SELECT sum(children_under_five) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-20_lon_160.csv'])
-   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS ageing_index;
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS elderly_per_child;
 ```
 
 <!-- The stated figures: a row here disproves them (a NULL counts as a row).
@@ -35,7 +35,7 @@ SELECT * FROM (SELECT round((SELECT sum(elderly_60_plus) FROM read_csv(['https:/
    WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
        / (SELECT sum(children_under_five) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-20_lon_160.csv'])
-   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS ageing_index) WHERE (ageing_index <> 1.365) IS NOT FALSE
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS elderly_per_child) WHERE (elderly_per_child <> 1.365) IS NOT FALSE
 -->
 
 <!-- This layer's stated total: a row here disproves it.

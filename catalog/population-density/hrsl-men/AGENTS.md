@@ -32,5 +32,5 @@ SELECT round((SELECT sum(men) FROM read_csv(['https://dataforgood-fb-data.s3.us-
 
 
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).

@@ -43,5 +43,5 @@ GROUP BY country ORDER BY cells DESC;
 ## License
 
 CC BY 4.0. Attribute as "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0". Cite the [HDX dataset](https://data.humdata.org/dataset/electricaldistributiongridmaps).
-The [Electrical distribution grid maps, six African countries](../README.md) README covers the HDX methodology, the suitable uses and the full citation; the grid-cells columns are in `table:columns` in its collection.json.
+The [Electrical distribution grid maps, six African countries](../README.md) README covers the HDX methodology, the suitable uses and the full citation.
 Contact: nissim@radiant.earth.

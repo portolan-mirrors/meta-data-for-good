@@ -28,5 +28,5 @@ FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-dat
 GROUP BY acq_date ORDER BY polygons DESC LIMIT 5;
 ```
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).

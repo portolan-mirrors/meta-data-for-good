@@ -164,9 +164,9 @@ COMMON_COLS = [
     ("type", "string", "STAC object type, `Feature`."),
     ("stac_version", "string", "`1.1.0`."),
     ("stac_extensions", "list<string>", "The file and projection extensions."),
-    ("id", "string", "The tile's id, unique in the collection: its quadkey for the "
-     "quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude "
-     "in the file name."),
+    ("id", "string", "The tile's id, unique in the collection: the quadkey where the "
+     "publisher names tiles by quadkey (the CHM tiles, not chm-v1-downsampled), else "
+     "`lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."),
     ("geometry", "geometry", "The tile footprint, a polygon in OGC:CRS84 longitude and latitude."),
     ("bbox", "struct<xmin, ymin, xmax, ymax>", "Bounding box of `geometry`, in degrees. Filter "
      "on it to skip row groups."),
@@ -393,7 +393,7 @@ def colls() -> dict[str, dict]:
         "ptitle": lambda v: (f"Tiles whose top edge is {abs(int(v))}°{'N' if int(v) >= 0 else 'S'}"),
         "title": "Canopy height v1 (CHMv1), 1/4000 degree statistics",
         "short": "CHMv1 downsampled tiles",
-        "summary": (f"{n(v1d['items'])} 10-degree tiles, each with nine statistics of the 1 m map "
+        "summary": (f"{n(v1d['items'])} 10-degree tiles, each with eight statistics of the 1 m map and a cloud mask "
                     f"at 1/4000 degree, {tb(v1d['data_bytes'])}"),
         "desc": (f"An index of Meta's downsampled CHMv1 products: {n(v1d['items'])} tiles of 10 "
                  "by 10 degrees in EPSG:4326, each with nine uint16 GeoTIFFs at 1/4000 degree "
@@ -990,8 +990,7 @@ PARENT_COVERS = {
     "canopy-height": "the index layout, the columns every collection shares, and the full citations",
     "population-density": ("the index layout, the columns every layer shares, the releases, "
                            "and the full citation"),
-    "electrical-grid": ("the HDX methodology, the suitable uses and the full citation; the "
-                        "grid-cells columns are in `table:columns` in its collection.json"),
+    "electrical-grid": "the HDX methodology, the suitable uses and the full citation",
 }
 
 
@@ -1137,8 +1136,8 @@ Open a COG with GDAL or rasterio from its `href`; the bucket allows anonymous ra
 
 ## Suitable uses
 
-- Tree canopy height at the scale of single trees, for carbon, habitat, wildfire fuel and
-  urban heat studies.
+- Tree canopy height at the scale of single trees, for the carbon and habitat studies the
+  CHMv2 paper names.
 - Finding the image date behind each pixel before comparing with other data.
 
 ## Not suitable for
@@ -1243,7 +1242,7 @@ Their footprints are written at 180 to 170 W. The GeoTIFFs are stripped, not clo
 
 ## Quickstart
 
-The nine statistics of the tile over the central Amazon:
+The statistics and cloud mask of the tile over the central Amazon:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -1328,11 +1327,12 @@ HRSL_NCL = {
         "cells <> 102532 OR max_per_cell <> 0.98"),
     "hrsl-elderly-60-plus": (
         "31,438.4",
-        "The ageing index, people aged 60 and over per child under five, is 1.365 over New "
+        "People aged 60 and over per child under five (not the standard ageing index, which "
+        "counts all under-15s) is 1.365 over New "
         "Caledonia's box (31,438.4 elderly, 23,028.2 children).",
         lambda: (f"SELECT round({ncl_sum('elderly_60_plus')}\n"
-                 f"       / {ncl_sum('children_under_five')}, 3) AS ageing_index"),
-        "ageing_index <> 1.365"),
+                 f"       / {ncl_sum('children_under_five')}, 3) AS elderly_per_child"),
+        "elderly_per_child <> 1.365"),
     "hrsl-women-of-reproductive-age-15-49": (
         "75,965.3",
         "Women aged 15 to 49 are 54.0% of all women over New Caledonia's box (75,965.3 of "
@@ -1479,7 +1479,7 @@ Each partition's index is `<layer>/index/lat_south=<N>/items.parquet`.
 
 ## Suitable uses
 
-- Micro-planning for vaccination, cash transfers and disaster response, at settlement scale.
+- Micro-planning for vaccination and disaster response, at settlement scale.
 - Weighting other data by where people live.
 
 ## Not suitable for
@@ -1694,7 +1694,7 @@ GROUP BY acq_date ORDER BY polygons DESC LIMIT 5;
 
 {check}
 {extra}
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).
 """
 

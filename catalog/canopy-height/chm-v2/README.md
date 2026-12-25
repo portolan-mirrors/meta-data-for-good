@@ -77,8 +77,8 @@ The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this mi
 
 ## Suitable uses
 
-- Tree canopy height at the scale of single trees, for carbon, habitat, wildfire fuel and
-  urban heat studies.
+- Tree canopy height at the scale of single trees, for the carbon and habitat studies the
+  CHMv2 paper names.
 - Finding the image date behind each pixel before comparing with other data.
 
 ## Not suitable for

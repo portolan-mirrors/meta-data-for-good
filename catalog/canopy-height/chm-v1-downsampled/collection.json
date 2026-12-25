@@ -126,7 +126,7 @@
     {
       "name": "id",
       "type": "string",
-      "description": "The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
+      "description": "The tile's id, unique in the collection: the quadkey where the publisher names tiles by quadkey (the CHM tiles, not chm-v1-downsampled), else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name."
     },
     {
       "name": "geometry",

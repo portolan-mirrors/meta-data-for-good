@@ -19,7 +19,7 @@ Their footprints are written at 180 to 170 W. The GeoTIFFs are stripped, not clo
 
 ## Quickstart
 
-The nine statistics of the tile over the central Amazon:
+The statistics and cloud mask of the tile over the central Amazon:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;

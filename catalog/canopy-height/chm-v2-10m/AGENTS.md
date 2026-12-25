@@ -18,5 +18,5 @@ GROUP BY qk ORDER BY qk;
 SELECT id FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v2-10m/index/qk=*/items.parquet') WHERE assets.mean.href IS NULL OR assets.p95.href IS NULL
 -->
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).

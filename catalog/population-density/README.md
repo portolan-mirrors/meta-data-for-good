@@ -33,7 +33,7 @@ The columns every collection here shares (each collection README lists its own):
 | `type` | `string` | STAC object type, `Feature`. |
 | `stac_version` | `string` | `1.1.0`. |
 | `stac_extensions` | `list<string>` | The file and projection extensions. |
-| `id` | `string` | The tile's id, unique in the collection: its quadkey for the quadkey-tiled collections, else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
+| `id` | `string` | The tile's id, unique in the collection: the quadkey where the publisher names tiles by quadkey (the CHM tiles, not chm-v1-downsampled), else `lat<±NN>_lon<±NNN>` from the latitude and longitude in the file name. |
 | `geometry` | `geometry` | The tile footprint, a polygon in OGC:CRS84 longitude and latitude. |
 | `bbox` | `struct<xmin, ymin, xmax, ymax>` | Bounding box of `geometry`, in degrees. Filter on it to skip row groups. |
 | `collection` | `string` | The collection id. |
@@ -78,7 +78,7 @@ Each partition's index is `<layer>/index/lat_south=<N>/items.parquet`.
 
 ## Suitable uses
 
-- Micro-planning for vaccination, cash transfers and disaster response, at settlement scale.
+- Micro-planning for vaccination and disaster response, at settlement scale.
 - Weighting other data by where people live.
 
 ## Not suitable for

@@ -29,5 +29,5 @@ SELECT round(100 * (SELECT sum(women_of_reproductive_age_15_49) FROM read_csv(['
 
 
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).

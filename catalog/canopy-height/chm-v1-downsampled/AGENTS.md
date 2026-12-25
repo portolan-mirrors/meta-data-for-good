@@ -18,5 +18,5 @@ GROUP BY lat_top ORDER BY lat_top;
 SELECT id FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/index/lat_top=*/items.parquet') WHERE assets.avg.href IS NULL OR assets.median.href IS NULL OR assets.p95.href IS NULL OR assets.stdev.href IS NULL OR assets.cover.href IS NULL OR assets.cover5m.href IS NULL OR assets.count.href IS NULL OR assets.count5m.href IS NULL OR assets.clouds.href IS NULL
 -->
 
-Index layout and shared columns: [../AGENTS.md](../AGENTS.md). Quirks and more queries:
+Index layout: [../AGENTS.md](../AGENTS.md). Shared columns: [../README.md](../README.md). Quirks and more queries:
 [README.md](README.md).
