@@ -393,7 +393,7 @@ def main() -> None:
         # The state of the snapshot the full build used, not a fresh listing: a change
         # during the build then stays due for the next sync.
         grid = json.loads((work / "hdx" / "grid.json").read_text())
-        hdx = grid["state"]
+        hdx = grid["hdx"]["state"]
     else:
         py("list_upstream.py", str(work / "listing"))
         hdx = hdx_state()

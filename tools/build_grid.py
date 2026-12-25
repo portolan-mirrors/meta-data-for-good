@@ -83,9 +83,10 @@ def download(work: Path) -> dict:
     for res in pkg["resources"]:
         stem = country_of(res["name"])
         kind = "csv" if res["format"].upper() == "CSV" else "tif-zip"
+        # Always fetched afresh: the files are small, and a same-size replacement
+        # must not pass for the cached copy.
         path = raw / res["url"].rsplit("/", 1)[1]
-        if not path.exists() or path.stat().st_size != res.get("size"):
-            urllib.request.urlretrieve(res["url"], path)
+        urllib.request.urlretrieve(res["url"], path)
         out["resources"].setdefault(stem, {})[kind] = {
             "url": res["url"], "name": res["name"], "path": str(path),
             "size": path.stat().st_size, "sha256": sha256(path),

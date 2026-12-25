@@ -76,6 +76,8 @@ def main() -> None:
     a = ap.parse_args()
     if a.base and (not a.only or len(a.only) != 1):
         ap.error("--base rebuilds one partition: give exactly one --only prefix")
+    if not a.only and not a.listing:
+        ap.error("a full build needs --listing, to check that every date file is converted")
     parts = Path(a.parts)
     etags = listing_etags(Path(a.listing), V2_META) if a.listing else None
     tags, _rows = active(parts, etags)
