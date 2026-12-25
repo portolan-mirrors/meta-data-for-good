@@ -52,7 +52,7 @@ def write(table: pa.Table, dest: Path) -> dict:
         pq.write_table(table, raw, compression="zstd")
         subprocess.run(["gpio", "sort", "hilbert", str(raw), str(dest), "--add-bbox",
                         "--compression", "zstd", "--compression-level", "9",
-                        "--row-group-size-mb", "128"], check=True,
+                        "--row-group-size-mb", "32"], check=True,
                        stdout=subprocess.DEVNULL)
     n = pq.read_metadata(dest).num_rows
     if n != table.num_rows:
