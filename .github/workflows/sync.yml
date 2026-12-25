@@ -100,7 +100,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q gdal-bin build-essential libsqlite3-dev zlib1g-dev
           python -m pip install -r tools/requirements.txt 'rashid>=0.5.2,<0.6.0' pyflakes uv
-          uv tool install --python 3.12 geoparquet-io==1.7.0
+          uv tool install --python 3.12 geoparquet-io==1.8.0
           npm install --global stac-node-validator@2.0.0
           # v2.82.0 has no tag upstream (the newest tag is 2.79.0); pin its commit.
           git clone -q https://github.com/felt/tippecanoe /tmp/tippecanoe

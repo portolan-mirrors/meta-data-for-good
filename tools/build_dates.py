@@ -23,12 +23,11 @@ import argparse
 import hashlib
 import json
 import shutil
-import subprocess
 import sys
-import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+import duckdb
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
@@ -41,27 +40,68 @@ GEO = {"version": "1.1.0", "primary_column": "geometry",
                                 "geometry_types": ["Polygon", "MultiPolygon"]}}}
 COLS = ["tile", "acq_date", "geometry"]
 V2_META = "forests/v2/global/dinov3_global_chm_v2_ml3/metadata/"
+WORLD = "{'min_x': -180, 'min_y': -90, 'max_x': 180, 'max_y': 90}"
+TYPE_NAMES = {"POLYGON": "Polygon", "MULTIPOLYGON": "MultiPolygon"}
+# About 35 MB of compressed footprints per row group (~4.5 kB per polygon on disk).
+ROW_GROUP_ROWS = 8000
 
 
 def write(table: pa.Table, dest: Path) -> dict:
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.unlink(missing_ok=True)
-    table = table.select(COLS).replace_schema_metadata({"geo": json.dumps(GEO)})
-    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
-        raw = Path(tmp) / "raw.parquet"
-        pq.write_table(table, raw, compression="zstd")
-        subprocess.run(["gpio", "sort", "hilbert", str(raw), str(dest), "--add-bbox",
-                        "--compression", "zstd", "--compression-level", "9",
-                        "--row-group-size-mb", "32"], check=True,
-                       stdout=subprocess.DEVNULL)
+    con = duckdb.connect()
+    con.execute("INSTALL spatial; LOAD spatial")
+    rows = table.select(COLS)
+    con.register("rows", rows)
+    # Hilbert order of the bbox centres over the whole globe, then tile and date, so
+    # that a rebuild from the same rows writes the same bytes.
+    out = con.sql(f"""
+        WITH r AS (SELECT tile, acq_date, geometry, ST_GeomFromWKB(geometry) AS raw FROM rows),
+        -- make_valid in batches converted before tools/convert_dates.py kept only
+        -- polygons can hold geometry collections: keep their polygons.
+        c AS (SELECT tile, acq_date, geometry, raw,
+                     ST_GeometryType(raw)::VARCHAR = 'GEOMETRYCOLLECTION' AS gc FROM r),
+        g AS (SELECT tile, acq_date,
+                     CASE WHEN gc THEN ST_AsWKB(ST_CollectionExtract(raw, 3))
+                          ELSE geometry END AS geometry,
+                     CASE WHEN gc THEN ST_CollectionExtract(raw, 3) ELSE raw END AS gg
+              FROM c)
+        SELECT tile, acq_date, geometry,
+               {{'xmin': ST_XMin(gg), 'ymin': ST_YMin(gg),
+                 'xmax': ST_XMax(gg), 'ymax': ST_YMax(gg)}} AS bbox,
+               ST_GeometryType(gg)::VARCHAR AS gtype
+        FROM g
+        WHERE NOT ST_IsEmpty(gg)
+        ORDER BY ST_Hilbert((ST_XMin(gg) + ST_XMax(gg)) / 2, (ST_YMin(gg) + ST_YMax(gg)) / 2,
+                             {WORLD}::BOX_2D), tile, acq_date
+    """).to_arrow_table()
+    con.close()
+    types = sorted({TYPE_NAMES.get(t, t) for t in pc.unique(out["gtype"]).to_pylist()})
+    if not set(types) <= set(GEO["columns"]["geometry"]["geometry_types"]):
+        raise SystemExit(f"{dest}: unexpected geometry types {types}")
+    out = out.drop_columns(["gtype"])
+    b = out["bbox"].combine_chunks()
+    bbox = [pc.min(b.field("xmin")).as_py(), pc.min(b.field("ymin")).as_py(),
+            pc.max(b.field("xmax")).as_py(), pc.max(b.field("ymax")).as_py()]
+    geo = json.loads(json.dumps(GEO))
+    geo["columns"]["geometry"].update({"bbox": bbox, "covering": {"bbox": {
+        k: ["bbox", k] for k in ("xmin", "ymin", "xmax", "ymax")}}})
+    out = out.replace_schema_metadata({"geo": json.dumps(geo)})
+    tmp = dest.with_suffix(".tmp")
+    pq.write_table(out, tmp, compression="zstd", compression_level=9,
+                   row_group_size=ROW_GROUP_ROWS)
+    tmp.replace(dest)
     n = pq.read_metadata(dest).num_rows
+    if n != out.num_rows:
+        raise SystemExit(f"{dest}: wrote {n} rows, expected {out.num_rows}")
     if n != table.num_rows:
-        raise SystemExit(f"{dest}: wrote {n} rows, expected {table.num_rows}")
+        print(f"{dest.parent.name}: dropped {table.num_rows - n} rows with no polygon",
+              flush=True)
     h = hashlib.sha256()
     with dest.open("rb") as f:
         while chunk := f.read(1 << 20):
             h.update(chunk)
-    tiles = pc.unique(table["tile"])
+    tiles = pc.unique(out["tile"])
     return {"rows": n, "tiles": len(tiles), "file_size": dest.stat().st_size,
             "file_checksum": "1220" + h.hexdigest()}
 

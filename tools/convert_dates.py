@@ -93,6 +93,9 @@ def convert(job: tuple[str, int, str]):
         g = shapely.from_geojson(orjson.dumps(f["geometry"]))
         v0 += shapely.get_num_coordinates(g)
         s = shapely.make_valid(shapely.simplify(g, TOLERANCE, preserve_topology=True))
+        if s.geom_type == "GeometryCollection":
+            # make_valid can leave lines or points beside the polygons; keep the area.
+            s = polygonal(s)
         if s.is_empty:
             continue
         v1 += shapely.get_num_coordinates(s)
@@ -104,6 +107,12 @@ def convert(job: tuple[str, int, str]):
     summary = (tile, etag, size, sha, len(rows), dates, [area[d] / tot for d in dates],
                dates[0] if dates else None, dates[-1] if dates else None, v0, v1)
     return rows, summary
+
+
+def polygonal(g):
+    """The polygons of a geometry collection, as one MultiPolygon (empty if none)."""
+    polys = [p for p in shapely.get_parts(g) if p.geom_type in ("Polygon", "MultiPolygon")]
+    return shapely.MultiPolygon(list(shapely.get_parts(polys))) if polys else shapely.Polygon()
 
 
 def write_batch(out: Path, n: int, rows: list, sums: list) -> None:
