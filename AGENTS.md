@@ -43,12 +43,19 @@ nissim@radiant.earth.
 ### Design
 
 - The canopy height and HRSL rasters stay in Meta's bucket (`s3://dataforgood-fb-data`,
-  **us-east-1**, anonymous reads, no CORS). Each tiled collection is a STAC-GeoParquet
+  **us-east-1**, anonymous reads, no CORS), except the CHMv2 COGs. Their `chm` hrefs point
+  at Taylor Geospatial Engine Labs' copy, `https://data.source.coop/tge-labs/meta-chm-v2/chm/`
+  (CORS, anonymous range reads, same quadkey file names). Its listing is `chm-v2-tge`.
+  `build_index.tge_copy` stops the build when a tile is missing there or differs in size, or
+  in MD5 where both ETags are plain. TGE is credited as `processor`, because the spec allows
+  one `host` (Portolan Mirrors). Meta's original prefix stays linked (`rel: via`). The CHMv2
+  observation-date GeoJSON, CHMv1, CHMv2 10 m and HRSL stay on Meta's bucket, pending the CORS
+  ask [facebookresearch/HighResCanopyHeight#20](https://github.com/facebookresearch/HighResCanopyHeight/issues/20). Each tiled collection is a STAC-GeoParquet
   index of the publisher's tiles, Hive-partitioned (at most 19 partitions, so no flat list
   of children), with one STAC item per partition whose `data` asset is the partition file.
 - Checksums: hosted files carry sha256. Linked files carry `file:size`, plus MD5 where the
-  ETag is single-part, plus sha256 for the HRSL COGs (hashed in full, 1,666 objects). The
-  CHM tiles are multipart (42 TB); they are not hashed because cross-region reads from
+  ETag is single-part (for CHMv2, the ETag in TGE's copy), plus sha256 for the HRSL COGs
+  (hashed in full, 1,666 objects). The remaining CHM tiles are multipart; they are not hashed because cross-region reads from
   us-east-1 are billed to the bucket owner and take days.
 - CHMv1 and the CHMv1 downsampled tiles are not COGs (stripped, no overviews), despite the
   publisher's readme. They are linked as GeoTIFF, not converted (16.7 TB).
@@ -82,7 +89,7 @@ Run memory-heavy steps under `systemd-run --user --scope -p MemoryMax=40G`.
 W=~/meta-data-for-good/work; PY=$W/.venv/bin/python; T=tools
 # Also needed: GDAL command-line tools, tippecanoe, gpio (geoparquet-io 1.8.0), and for the
 # gates rashid and stac-node-validator (see .github/workflows/ci.yml).
-$PY $T/list_upstream.py $W/listing                     # listings + prefixes.json
+$PY $T/list_upstream.py $W/listing                     # listings (Meta + chm-v2-tge) + prefixes.json
 # CHMv2 observation dates (resumable)
 grep /metadata/ $W/listing/chm-v2.tsv | grep '\.geojson' | cut -f1-3 > $W/v2_metadata_listing.tsv
 $PY $T/convert_dates.py $W/v2_metadata_listing.tsv $W/v2dates --workers 24

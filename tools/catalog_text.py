@@ -28,6 +28,15 @@ V1_CODE = "https://github.com/facebookresearch/HighResCanopyHeight"
 V2_PAPER = "https://arxiv.org/abs/2603.06382"
 V2_CODE = "https://github.com/facebookresearch/dinov3"
 V2_10M_README = f"{UP}/forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/README.md"
+V2_ORIGINAL = f"{UP}/?list-type=2&prefix=forests/v2/global/dinov3_global_chm_v2_ml3/&delimiter=/"
+# Taylor Geospatial Engine Labs' copy of the CHMv2 tiles on Source Cooperative, which the
+# CHMv2 index links because it sends CORS headers. tools/list_upstream.py lists it and
+# tools/build_index.py checks every tile's size and MD5 against Meta's listing.
+TGE_PAGE = "https://source.coop/tge-labs/meta-chm-v2"
+TGE_README = "https://data.source.coop/tge-labs/meta-chm-v2/README.md"
+TGE_CHM = "https://data.source.coop/tge-labs/meta-chm-v2/chm/"
+# From TGE_README, the line describing chm/.
+TGE_QUOTE = "CORS mirror of Meta's"
 GEE_APP = "https://meta-forest-monitoring-okw37.projects.earthengine.app/view/canopyheight"
 # Citations as the AWS registry entries give them (the "Citation" field).
 CITE_V1 = ("Meta and World Resources Institute (WRI) - 2024. High Resolution Canopy Height "

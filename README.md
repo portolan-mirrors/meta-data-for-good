@@ -21,7 +21,14 @@ It answers portolan-data [#118](https://github.com/portolan-sdi/portolan-data/is
 [#58](https://github.com/portolan-sdi/portolan-data/issues/58). The maintainer is
 [Portolan Mirrors](https://source.coop/portolan-mirrors), nissim@radiant.earth.
 
-The canopy height and HRSL rasters, about 42 TB, stay in Meta's bucket on AWS. The catalog adds:
+The canopy height and HRSL rasters, about 42 TB, are linked in place, not copied. Most stay
+in Meta's bucket on AWS, which sends no CORS headers. The CHMv2 COGs are the exception: the
+index links [Taylor Geospatial Engine Labs' copy](https://source.coop/tge-labs/meta-chm-v2)
+on Source Cooperative, which browsers can read. That copy keeps Meta's file names, sizes and
+bytes (checked on every build), and Meta's original bucket stays linked from the collection.
+CHMv1, CHMv2 10 m and HRSL stay on Meta's bucket until Meta adds CORS headers, as asked in
+[facebookresearch/HighResCanopyHeight#20](https://github.com/facebookresearch/HighResCanopyHeight/issues/20).
+The catalog adds:
 
 - a STAC-GeoParquet index of every publisher tile in each collection, Hive-partitioned,
   with sizes, checksums where they can be had, and dates;
@@ -49,8 +56,8 @@ The canopy height and HRSL rasters, about 42 TB, stay in Meta's bucket on AWS. T
 `.github/workflows/sync.yml` runs every Tuesday and by hand.
 
 1. **Probe.** `tools/sync.py --probe-only` lists the prefixes the catalog indexes in
-   `s3://dataforgood-fb-data` (about 650 anonymous LIST requests, no object reads) and reads
-   the HDX package record. For each source it compares a SHA-256 of the sorted
+   `s3://dataforgood-fb-data` and TGE's CHMv2 copy (about 870 anonymous LIST requests, no
+   object reads) and reads the HDX package record. For each source it compares a SHA-256 of the sorted
    `key size etag` lines with `tools/upstream.json`, the state of the last build. Each HRSL
    layer and its CSVs is its own source. When nothing moved, the run ends here.
 2. **New products.** It also lists the top-level prefixes (`forests/`, `forests/v2/`,
@@ -59,7 +66,9 @@ The canopy height and HRSL rasters, about 42 TB, stay in Meta's bucket on AWS. T
 3. **Rebuild.** Only the collections built from a changed source are rebuilt. For CHMv2 only
    the observation-date GeoJSON files whose ETag changed are converted, and merged into
    the published date partitions; the per-tile summaries of the last build come from
-   `_sync/` in the bucket. For HRSL only new tiles are hashed. Then the metadata is
+   `_sync/` in the bucket. A change to TGE's copy also rebuilds the CHMv2 index. The build
+   stops if a Meta tile is missing from TGE's copy, or differs in size or MD5, so a lag at
+   TGE fails the run instead of linking a missing file. For HRSL only new tiles are hashed. Then the metadata is
    regenerated and `tests/run_all.py` runs.
 4. **Publish.** With the org-wide OIDC role
    (`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors`, no repository secrets),

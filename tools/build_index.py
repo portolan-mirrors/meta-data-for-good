@@ -38,6 +38,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v2_batches import active, listing_etags, normalize  # noqa: E402
 
 HTTPS = "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com"
+# Taylor Geospatial Engine's byte-for-byte copy of the CHMv2 tiles on Source Cooperative.
+# It sends CORS headers, so browsers can read it; Meta's bucket does not. Listed by
+# tools/list_upstream.py as chm-v2-tge.
+TGE_V2 = "tge-labs/meta-chm-v2/chm/"
+TGE_HTTPS = "https://data.source.coop"
 PUBLIC = "https://data.source.coop/portolan-mirrors/meta-data-for-good"
 COG = "image/tiff; application=geotiff; profile=cloud-optimized"
 TIFF = "image/tiff; application=geotiff"
@@ -311,8 +316,25 @@ def load_v2_dates(work: Path) -> dict[str, dict]:
     return active(work / "v2dates" / "parts", etags)[1]
 
 
+def tge_copy(qk: str, meta: tuple[int, str, str], tge: dict) -> tuple[int, str]:
+    """The TGE copy of a CHMv2 tile, checked against Meta's listing: the same size, and
+    the same MD5 wherever both ETags are plain MD5s. The build fails otherwise, so the
+    index never links a missing or different copy."""
+    k = f"{TGE_V2}{qk}.tif"
+    if k not in tge:
+        raise SystemExit(f"chm-v2: {qk} is in Meta's bucket but not in TGE's copy ({k}); "
+                         "wait for TGE to copy it")
+    size, etag, _ = tge[k]
+    if size != meta[0]:
+        raise SystemExit(f"chm-v2: {k} is {size} bytes, Meta's tile is {meta[0]}")
+    if checksum(etag) and checksum(meta[1]) and etag != meta[1]:
+        raise SystemExit(f"chm-v2: {k} has MD5 {etag}, Meta's tile has {meta[1]}")
+    return size, etag
+
+
 def build_chm_v2(work: Path, out: Path) -> dict:
     lst = listing(work, "chm-v2")
+    tge = listing(work, "chm-v2-tge")
     tiles = tile_index(fetch_upstream(work, V2 + "tiles.geojson", lst))
     dates = load_v2_dates(work)
     path, cid = "canopy-height/chm-v2", "chm-v2"
@@ -323,11 +345,14 @@ def build_chm_v2(work: Path, out: Path) -> dict:
         k = f"{V2}chm/{qk}.tif"
         if k not in lst:
             raise SystemExit(f"{cid}: tiles.geojson lists {qk}, but {k} is missing")
-        size, etag, lm = lst[k]
+        lm = lst[k][2]
+        # The bytes are Meta's; the href is TGE's copy, and the checksum is from its ETag.
+        size, etag = tge_copy(qk, lst[k], tge)
         props = {"title": f"CHMv2 tile {qk}", "quadkey": qk, "gsd": 1.19,
                  "proj:code": "EPSG:3857", "updated": lm, "datetime": None}
-        assets = {"chm": {"href": f"{HTTPS}/{k}", "type": COG, "roles": ["data"],
-                          "title": "Canopy height, metres (Byte COG)", **file_fields(size, etag)}}
+        assets = {"chm": {"href": f"{TGE_HTTPS}/{TGE_V2}{qk}.tif", "type": COG,
+                          "roles": ["data"], "title": "Canopy height, metres (Byte COG)",
+                          **file_fields(size, etag)}}
         gk = f"{V2}metadata/{qk}.geojson"
         s = dates.get(qk)
         if gk in lst:
@@ -355,6 +380,7 @@ def build_chm_v2(work: Path, out: Path) -> dict:
     parts = write_partitions(items, "qk", lambda r: r["id"][:2], out, path, cid)
     return summarize(cid, items, parts, {
         "undated": undated, "date_files": sum("observation-dates" in i["assets"] for i in items),
+        "md5_tiles": sum("file:checksum" in i["assets"]["chm"] for i in items),
         "date_bytes": sum(i["assets"]["observation-dates"]["file:size"] for i in items
                           if "observation-dates" in i["assets"]),
         "first_date": lo.isoformat(), "last_date": hi.isoformat(),

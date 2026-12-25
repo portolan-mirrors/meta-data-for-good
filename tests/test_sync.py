@@ -3,6 +3,9 @@
 
 - A listing with one changed ETag changes that source's digest and no other.
 - The collections due for a changed source are the ones built from it.
+- A change in TGE's CHMv2 copy rebuilds chm-v2 only.
+- build_index.tge_copy accepts a matching TGE tile and rejects a missing one, a
+  size mismatch, and an MD5 mismatch where both ETags are plain MD5s.
 - tools/upstream.json, when present, has a digest for every source sync lists.
 
 Run: python3 tests/test_sync.py
@@ -50,6 +53,28 @@ with tempfile.TemporaryDirectory() as tmp:
 due = sorted(n for n, srcs in sync.SOURCES.items() if "chm-v2" in srcs)
 if due != ["chm-v2", "chm-v2-10m"]:
     errors.append(f"a chm-v2 change should rebuild chm-v2 and chm-v2-10m, got {due}")
+due = sorted(n for n, srcs in sync.SOURCES.items() if "chm-v2-tge" in srcs)
+if due != ["chm-v2"]:
+    errors.append(f"a change in TGE's copy should rebuild chm-v2 only, got {due}")
+
+import build_index  # noqa: E402
+
+md5a, md5b = "a" * 32, "b" * 32
+tge = {f"{build_index.TGE_V2}0000000000.tif": (10, md5a, "2026"),
+       f"{build_index.TGE_V2}0000000001.tif": (10, md5a, "2026")}
+if build_index.tge_copy("0000000000", (10, md5a, "2026"), tge) != (10, md5a):
+    errors.append("tge_copy rejected a matching tile")
+if build_index.tge_copy("0000000000", (10, "c" * 32 + "-3", "2026"), tge) != (10, md5a):
+    errors.append("tge_copy rejected a tile whose Meta ETag is multipart")
+for label, qk, meta in [("a missing tile", "0000000002", (10, md5a, "2026")),
+                        ("a size mismatch", "0000000001", (11, md5a, "2026")),
+                        ("an MD5 mismatch", "0000000001", (10, md5b, "2026"))]:
+    try:
+        build_index.tge_copy(qk, meta, tge)
+        errors.append(f"tge_copy accepted {label}")
+    except SystemExit:
+        pass
+
 due = sorted(n for n, srcs in sync.SOURCES.items() if "hrsl:hrsl_men" in srcs)
 if due != ["hrsl-men"]:
     errors.append(f"an hrsl_men change should rebuild hrsl-men only, got {due}")

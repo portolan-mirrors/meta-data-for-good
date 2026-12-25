@@ -5,7 +5,7 @@
 > Agents and scripts: read [AGENTS.md](AGENTS.md) first. Its queries were run against the
 > published files.
 
-An index of the 213,109 tiles of Meta and WRI's [global canopy height map, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2), released in 2026. Each tile is a Web Mercator quadkey tile at zoom 10, a Byte cloud-optimized GeoTIFF of canopy height in metres at about 1.19 m per pixel. The rows link the COGs and the publisher's per-tile observation-date GeoJSON where they sit in Meta's AWS bucket, and give each tile's satellite image dates. This catalog also converts the observation-date polygons to GeoParquet. The index is split into Hive partitions by the first two digits of the quadkey.
+An index of the 213,109 tiles of Meta and WRI's [global canopy height map, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2), released in 2026. Each tile is a Web Mercator quadkey tile at zoom 10, a Byte cloud-optimized GeoTIFF of canopy height in metres at about 1.19 m per pixel. The rows link the COGs in Taylor Geospatial Engine Labs' byte-for-byte copy on Source Cooperative, which browsers can read, and the publisher's per-tile observation-date GeoJSON in Meta's AWS bucket, and give each tile's satellite image dates. This catalog also converts the observation-date polygons to GeoParquet. The index is split into Hive partitions by the first two digits of the quadkey.
 
 ## What the data shows
 
@@ -14,7 +14,17 @@ height in metres (Byte). The [AWS registry entry](https://registry.opendata.aws/
 to Vantor.
 
 Every tile has a footprint in the publisher's `tiles.geojson` and a COG in the bucket
-(213,109 of each). 208,602 tiles also have an observation-date GeoJSON;
+(213,109 of each).
+
+## Where the COGs are
+
+Meta's bucket (`s3://dataforgood-fb-data`) sends no CORS headers, so browsers cannot read
+it. The `chm` hrefs point at [Taylor Geospatial Engine Labs' copy](https://source.coop/tge-labs/meta-chm-v2) on Source
+Cooperative (`https://data.source.coop/tge-labs/meta-chm-v2/chm/`), which its [README](https://data.source.coop/tge-labs/meta-chm-v2/README.md) calls a "CORS mirror of Meta's".
+The copy keeps Meta's file names (the quadkey) and the CC BY 4.0 licence. Each build lists
+both buckets and stops if a tile is missing from TGE's copy, differs in size, or differs in
+MD5 where both ETags are plain MD5s. Meta's original copy is linked from the collection
+(`rel: via`). The observation-date GeoJSON, CHMv1 and HRSL stay in Meta's bucket. 208,602 tiles also have an observation-date GeoJSON;
 the other 4,507 carry the full date span of the collection,
 2002-03-08 to 2020-08-31, and an empty `acquisition_dates` list.
 
@@ -54,11 +64,12 @@ WHERE bbox.xmin < -46.63 AND bbox.xmax > -46.63 AND bbox.ymin < -23.55 AND bbox.
   AND ST_Contains(geometry, ST_Point(-46.63, -23.55));
 ```
 
-Open a COG with GDAL or rasterio from its `href`; the bucket allows anonymous range reads.
+Open a COG with GDAL, rasterio or a browser COG reader from its `href`: TGE's copy allows
+anonymous range reads and sends CORS headers.
 
 ## Files
 
-The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this mirror read each one in full to convert it. Each linked COG or GeoTIFF has `file:size` from the publisher's bucket listing. `file:checksum` is an MD5 multihash (`d50110...`) where the object's S3 ETag is a plain MD5, and is absent where the ETag is multipart, because the bucket is in us-east-1 and this mirror did not read terabytes across regions to hash them.
+The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this mirror read each one in full to convert it. Each COG has `file:size` from the bucket listing of TGE's copy, which matches Meta's for every tile. `file:checksum` is an MD5 multihash (`d50110...`) for the 162,152 tiles whose ETag in TGE's copy is a plain MD5, and is absent for the other 50,957, whose ETag is multipart. Where both copies have a plain-MD5 ETag, the build checks that they are equal.
 
 | Partition | Tiles | Index file |
 |---|---:|---|
@@ -102,7 +113,7 @@ Besides the shared columns:
 | `gsd` | `double` | Pixel size of the linked rasters in metres (Web Mercator metres). |
 | `acquisition_dates` | `list<string>` | The distinct `acq_date` values in the tile's observation-date GeoJSON, sorted, as ISO dates. Empty for a tile with no such file. |
 | `acquisition_date_shares` | `list<double>` | For each date in `acquisition_dates`, its share of the tile's observation-date polygon area (planar degrees weighted by the cosine of latitude), rounded to 4 places. |
-| `assets` | `struct` | `chm`: the canopy height COG (Byte, metres). `observation-dates`: the publisher's GeoJSON of observation-date polygons. Each has `href`, `type`, `roles`, `title`, `file:size`, and `file:checksum` where it is known (see the README). |
+| `assets` | `struct` | `chm`: the canopy height COG (Byte, metres), in TGE's copy on Source Cooperative. `observation-dates`: the publisher's GeoJSON of observation-date polygons. Each has `href`, `type`, `roles`, `title`, `file:size`, and `file:checksum` where it is known (see the README). |
 
 ## License
 

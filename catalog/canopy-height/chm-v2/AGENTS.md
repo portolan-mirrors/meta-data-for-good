@@ -1,6 +1,6 @@
 # Agent guide: Canopy height v2 (CHMv2), global, 1 m
 
-- Rasters: Byte COGs of canopy height in metres, EPSG:3857, `gsd` 1.19 m.
+- Rasters: Byte COGs of canopy height in metres, EPSG:3857, `gsd` 1.19 m, linked in Taylor Geospatial Engine Labs' copy on Source Cooperative (`https://data.source.coop/tge-labs/meta-chm-v2/chm/<quadkey>.tif`), which sends CORS headers. Meta's original bucket does not.
 - Observation dates: `acquisition_dates` per row; the polygons are in `dates/qk=<NN>/acquisition-dates.parquet`, whose `tile` is the index `id` and `NN` its first two digits.
 - Related: `chm-v2-10m`, whose `id` is the first seven digits of a CHMv2 quadkey.
 

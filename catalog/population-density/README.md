@@ -19,8 +19,7 @@ The [High Resolution Settlement Layer](https://registry.opendata.aws/dataforgood
 ## Index layout
 
 Each collection indexes the publisher's tiles as STAC-GeoParquet, Hive-partitioned on a key
-that is in the path only (`lat_south`, the tile's south edge). Each row is one tile; its files are in `assets.<key>.href` and stay in Meta's bucket
-(`dataforgood-fb-data`, us-east-1, anonymous range reads). `datetime` is when Meta released the tile's file (its S3 LastModified time). It is not the population reference year, which the files do not give. There is no `start_datetime` or `end_datetime`.
+that is in the path only (`lat_south`, the tile's south edge). Each row is one tile; its files are in `assets.<key>.href`. They stay in Meta's bucket (`dataforgood-fb-data`, us-east-1, anonymous range reads, no CORS). `datetime` is when Meta released the tile's file (its S3 LastModified time). It is not the population reference year, which the files do not give. There is no `start_datetime` or `end_datetime`.
 
 The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The styles draw the overview COGs and the footprint tiles this catalog hosts.
 

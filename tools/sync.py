@@ -3,17 +3,18 @@
 
 Each run (weekly in CI, .github/workflows/sync.yml):
 
-1. Lists the prefixes the catalog indexes (tools/list_upstream.py, about 650
-   anonymous LIST requests) and reads the HDX package record.
+1. Lists the prefixes the catalog indexes (tools/list_upstream.py, about 870
+   anonymous LIST requests, including Taylor Geospatial Engine's copy of the
+   CHMv2 tiles that the CHMv2 index links) and reads the HDX package record.
 2. Compares each source's listing with tools/upstream.json, the state of the
    last build: a sha256 of its sorted `key size etag` lines and a count. The
    top-level prefixes are compared too, so a new product or version (for
    example `forests/v3/`) is reported. It is never added automatically.
 3. Rebuilds only the collections whose sources changed, in WORK:
-   - chm-v2: converts only the observation-date GeoJSON files that are new or
-     changed (by ETag), rebuilds their date partitions on top of the
-     published ones, then the index. chm-v2-10m follows, because its dates
-     come from chm-v2.
+   - chm-v2 (when Meta's tiles or TGE's copy change): converts only the
+     observation-date GeoJSON files that are new or changed (by ETag),
+     rebuilds their date partitions on top of the published ones, then the
+     index. chm-v2-10m follows, because its dates come from chm-v2.
    - chm-v1, chm-v1-downsampled: the index (and the acquisition-date COG when
      the publisher's raster changed). The CHMv1 overview is rebuilt only when
      the 1/4000 degree tiles changed.
@@ -59,7 +60,8 @@ HRSL = {cid: layer for layer, (cid, *_r) in HRSL_LAYERS.items()}
 # Which listing (or HDX) each collection is built from.
 SOURCES = {
     "chm-v1": ["chm-v1"], "chm-v1-downsampled": ["chm-v1-downsampled", "chm-v1"],
-    "chm-v2": ["chm-v2"], "chm-v2-10m": ["chm-v2-10m-mean", "chm-v2-10m-p95", "chm-v2"],
+    # chm-v2 links TGE's copy of the tiles, so a change there rebuilds the index too.
+    "chm-v2": ["chm-v2", "chm-v2-tge"], "chm-v2-10m": ["chm-v2-10m-mean", "chm-v2-10m-p95", "chm-v2"],
     **{cid: [f"hrsl:{layer}", f"hrsl-csv:{HRSL_LAYERS[layer][1]}"] for cid, layer in HRSL.items()},
     "grid": ["hdx"],
 }

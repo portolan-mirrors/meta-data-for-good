@@ -75,8 +75,8 @@
       ],
       "title": "Tile index partition qk=03 (STAC-GeoParquet)",
       "description": "One row per tile, 19,401 rows, with the tile's footprint, dates and the links to its files.",
-      "file:size": 2234403,
-      "file:checksum": "1220396ce151ea9f2049eb45a4261ca818fe1ccab8fd58c4847714bee7ebd19073fa"
+      "file:size": 2378759,
+      "file:checksum": "1220b32ae03d876bfc26e022836b3e4995293709a04bfd336bb5e6d2e2b528e686cc"
     },
     "dates": {
       "href": "../dates/qk=03/acquisition-dates.parquet",

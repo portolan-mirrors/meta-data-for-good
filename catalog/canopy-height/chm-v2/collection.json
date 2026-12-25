@@ -12,7 +12,7 @@
   ],
   "id": "chm-v2",
   "title": "Canopy height v2 (CHMv2), global, 1 m",
-  "description": "An index of the 213,109 tiles of Meta and WRI's [global canopy height map, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2), released in 2026. Each tile is a Web Mercator quadkey tile at zoom 10, a Byte cloud-optimized GeoTIFF of canopy height in metres at about 1.19 m per pixel. The rows link the COGs and the publisher's per-tile observation-date GeoJSON where they sit in Meta's AWS bucket, and give each tile's satellite image dates. This catalog also converts the observation-date polygons to GeoParquet. The index is split into Hive partitions by the first two digits of the quadkey. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "description": "An index of the 213,109 tiles of Meta and WRI's [global canopy height map, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2), released in 2026. Each tile is a Web Mercator quadkey tile at zoom 10, a Byte cloud-optimized GeoTIFF of canopy height in metres at about 1.19 m per pixel. The rows link the COGs in Taylor Geospatial Engine Labs' byte-for-byte copy on Source Cooperative, which browsers can read, and the publisher's per-tile observation-date GeoJSON in Meta's AWS bucket, and give each tile's satellite image dates. This catalog also converts the observation-date polygons to GeoParquet. The index is split into Hive partitions by the first two digits of the quadkey. Read [AGENTS.md](AGENTS.md) for the queries.",
   "license": "CC-BY-4.0",
   "keywords": [
     "canopy height",
@@ -40,6 +40,14 @@
       ],
       "url": "https://www.wri.org/",
       "description": "Co-produced the canopy height maps with Meta."
+    },
+    {
+      "name": "Taylor Geospatial Engine Labs",
+      "roles": [
+        "processor"
+      ],
+      "url": "https://source.coop/tge-labs/meta-chm-v2",
+      "description": "Copied the CHMv2 tiles byte for byte to Source Cooperative, where browsers can read them; the index rows link that copy."
     },
     {
       "name": "Portolan Mirrors",
@@ -207,7 +215,7 @@
     {
       "name": "assets",
       "type": "struct",
-      "description": "`chm`: the canopy height COG (Byte, metres). `observation-dates`: the publisher's GeoJSON of observation-date polygons. Each has `href`, `type`, `roles`, `title`, `file:size`, and `file:checksum` where it is known (see the README)."
+      "description": "`chm`: the canopy height COG (Byte, metres), in TGE's copy on Source Cooperative. `observation-dates`: the publisher's GeoJSON of observation-date polygons. Each has `href`, `type`, `roles`, `title`, `file:size`, and `file:checksum` where it is known (see the README)."
     }
   ],
   "item_assets": {
@@ -402,6 +410,18 @@
       "pmtiles:layers": [
         "tiles"
       ]
+    },
+    {
+      "rel": "via",
+      "href": "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/?list-type=2&prefix=forests/v2/global/dinov3_global_chm_v2_ml3/&delimiter=/",
+      "type": "application/xml",
+      "title": "Meta's original copy of the tiles, s3://dataforgood-fb-data (no CORS)"
+    },
+    {
+      "rel": "related",
+      "href": "https://data.source.coop/tge-labs/meta-chm-v2/README.md",
+      "type": "text/markdown",
+      "title": "Taylor Geospatial Engine Labs' copy of the tiles, which the rows link"
     },
     {
       "rel": "alternate",

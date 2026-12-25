@@ -15,7 +15,9 @@ A Portolan catalog of three open datasets from Data for Good at Meta: the global
 ## What this catalog hosts
 
 The canopy height and HRSL files stay in Meta's public bucket on the Registry of Open Data
-on AWS (`s3://dataforgood-fb-data`, us-east-1). This catalog links them in place and hosts
+on AWS (`s3://dataforgood-fb-data`, us-east-1), except the CHMv2 COGs, which are linked in
+[Taylor Geospatial Engine Labs' copy](https://source.coop/tge-labs/meta-chm-v2) on Source Cooperative because Meta's
+bucket sends no CORS headers. This catalog links the files in place and hosts
 STAC-GeoParquet indexes of every tile, overview COGs, footprint tiles, styles and
 documentation, plus two conversions: the CHMv2 observation-date polygons and CHMv1's
 acquisition-date raster. The electrical grid data comes from HDX and is converted in full.

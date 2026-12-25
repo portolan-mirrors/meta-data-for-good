@@ -16,8 +16,7 @@ Meta and the World Resources Institute's global canopy height maps at about 1 m:
 ## Index layout
 
 Each collection indexes the publisher's tiles as STAC-GeoParquet, Hive-partitioned on a key
-that is in the path only (`qk`, the first two quadkey digits, or `lat_top` for chm-v1-downsampled). Each row is one tile; its files are in `assets.<key>.href` and stay in Meta's bucket
-(`dataforgood-fb-data`, us-east-1, anonymous range reads). `datetime` is null; use `start_datetime` and `end_datetime`, the span of the source image dates. Where `dated` is false the tile has no observation date and carries the collection's whole span.
+that is in the path only (`qk`, the first two quadkey digits, or `lat_top` for chm-v1-downsampled). Each row is one tile; its files are in `assets.<key>.href`. The CHMv2 COGs are in Taylor Geospatial Engine Labs' copy on Source Cooperative (anonymous range reads, CORS). Every other file stays in Meta's bucket (`dataforgood-fb-data`, us-east-1, anonymous range reads, no CORS). `datetime` is null; use `start_datetime` and `end_datetime`, the span of the source image dates. Where `dated` is false the tile has no observation date and carries the collection's whole span.
 
 The publisher's bucket sends no CORS headers, so a web browser cannot read its files. The styles draw the overview COGs and the footprint tiles this catalog hosts.
 

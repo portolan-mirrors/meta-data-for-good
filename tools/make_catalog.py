@@ -220,9 +220,10 @@ def colls() -> dict[str, dict]:
         "desc": (f"An index of the {n(v2['items'])} tiles of Meta and WRI's [global canopy "
                  f"height map, version 2]({T.REG_V2}) (CHMv2), released in 2026. Each tile is a "
                  "Web Mercator quadkey tile at zoom 10, a Byte cloud-optimized GeoTIFF of canopy "
-                 "height in metres at about 1.19 m per pixel. The rows link the COGs and the "
-                 "publisher's per-tile observation-date GeoJSON where they sit in Meta's AWS "
-                 "bucket, and give each tile's satellite image dates. This catalog also converts "
+                 "height in metres at about 1.19 m per pixel. The rows link the COGs in Taylor "
+                 "Geospatial Engine Labs' byte-for-byte copy on Source Cooperative, which "
+                 "browsers can read, and the publisher's per-tile observation-date GeoJSON in "
+                 "Meta's AWS bucket, and give each tile's satellite image dates. This catalog also converts "
                  "the observation-date polygons to GeoParquet. The index is split into Hive "
                  "partitions by the first two digits of the quadkey. Read [AGENTS.md](AGENTS.md) "
                  "for the queries."),
@@ -234,12 +235,18 @@ def colls() -> dict[str, dict]:
             ("acquisition_date_shares", "list<double>", "For each date in `acquisition_dates`, "
              "its share of the tile's observation-date polygon area (planar degrees weighted by "
              "the cosine of latitude), rounded to 4 places."),
-            ("assets", "struct", "`chm`: the canopy height COG (Byte, metres). "
-             "`observation-dates`: the publisher's GeoJSON of observation-date polygons. Each "
+            ("assets", "struct", "`chm`: the canopy height COG (Byte, metres), in TGE's "
+             "copy on Source Cooperative. `observation-dates`: the publisher's GeoJSON of observation-date polygons. Each "
              "has `href`, `type`, `roles`, `title`, `file:size`, and `file:checksum` where it is "
              "known (see the README).")),
         "interval": [v2["start"], v2["end"]],
         "via": (T.REG_V2, "CHMv2 on the Registry of Open Data on AWS"),
+        "extra_links": [
+            {"rel": "via", "href": T.V2_ORIGINAL, "type": "application/xml",
+             "title": "Meta's original copy of the tiles, s3://dataforgood-fb-data (no CORS)"},
+            {"rel": "related", "href": T.TGE_README, "type": "text/markdown",
+             "title": "Taylor Geospatial Engine Labs' copy of the tiles, which the rows link"}],
+        "providers": providers("canopy-height", tge=True),
         "cite": (T.V2_PAPER, "CHMv2: Improvements in Global Canopy Height Mapping using DINOv3"),
         "related": [(T.REG_YAML_V2, "The registry entry, with the licence and citation"),
                     (T.V2_CODE, "DINOv3 code and the CHMv2 notebooks"),
@@ -687,6 +694,7 @@ def finish_collection(cid: str, c: dict, path: str, item_links: list, glob: str 
         links.append({"rel": "pmtiles", "href": f"./{Path(pm_rel).name}", "type": PMTILES,
                       "title": c.get("pmtiles_title", "Tile footprints"),
                       "pmtiles:layers": [c.get("pmtiles_layer", "tiles")]})
+    links += c.get("extra_links", [])
     links += nav_links(f"{path}/collection.json", c["title"])
     links += item_links
     coll = {
@@ -726,7 +734,14 @@ KEY_DESC = {
 }
 
 
-def providers(group: str) -> list[dict]:
+# The spec allows one host, the maintainer of this catalog, so TGE's copy is credited
+# as a processor.
+TGE = {"name": "Taylor Geospatial Engine Labs", "roles": ["processor"], "url": T.TGE_PAGE,
+       "description": "Copied the CHMv2 tiles byte for byte to Source Cooperative, where "
+                      "browsers can read them; the index rows link that copy."}
+
+
+def providers(group: str, tge: bool = False) -> list[dict]:
     if group == "canopy-height":
         return [{**META, "roles": ["producer", "licensor"],
                  "description": "Built the canopy height model and maps with WRI, and "
@@ -734,7 +749,7 @@ def providers(group: str) -> list[dict]:
                 {"name": "World Resources Institute", "roles": ["producer"],
                  "url": "https://www.wri.org/",
                  "description": "Co-produced the canopy height maps with Meta."},
-                HOST]
+                *([TGE] if tge else []), HOST]
     if group == "population-density":
         return [{**META, "roles": ["producer", "licensor"],
                  "description": "Built the settlement model and the population layers, and "
@@ -1074,9 +1089,16 @@ def files_line(c: dict) -> str:
 
 
 def checksum_note(c: dict) -> str:
-    v2 = ("The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this "
-          "mirror read each one in full to convert it. " if c["id"] == "chm-v2" else "")
-    return (v2 + "Each linked COG or GeoTIFF has `file:size` from the publisher's bucket listing. "
+    if c["id"] == "chm-v2":
+        s = c["stats"]
+        return ("The observation-date GeoJSON files carry a sha256 multihash (`1220...`): this "
+                "mirror read each one in full to convert it. Each COG has `file:size` from the "
+                "bucket listing of TGE's copy, which matches Meta's for every tile. "
+                f"`file:checksum` is an MD5 multihash (`d50110...`) for the {n(s['md5_tiles'])} "
+                "tiles whose ETag in TGE's copy is a plain MD5, and is absent for the other "
+                f"{n(s['items'] - s['md5_tiles'])}, whose ETag is multipart. Where both "
+                "copies have a plain-MD5 ETag, the build checks that they are equal.")
+    return ("Each linked COG or GeoTIFF has `file:size` from the publisher's bucket listing. "
             "`file:checksum` is an MD5 multihash (`d50110...`) where the object's S3 ETag is a "
             "plain MD5, and is absent where the ETag is multipart, because the bucket is in "
             "us-east-1 and this mirror did not read terabytes across regions to hash them.")
@@ -1093,7 +1115,17 @@ height in metres (Byte). The [AWS registry entry]({T.REG_V2}) credits the source
 to Vantor.
 
 Every tile has a footprint in the publisher's `tiles.geojson` and a COG in the bucket
-({n(s['items'])} of each). {n(s['date_files'])} tiles also have an observation-date GeoJSON;
+({n(s['items'])} of each).
+
+## Where the COGs are
+
+Meta's bucket (`s3://dataforgood-fb-data`) sends no CORS headers, so browsers cannot read
+it. The `chm` hrefs point at [Taylor Geospatial Engine Labs' copy]({T.TGE_PAGE}) on Source
+Cooperative (`{T.TGE_CHM}`), which its [README]({T.TGE_README}) calls a "{T.TGE_QUOTE}".
+The copy keeps Meta's file names (the quadkey) and the CC BY 4.0 licence. Each build lists
+both buckets and stops if a tile is missing from TGE's copy, differs in size, or differs in
+MD5 where both ETags are plain MD5s. Meta's original copy is linked from the collection
+(`rel: via`). The observation-date GeoJSON, CHMv1 and HRSL stay in Meta's bucket. {n(s['date_files'])} tiles also have an observation-date GeoJSON;
 the other {n(s['undated'])} carry the full date span of the collection,
 {s['first_date']} to {s['last_date']}, and an empty `acquisition_dates` list.
 
@@ -1133,7 +1165,8 @@ WHERE bbox.xmin < -46.63 AND bbox.xmax > -46.63 AND bbox.ymin < -23.55 AND bbox.
   AND ST_Contains(geometry, ST_Point(-46.63, -23.55));
 ```
 
-Open a COG with GDAL or rasterio from its `href`; the bucket allows anonymous range reads.
+Open a COG with GDAL, rasterio or a browser COG reader from its `href`: TGE's copy allows
+anonymous range reads and sends CORS headers.
 
 ## Files
 
@@ -1571,7 +1604,10 @@ with rasterio.open(url) as r:
 
 AG_FACTS = {
     "chm-v2": [
-        "Rasters: Byte COGs of canopy height in metres, EPSG:3857, `gsd` 1.19 m.",
+        "Rasters: Byte COGs of canopy height in metres, EPSG:3857, `gsd` 1.19 m, linked in "
+        "Taylor Geospatial Engine Labs' copy on Source Cooperative "
+        "(`https://data.source.coop/tge-labs/meta-chm-v2/chm/<quadkey>.tif`), which sends "
+        "CORS headers. Meta's original bucket does not.",
         "Observation dates: `acquisition_dates` per row; the polygons are in "
         "`dates/qk=<NN>/acquisition-dates.parquet`, whose `tile` is the index `id` and `NN` "
         "its first two digits.",
@@ -1730,8 +1766,7 @@ def group_docs(gid: str, g: dict, children: dict) -> tuple[str, str]:
 ## Index layout
 
 Each collection indexes the publisher's tiles as STAC-GeoParquet, Hive-partitioned on a key
-that is in the path only ({GROUP_KEYS[gid]}). Each row is one tile; its files are in `assets.<key>.href` and stay in Meta's bucket
-(`dataforgood-fb-data`, us-east-1, anonymous range reads). {GROUP_TIME[gid]}
+that is in the path only ({GROUP_KEYS[gid]}). Each row is one tile; its files are in `assets.<key>.href`. {GROUP_HOSTS[gid]} {GROUP_TIME[gid]}
 
 {browser_note(gid)}
 
@@ -1780,8 +1815,7 @@ CC BY 4.0, [legal code]({T.LICENSE_URL}).
 - Each index is STAC-GeoParquet, Hive-partitioned on the key the collection guide names (in
   the path only). Read all partitions with the s3:// glob; over HTTPS, name one partition
   at a time.
-- Each row is one publisher tile. Its files are in `assets.<key>.href`, in Meta's bucket
-  (`dataforgood-fb-data`, us-east-1, anonymous reads, no CORS).
+- Each row is one publisher tile. Its files are in `assets.<key>.href`. {GROUP_HOSTS[gid]}
 - Filter on `bbox` first: it skips row groups.
 - {GROUP_TIME[gid]}
 - Column list: `table:columns` in each collection.json, or the tables in the READMEs.
@@ -1793,6 +1827,16 @@ CC BY 4.0, [legal code]({T.LICENSE_URL}).
 Each collection's AGENTS.md has its own facts and queries.
 """
     return readme, agents
+
+
+GROUP_HOSTS = {
+    "canopy-height": ("The CHMv2 COGs are in Taylor Geospatial Engine Labs' copy on Source "
+                      "Cooperative (anonymous range reads, CORS). Every other file stays in "
+                      "Meta's bucket (`dataforgood-fb-data`, us-east-1, anonymous range "
+                      "reads, no CORS)."),
+    "population-density": ("They stay in Meta's bucket (`dataforgood-fb-data`, us-east-1, "
+                           "anonymous range reads, no CORS)."),
+}
 
 
 SECTIONS = {"chm-v2": sec_chm_v2, "chm-v2-10m": sec_chm_v2_10m, "chm-v1": sec_chm_v1,
@@ -1823,7 +1867,9 @@ def root_docs(counts: dict) -> tuple[str, str]:
 ## What this catalog hosts
 
 The canopy height and HRSL files stay in Meta's public bucket on the Registry of Open Data
-on AWS (`s3://dataforgood-fb-data`, us-east-1). This catalog links them in place and hosts
+on AWS (`s3://dataforgood-fb-data`, us-east-1), except the CHMv2 COGs, which are linked in
+[Taylor Geospatial Engine Labs' copy]({T.TGE_PAGE}) on Source Cooperative because Meta's
+bucket sends no CORS headers. This catalog links the files in place and hosts
 STAC-GeoParquet indexes of every tile, overview COGs, footprint tiles, styles and
 documentation, plus two conversions: the CHMv2 observation-date polygons and CHMv1's
 acquisition-date raster. The electrical grid data comes from HDX and is converted in full.
@@ -1854,8 +1900,10 @@ Every claim here is quoted from a source or measured from the data.
 - Tiled collections are STAC-GeoParquet indexes, Hive-partitioned. Read them with DuckDB:
   `SET s3_region = 'us-west-2'` and the `s3://us-west-2.opendata.source.coop/...` glob each
   collection guide gives. Over HTTPS, read one partition at a time.
-- Linked rasters are in `s3://dataforgood-fb-data` (us-east-1): anonymous reads and range
-  requests work; browsers are blocked (no CORS).
+- CHMv2 COGs are in TGE's copy on Source Cooperative
+  (`https://data.source.coop/tge-labs/meta-chm-v2/chm/`): anonymous range reads and CORS.
+- The other linked rasters are in `s3://dataforgood-fb-data` (us-east-1): anonymous reads and
+  range requests work; browsers are blocked (no CORS).
 
 ```sql
 INSTALL httpfs; LOAD httpfs;

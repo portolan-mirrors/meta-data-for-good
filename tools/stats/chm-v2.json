@@ -12,8 +12,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 1428036,
-   "file_checksum": "1220167ba13afa6a5a319a8202cf6e5fbe8ccf89e10aa1826d2fe4a1889f7f9ac12b",
+   "file_size": 1474756,
+   "file_checksum": "122007f545e33c3d4cc46284e536560cf5675e531801cf86153e139a2d1f093e4d0c",
    "data_bytes": 164421613835
   },
   "01": {
@@ -26,8 +26,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 1083224,
-   "file_checksum": "1220080413e1b3f54565056fc7d44f9f4b91ab1bfe408a55e63dc64cd1cf161710fd",
+   "file_size": 1113037,
+   "file_checksum": "1220a062cc20e7b25ad80130ac5557300f7409a03588f2d9a3660251a479e2b2351f",
    "data_bytes": 53149713424
   },
   "02": {
@@ -40,8 +40,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 2616942,
-   "file_checksum": "122088eae9d95b2bb6536be1830ed8037e5858458f8fccbd084676c95d7c0659929f",
+   "file_size": 2892876,
+   "file_checksum": "1220ffcafdf3fb70b9f1a444dfa28db8fa049c8b3e4e2148ae6899c2cb4703f9b1b6",
    "data_bytes": 2932595182851
   },
   "03": {
@@ -54,8 +54,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 2234403,
-   "file_checksum": "1220396ce151ea9f2049eb45a4261ca818fe1ccab8fd58c4847714bee7ebd19073fa",
+   "file_size": 2378759,
+   "file_checksum": "1220b32ae03d876bfc26e022836b3e4995293709a04bfd336bb5e6d2e2b528e686cc",
    "data_bytes": 2647139997327
   },
   "10": {
@@ -68,8 +68,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 1127171,
-   "file_checksum": "1220418f4ea8ea45ca4a85522986317c2e6d0d8ea550393fc19ccb05ae1dbc8ea0df",
+   "file_size": 1190954,
+   "file_checksum": "1220ce76b6cc6f5e11b4960f01fd1a1a8c4eb228ab53374b7fe309cdfc7890d83040",
    "data_bytes": 350454226064
   },
   "11": {
@@ -82,8 +82,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 1628405,
-   "file_checksum": "12206c4ff943616de0eeddf517b24c584033dbb367a5b66dab314d84e4ecde120bee",
+   "file_size": 1757555,
+   "file_checksum": "12208397174a096336dfcff19afb99454e009995fe6e8a5f5457f627479629bdb4e9",
    "data_bytes": 900106640800
   },
   "12": {
@@ -96,8 +96,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 5913791,
-   "file_checksum": "12206868c9189555b5473b599d864a76a6e2915544d57373a0ba9503e0c52e9a0647",
+   "file_size": 6339893,
+   "file_checksum": "12200ed61dd8d77e620f21228cb8a9f283caa755d9c75f8fd2af27bcb7ab4c4c8c7e",
    "data_bytes": 6123515703873
   },
   "13": {
@@ -110,8 +110,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 3562079,
-   "file_checksum": "1220452b25152418ea69aae384ad8fab1af3cc3b14bf2b110168900447ef9a398733",
+   "file_size": 3844980,
+   "file_checksum": "1220ce7b8adb006fadc5c590b6ba6cda5e10fea7f5a0619cc11f3b092cc37e69b31f",
    "data_bytes": 5521357245739
   },
   "20": {
@@ -124,8 +124,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 83301,
-   "file_checksum": "1220e049b04fd5d124beaa22fc966d183037ba3bbd101963632f94e6dacbc39cb32e",
+   "file_size": 84713,
+   "file_checksum": "12208baac58661e3090c5329964d5e3951407693a519156494d5e7c188af41433369",
    "data_bytes": 4577663550
   },
   "21": {
@@ -138,8 +138,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 1444142,
-   "file_checksum": "12207d6fe139f3b05bd795d6a5a6009dddd5898773c4bafaa8fb0a416344832f77cb",
+   "file_size": 1546422,
+   "file_checksum": "1220a3fdbf5520ade663c9d1b981741bc0a654d459e74cea987f91c2c76951430ff8",
    "data_bytes": 2454981683667
   },
   "30": {
@@ -152,8 +152,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 888028,
-   "file_checksum": "122070cef10259735f05007d0ce72ea87347c0378a465676da4aeace60b71f94ab12",
+   "file_size": 957105,
+   "file_checksum": "12204268a02ed84d27d0510d9e8e44efe70bc37aff8a3087d1fd1ab86e465d86d21d",
    "data_bytes": 1398493887696
   },
   "31": {
@@ -166,8 +166,8 @@
    ],
    "start": "2002-03-08T00:00:00Z",
    "end": "2020-08-31T23:59:59Z",
-   "file_size": 1276564,
-   "file_checksum": "1220ef86a88f5cad238d580c0999ed618c632b4842ad699a7a49ea5621d44565e24e",
+   "file_size": 1394873,
+   "file_checksum": "12204256bcad6a352227977c594ffab0c5328d98d0cfb3843c6a3a6a4883cb841f06",
    "data_bytes": 1263973755430
   }
  },
@@ -180,12 +180,13 @@
  "start": "2002-03-08T00:00:00Z",
  "end": "2020-08-31T23:59:59Z",
  "data_bytes": 23814767314256,
- "index_bytes": 23286086,
+ "index_bytes": 24975923,
  "undated": 4507,
  "date_files": 208602,
+ "md5_tiles": 162152,
  "date_bytes": 1638597486417,
  "first_date": "2002-03-08",
  "last_date": "2020-08-31",
  "tiles_etag": "a73961d2a11c0c0332ad009133f6e724-4",
- "built": "2026-12-25T04:50:04Z"
+ "built": "2026-12-25T11:25:36Z"
 }

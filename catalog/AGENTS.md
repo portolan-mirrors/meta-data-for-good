@@ -7,8 +7,10 @@ Every claim here is quoted from a source or measured from the data.
 - Tiled collections are STAC-GeoParquet indexes, Hive-partitioned. Read them with DuckDB:
   `SET s3_region = 'us-west-2'` and the `s3://us-west-2.opendata.source.coop/...` glob each
   collection guide gives. Over HTTPS, read one partition at a time.
-- Linked rasters are in `s3://dataforgood-fb-data` (us-east-1): anonymous reads and range
-  requests work; browsers are blocked (no CORS).
+- CHMv2 COGs are in TGE's copy on Source Cooperative
+  (`https://data.source.coop/tge-labs/meta-chm-v2/chm/`): anonymous range reads and CORS.
+- The other linked rasters are in `s3://dataforgood-fb-data` (us-east-1): anonymous reads and
+  range requests work; browsers are blocked (no CORS).
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
