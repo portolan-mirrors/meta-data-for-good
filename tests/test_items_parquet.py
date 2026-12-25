@@ -100,6 +100,31 @@ for path in sorted(BASE.rglob("collection.json")):
                 errors.append(f"{f}: missing STAC-GeoParquet columns {sorted(missing)}")
             if partitioned:
                 same(f, names, documented)
+        if not partitioned and index_files:
+            # The index must hold exactly the linked items, with the same data hrefs.
+            import pyarrow.parquet as pq
+            linked = {}
+            for link in items:
+                item = json.loads((path.parent / link["href"]).read_text())
+                linked[item["id"]] = (item["collection"],
+                                      (path.parent / link["href"]).parent / item["assets"]["data"]["href"])
+            for f in index_files:
+                local = (DATA / f).resolve()
+                if not local.exists():
+                    continue
+                t = pq.read_table(local, columns=["id", "collection", "assets"]).to_pylist()
+                ids = [r["id"] for r in t]
+                if sorted(ids) != sorted(linked) or len(set(ids)) != len(ids):
+                    errors.append(f"{f}: ids {sorted(ids)} differ from the linked items "
+                                  f"{sorted(linked)}")
+                    continue
+                for r in t:
+                    want_coll, want_data = linked[r["id"]]
+                    got = r["assets"]["data"]["href"]
+                    rel_data = want_data.resolve().relative_to(BASE.resolve()).as_posix()
+                    if r["collection"] != want_coll or not got.endswith("/" + rel_data):
+                        errors.append(f"{f}: row {r['id']} has collection {r['collection']} "
+                                      f"and data {got}, the item {want_coll} and {rel_data}")
 
 if errors:
     print("\n".join(f"error  {e}" for e in errors))

@@ -875,7 +875,7 @@ def grid_cell_items(c: dict) -> list[tuple[str, dict]]:
     out = []
     for stem, cid, v in GRID_ORDER(g["rasters"]["countries"]):
         f = g["cells"]["files"][cid]
-        b = [round(x, 9) for x in f["bbox"]]
+        b = list(f["bbox"])
         src = g["resources"][stem]["csv"]
         item = {
             "type": "Feature", "stac_version": "1.1.0",
@@ -913,7 +913,7 @@ def grid_raster_items(c: dict) -> list[tuple[str, dict]]:
     for stem, cid, v in GRID_ORDER(g["rasters"]["countries"]):
         rel = f"{path}/{cid}/{cid}.tif"
         src = g["resources"][stem]["tif-zip"]
-        b = [round(x, 9) for x in v["bbox"]]
+        b = list(v["bbox"])
         item = {
             "type": "Feature", "stac_version": "1.1.0",
             "stac_extensions": [EXT["file"], EXT["proj"]],
