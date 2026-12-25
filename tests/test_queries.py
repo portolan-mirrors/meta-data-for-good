@@ -107,6 +107,9 @@ for doc in sorted(BASE.rglob("*.md")):
         except duckdb.Error as exc:
             errors.append(f"{where}: claim check failed: {exc}\n{sql.strip()[:300]}")
 
+if not ran or not claims:
+    errors.append(f"found {ran} queries and {claims} claim checks under {BASE.relative_to(ROOT)}; "
+                  "a check that reads nothing proves nothing")
 if errors:
     print("\n\n".join(f"error  {e}" for e in errors))
     raise SystemExit(1)

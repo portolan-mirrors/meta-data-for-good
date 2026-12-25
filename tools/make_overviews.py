@@ -157,7 +157,7 @@ def chm_v1_overview(listing: Path, out: Path) -> None:
             if (round(left, 6), round(b.top, 6)) != pos[k] or src.width != 40000:
                 raise SystemExit(f"{k}: bounds {b} or size do not match the file name")
             a = src.read(1, out_shape=(px, px), resampling=Resampling.average, masked=True)
-            return k, a.filled(np.nan).astype(np.float32) / 100.0   # cm to m
+            return k, a.astype(np.float32).filled(np.nan) / 100.0   # cm to m
 
     with ThreadPoolExecutor(WORKERS) as pool:
         for i, (k, a) in enumerate(pool.map(read, keys), 1):

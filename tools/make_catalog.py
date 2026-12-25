@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import sys
 from pathlib import Path
 
@@ -44,9 +45,13 @@ BASEMAP = {"type": "raster", "tileSize": 256,
 HEIGHT_LEGEND = "0-1, 1-3, 3-5, 5-10, 10-15, 15-20, 20-25 and 25 m and more"
 POP_LEGEND = ("under 10, 10-25, 25-50, 50-100, 100-250, 250-500, 500-1,000, 1,000-2,500 "
               "and 2,500 and more people per km²")
-YEAR_STEPS = ["step", ["get", "first_year"], "#d9d9d9", 2010, "#c6dbef", 2015, "#9ecae1",
-              2017, "#6baed6", 2018, "#3182bd", 2019, "#08519c", 2020, "#08306b"]
-YEAR_LEGEND = "before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later"
+# Undated tiles have no first_year in the footprint tiles: drawn grey.
+YEAR_STEPS = ["case", ["has", "first_year"],
+              ["step", ["get", "first_year"], "#fde0c5", 2010, "#c6dbef", 2015, "#9ecae1",
+               2017, "#6baed6", 2018, "#3182bd", 2019, "#08519c", 2020, "#08306b"],
+              "#bdbdbd"]
+YEAR_LEGEND = ("before 2010, 2010-2014, 2015-2016, 2017, 2018, 2019, and 2020 or later, "
+               "with grey for tiles with no observation date")
 
 
 def load(name: str) -> dict:
@@ -174,6 +179,9 @@ COMMON_COLS = [
      "LastModified time of the object), UTC."),
     ("proj:code", "string", "CRS of the linked rasters."),
 ]
+DATED_COL = ("dated", "boolean", "True where the tile has its own observation dates. False "
+             "where it has none, and `start_datetime` and `end_datetime` hold the "
+             "collection's whole span.")
 QK_COL = ("quadkey", "string", "The tile's Web Mercator quadkey, the publisher's file name. Its "
           "length is the zoom level.")
 GSD_COL = ("gsd", "double", "Pixel size of the linked rasters in metres (Web Mercator metres).")
@@ -217,7 +225,7 @@ def colls() -> dict[str, dict]:
                  "for the queries."),
         "keywords": ["canopy height", "forest", "vegetation structure", "CHMv2", "DINOv3",
                      "COG", "GeoParquet"],
-        "columns": cols(QK_COL, GSD_COL, (
+        "columns": cols(QK_COL, GSD_COL, DATED_COL, (
             "acquisition_dates", "list<string>", "The distinct `acq_date` values in the tile's "
             "observation-date GeoJSON, sorted, as ISO dates. Empty for a tile with no such file."),
             ("acquisition_date_shares", "list<double>", "For each date in `acquisition_dates`, "
@@ -277,7 +285,7 @@ def colls() -> dict[str, dict]:
                  "1 m tiles' internal overviews. The rows link the COGs where they sit in "
                  "Meta's AWS bucket. Read [AGENTS.md](AGENTS.md) for the queries."),
         "keywords": ["canopy height", "forest", "CHMv2", "10 m", "COG", "GeoParquet"],
-        "columns": cols(QK_COL, GSD_COL, (
+        "columns": cols(QK_COL, GSD_COL, DATED_COL, (
             "assets", "struct", "`mean` and `p95`: the two COGs (uint8, metres, nodata 255), "
             "with `href`, `type`, `roles`, `title`, `file:size` and, where known, "
             "`file:checksum`.")),
@@ -329,7 +337,7 @@ def colls() -> dict[str, dict]:
                  "Read [AGENTS.md](AGENTS.md) for the queries."),
         "keywords": ["canopy height", "forest", "vegetation structure", "CHMv1", "DINOv2",
                      "GeoTIFF", "GeoParquet"],
-        "columns": cols(QK_COL, GSD_COL, (
+        "columns": cols(QK_COL, GSD_COL, DATED_COL, (
             "assets", "struct", "`chm`: the canopy height GeoTIFF (Byte, metres). `mask`: the "
             "cloud-cover mask, where one exists. `observation-dates`: the publisher's GeoJSON of "
             "observation-date polygons, where one exists. Each has `href`, `type`, `roles`, "
@@ -388,7 +396,7 @@ def colls() -> dict[str, dict]:
                  "link them where they sit in Meta's AWS bucket. Read [AGENTS.md](AGENTS.md) for "
                  "the queries."),
         "keywords": ["canopy height", "canopy cover", "forest", "CHMv1", "GeoTIFF", "GeoParquet"],
-        "columns": cols(
+        "columns": cols(DATED_COL,
             ("lat_top", "double", "Latitude of the tile's top edge, from the file name."),
             ("lon_left", "double", "Longitude of the tile's left edge as the file name gives it. "
              "Seven tiles say 180; their footprint is written as 180 to 170 W."),
@@ -432,7 +440,8 @@ def colls() -> dict[str, dict]:
                      "Read [AGENTS.md](AGENTS.md) for the queries."),
             "keywords": ["population", "demographics", "settlements", "HRSL", "COG",
                          "GeoParquet", what],
-            "columns": [c for c in COMMON_COLS if c[0] != "datetime"] + [
+            "columns": [c for c in COMMON_COLS
+                        if c[0] not in ("datetime", "start_datetime", "end_datetime")] + [
                 ("datetime", "timestamp", "When Meta released the tile's file (its S3 "
                  "LastModified time). The population reference year is not given per file."),
                 ("hrsl:version", "string", "The HRSL release of the tile, from the file name: "
@@ -576,8 +585,8 @@ def make_tiled(cid: str, c: dict) -> dict:
 
 def overview_asset(rel_from: str, rel: str, title: str, desc: str, interval: list) -> dict:
     a = ASSETS[rel]
-    href = Path("/" + rel).relative_to("/" + rel_from) if rel.startswith(rel_from) else None
-    href = f"./{href}" if href else "../" * rel_from.count("/") + "../" + rel
+    href = posixpath.relpath(rel, rel_from)
+    href = href if href.startswith("../") else f"./{href}"
     return {"href": href, "type": COG, "roles": ["overview", "visual"], "title": title,
             "description": desc, "start_datetime": interval[0], "end_datetime": interval[1],
             "proj:code": a["crs"], "proj:shape": a["shape"], "proj:transform": a["transform"],
@@ -833,9 +842,19 @@ def GRID_ORDER(countries: dict):
 
 
 def make_grid_items(c: dict) -> list[dict]:
+    links = []
+    for cid, item in grid_items(c):
+        write_json(CATALOG / "electrical-grid/grid-rasters" / cid / f"{cid}.json", item)
+        links.append({"rel": "item", "href": f"./{cid}/{cid}.json",
+                      "type": "application/geo+json", "title": item["properties"]["title"]})
+    return links
+
+
+def grid_items(c: dict) -> list[tuple[str, dict]]:
+    """The six country items, also indexed by tools/build_grid_index.py."""
     g = load("grid")
     path = "electrical-grid/grid-rasters"
-    links = []
+    out = []
     for stem, cid, v in GRID_ORDER(g["rasters"]["countries"]):
         rel = f"{path}/{cid}/{cid}.tif"
         src = g["resources"][stem]["tif-zip"]
@@ -866,10 +885,8 @@ def make_grid_items(c: dict) -> list[dict]:
                            "file:size": src["size"], "file:checksum": "1220" + src["sha256"]},
             },
         }
-        write_json(CATALOG / path / cid / f"{cid}.json", item)
-        links.append({"rel": "item", "href": f"./{cid}/{cid}.json",
-                      "type": "application/geo+json", "title": v["name"]})
-    return links
+        out.append((cid, item))
+    return out
 
 
 # =========================================================== documents
@@ -938,7 +955,7 @@ def files_line(c: dict) -> str:
 
 def checksum_note(c: dict) -> str:
     return ("Each linked file has `file:size` from the publisher's bucket listing. "
-            "`file:checksum` is an MD5 multihash (`d510...`) where the object's S3 ETag is a "
+            "`file:checksum` is an MD5 multihash (`d50110...`) where the object's S3 ETag is a "
             "plain MD5, and is absent where the ETag is multipart, because the bucket is in "
             "us-east-1 and this mirror did not read terabytes across regions to hash them.")
 
@@ -1258,6 +1275,11 @@ SECTIONS = {"chm-v2": sec_chm_v2, "chm-v2-10m": sec_chm_v2_10m, "chm-v1": sec_ch
             "electrical-grid": sec_grid}
 
 
+REQUIRED_ASSETS = {"chm-v2": ["chm"], "chm-v2-10m": ["mean", "p95"], "chm-v1": ["chm"],
+                   "chm-v1-downsampled": list(("avg", "median", "p95", "stdev", "cover",
+                                               "cover5m", "count", "count5m", "clouds"))}
+
+
 def coll_agents(cid: str, c: dict) -> str:
     path = f"{c['group']}/{cid}"
     if c["group"] == "electrical-grid":
@@ -1289,6 +1311,16 @@ Every claim here is quoted from a source or measured from the data.
 """
     key = c["key"]
     s3glob = f"{T.S3}/{path}/index/{key}=*/items.parquet"
+    required = REQUIRED_ASSETS.get(cid, ["data"])
+    missing = " OR ".join(f"assets.{a}.href IS NULL" for a in required)
+    if c["group"] == "population-density":
+        time_note = ("- `datetime` is when Meta released the tile's file (its S3 LastModified "
+                     "time). It is not the population reference year, which the files do not "
+                     "give. There is no `start_datetime` or `end_datetime`.")
+    else:
+        time_note = ("- `datetime` is null; use `start_datetime` and `end_datetime`, the span of "
+                     "the source image dates. Where `dated` is false the tile has no "
+                     "observation date and carries the collection's whole span.")
     extra = ""
     if cid == "chm-v2":
         extra = f"""
@@ -1311,7 +1343,7 @@ Every claim here is quoted from a source or measured from the data.
 - Each row is one publisher tile. Its files are in `assets.<key>.href` and stay in Meta's
   bucket (`dataforgood-fb-data`, us-east-1, anonymous reads, no CORS).
 - Filter on `bbox` first: it skips row groups.
-- `datetime` is null; use `start_datetime` and `end_datetime`.
+{time_note}
 
 Count the rows of every partition:
 
@@ -1323,8 +1355,8 @@ FROM read_parquet('{s3glob}', hive_partitioning = true)
 GROUP BY {key} ORDER BY {key};
 ```
 
-<!-- Every row links a data file, so a row without one disproves the claim.
-SELECT id FROM read_parquet('{s3glob}') WHERE assets IS NULL
+<!-- Every row links its data file(s), so a row without one disproves the claim.
+SELECT id FROM read_parquet('{s3glob}') WHERE {missing}
 -->
 {extra}
 See [README.md](README.md) for the columns, quirks and more queries.

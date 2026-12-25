@@ -134,9 +134,14 @@ jobs:
         if: steps.sync.outputs.changed == 'true'
         env:
           CHANGED_DIR: ${{ steps.sync.outputs.changed_dir }}
+          STATE_DIR: ${{ steps.sync.outputs.state_dir }}
         run: |
           python3 tools/upload_data.py --confirm --force --data-dir "$CHANGED_DIR"
           python3 tools/publish.py --confirm
+          # Last: the state the next run starts from, once everything it describes is up.
+          if [ -d "$STATE_DIR" ]; then
+            python3 tools/upload_data.py --confirm --force --data-dir "$STATE_DIR"
+          fi
 
       # Straight after the publish, so a later failure cannot lose the
       # metadata that now matches the bucket.
@@ -212,14 +217,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The prefix baseline moves only when a rebuild commits, so the same notice
+          # can recur weekly: report only lines no upstream-change issue has yet.
+          gh issue list --repo "${{ github.repository }}" --state all --label upstream-change \
+            --json body,comments --jq '.[] | .body, (.comments[].body)' > seen.txt
+          grep -vxF -f seen.txt notices.md > fresh.md || true
+          # Each notice line is reported on its own line, so compare line by line.
+          [ -s fresh.md ] || exit 0
           n=$(gh issue list --repo "${{ github.repository }}" --state open --label upstream-change \
                 --json number --jq '.[0].number')
           if [ -n "$n" ]; then
-            gh issue comment "$n" --repo "${{ github.repository }}" --body-file notices.md
+            gh issue comment "$n" --repo "${{ github.repository }}" --body-file fresh.md
           else
             gh label create upstream-change --repo "${{ github.repository }}" --force --color 0E8A16
             gh issue create --repo "${{ github.repository }}" --label upstream-change \
-              --title "New prefixes in the publisher's bucket" --body-file notices.md
+              --title "New prefixes in the publisher's bucket" --body-file fresh.md
           fi
 
   report:

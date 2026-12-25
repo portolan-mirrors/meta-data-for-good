@@ -72,11 +72,14 @@ def listing(work: Path, name: str) -> dict[str, tuple[int, str, str]]:
 
 
 def checksum(etag: str, sha256: str | None = None) -> str | None:
-    """A multihash: sha256 when we hashed the bytes, else md5 from a single-part ETag."""
+    """A multihash: sha256 when we hashed the bytes, else md5 from a single-part ETag.
+
+    The md5 code 0xd5 is the two-byte varint d5 01, then the length 0x10.
+    """
     if sha256:
         return "1220" + sha256
     if "-" not in etag and len(etag) == 32:
-        return "d510" + etag
+        return "d50110" + etag
     return None
 
 
@@ -150,6 +153,10 @@ def write_partitions(items: list[dict], key: str, keyfn, out: Path, path: str,
         groups[keyfn(it)].append(it)
     parts = {}
     root = out / path / "index"
+    # A partition that no longer has rows must not linger in the staging tree.
+    if root.exists():
+        import shutil
+        shutil.rmtree(root)
     for value, rows in sorted(groups.items()):
         rows.sort(key=lambda r: r["id"])
         dest = root / f"{key}={value}" / "items.parquet"
@@ -208,9 +215,15 @@ class V1Dates:
         return 2000 + (m - 1) // 12, (m - 1) % 12 + 1
 
     def span(self, b: list[float]) -> tuple[str, str] | None:
-        win = rasterio.windows.from_bounds(*b, transform=self.src.transform).round_offsets()
-        r0, c0 = max(int(win.row_off), 0), max(int(win.col_off), 0)
-        r1, c1 = r0 + int(round(win.height)) + 1, c0 + int(round(win.width)) + 1
+        win = rasterio.windows.from_bounds(*b, transform=self.src.transform)
+        # Both ends from the unclipped window, then clipped to the raster.
+        r0, c0 = int(win.row_off), int(win.col_off)
+        r1 = int(round(win.row_off + win.height)) + 1
+        c1 = int(round(win.col_off + win.width)) + 1
+        h, w = self.data.shape
+        r0, c0, r1, c1 = max(r0, 0), max(c0, 0), min(r1, h), min(c1, w)
+        if r0 >= r1 or c0 >= c1:
+            return None
         a = self.data[r0:r1, c0:c1]
         a = a[a > 0]
         if not a.size:
@@ -238,11 +251,12 @@ def build_chm_v1(work: Path, out: Path) -> dict:
         props = {"title": f"CHMv1 tile {qk}", "quadkey": qk, "gsd": 1.19,
                  "proj:code": "EPSG:3857", "updated": lm}
         if span:
-            props.update(datetime=None, start_datetime=span[0], end_datetime=span[1])
+            props.update(datetime=None, start_datetime=span[0], end_datetime=span[1],
+                         dated=True)
         else:
             undated += 1
             props.update(datetime=None, start_datetime=dates.full[0],
-                         end_datetime=dates.full[1])
+                         end_datetime=dates.full[1], dated=False)
         assets = {"chm": {"href": f"{HTTPS}/{k}", "type": TIFF, "roles": ["data"],
                           "title": "Canopy height, metres (Byte GeoTIFF, not cloud-optimized)",
                           **file_fields(size, etag)}}
@@ -270,8 +284,13 @@ def build_chm_v1(work: Path, out: Path) -> dict:
 
 
 def load_v2_dates(work: Path) -> dict[str, dict]:
+    """Per-tile date summaries: the merged state file tools/sync.py keeps, else the
+    conversion batches of a full build."""
+    state = work / "v2dates" / "state.parquet"
+    files = [state] if state.exists() else sorted(
+        (work / "v2dates" / "parts").glob("summary-*.parquet"))
     out = {}
-    for f in sorted((work / "v2dates" / "parts").glob("summary-*.parquet")):
+    for f in files:
         for r in pq.read_table(f).to_pylist():
             out[r["tile"]] = r
     return out
@@ -308,11 +327,12 @@ def build_chm_v2(work: Path, out: Path) -> dict:
             props.update(start_datetime=iso_day(s["first_date"]),
                          end_datetime=iso_day(s["last_date"], end=True),
                          acquisition_dates=[d.isoformat() for d in s["acq_dates"]],
-                         acquisition_date_shares=[round(x, 4) for x in s["date_shares"]])
+                         acquisition_date_shares=[round(x, 4) for x in s["date_shares"]],
+                         dated=True)
         else:
             undated += 1
             props.update(start_datetime=iso_day(lo), end_datetime=iso_day(hi, end=True),
-                         acquisition_dates=[], acquisition_date_shares=[])
+                         acquisition_dates=[], acquisition_date_shares=[], dated=False)
         items.append({"type": "Feature", "stac_version": "1.1.0",
                       "stac_extensions": [FILE_EXT, PROJ_EXT], "id": qk, "collection": cid,
                       "geometry": geom, "bbox": bbox_of(geom), "properties": props,
@@ -346,9 +366,11 @@ def build_chm_v2_10m(work: Path, out: Path) -> dict:
                  "datetime": None}
         if kids:
             props.update(start_datetime=iso_day(min(s["first_date"] for s in kids)),
-                         end_datetime=iso_day(max(s["last_date"] for s in kids), end=True))
+                         end_datetime=iso_day(max(s["last_date"] for s in kids), end=True),
+                         dated=True)
         else:
-            props.update(start_datetime=iso_day(lo), end_datetime=iso_day(hi, end=True))
+            props.update(start_datetime=iso_day(lo), end_datetime=iso_day(hi, end=True),
+                         dated=False)
         assets = {
             "mean": {"href": f"{HTTPS}/{km}", "type": COG, "roles": ["data"],
                      "title": "Mean canopy height, metres (uint8 COG, nodata 255)",
@@ -393,12 +415,14 @@ def build_chm_v1_downsampled(work: Path, out: Path) -> dict:
         west = lon - 360 if lon >= 180 else lon
         b = [west, lat - 10, west + 10, lat]
         iid = f"lat{int(lat):+03d}_lon{int(lon):+04d}"
-        span = dates.span(b) or dates.full
+        span = dates.span(b)
+        dated = span is not None
+        span = span or dates.full
         props = {"title": f"CHMv1 1/4000 degree tile, {abs(int(lat))}°{'N' if lat >= 0 else 'S'} "
                           f"{abs(int(lon))}°{'E' if lon >= 0 else 'W'} (top-left corner)",
                  "lat_top": lat, "lon_left": lon, "proj:code": "EPSG:4326",
                  "datetime": None, "start_datetime": span[0], "end_datetime": span[1],
-                 "updated": max(lst[k][2] for k in params.values())}
+                 "dated": dated, "updated": max(lst[k][2] for k in params.values())}
         assets = {p: {"href": f"{HTTPS}/{params[p]}", "type": TIFF, "roles": ["data"],
                       "title": f"{titles[p]} (uint16 GeoTIFF, nodata 65535, not cloud-optimized)",
                       **file_fields(*lst[params[p]][:2])} for p in V1D_PARAMS}
@@ -408,7 +432,8 @@ def build_chm_v1_downsampled(work: Path, out: Path) -> dict:
                       "links": coll_link(path), "assets": assets})
     parts = write_partitions(items, "lat_top", lambda r: f"{int(r['properties']['lat_top'])}",
                              out, path, cid)
-    return summarize(cid, items, parts, {})
+    return summarize(cid, items, parts, {
+        "undated": sum(1 for i in items if not i["properties"]["dated"])})
 
 
 def vrt_sources(vrt: Path) -> list[tuple[str, list[float]]]:

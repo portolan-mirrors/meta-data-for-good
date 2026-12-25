@@ -62,8 +62,10 @@ def footprints(out: Path, cid: str) -> None:
                    split_part("hrsl:version", '.', 2) AS release,
                    strftime(datetime, '%Y-%m-%d') AS released"""
     else:
-        props = """id, year(start_datetime) AS first_year,
-                   year(end_datetime) AS last_year"""
+        # Undated tiles carry the collection's whole span in the index; their
+        # footprints get no year, so the styles draw them as "unknown".
+        props = """id, CASE WHEN dated THEN year(start_datetime) END AS first_year,
+                   CASE WHEN dated THEN year(end_datetime) END AS last_year"""
     layer = "tiles"
     with tempfile.TemporaryDirectory() as tmp:
         seq = Path(tmp) / "tiles.geojsonl"
@@ -73,7 +75,7 @@ def footprints(out: Path, cid: str) -> None:
         cols = [c[0] for c in con.description]
         with seq.open("w") as f:
             for r in rows:
-                p = dict(zip(cols[:-1], r[:-1]))
+                p = {k: v for k, v in zip(cols[:-1], r[:-1]) if v is not None}
                 f.write(json.dumps({"type": "Feature", "properties": p,
                                     "geometry": json.loads(r[-1])}) + "\n")
         maxz = MAXZOOM.get(cid, 6)

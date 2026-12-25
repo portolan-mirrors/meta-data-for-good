@@ -6,8 +6,9 @@ A tiled collection's index is Hive-partitioned: the collection must carry a
 asset at ../index/<key>=<value>/items.parquet. A collection whose items are
 JSON documents (grid-rasters) must carry an `items.parquet` asset. A
 single-file collection (no item links) is exempt. With MDFG_QUERY_LOCAL=1
-the test also opens each staged index file and checks the STAC-GeoParquet
-columns.
+the test also opens each staged index file, checks the STAC-GeoParquet
+columns, and checks that the collection's table:columns name exactly the
+file's columns.
 
 Run: python3 tests/test_items_parquet.py
 """
@@ -59,9 +60,16 @@ for path in sorted(BASE.rglob("collection.json")):
             if not local.exists():
                 errors.append(f"{f}: not staged in {DATA}")
                 continue
-            missing = REQUIRED - set(pq.read_schema(local).names)
+            names = set(pq.read_schema(local).names)
+            missing = REQUIRED - names
             if missing:
                 errors.append(f"{f}: missing STAC-GeoParquet columns {sorted(missing)}")
+            # The documented columns must be the file's columns, no more and no fewer.
+            documented = {c["name"] for c in coll.get("table:columns", [])}
+            if documented and documented != names:
+                errors.append(f"{f}: table:columns differ from the file: documented only "
+                              f"{sorted(documented - names)}, in the file only "
+                              f"{sorted(names - documented)}")
             opened += 1
 
 if errors:

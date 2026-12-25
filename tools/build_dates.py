@@ -80,7 +80,10 @@ def main() -> None:
             base = pq.read_table(a.base, columns=COLS)
             keep = pc.invert(pc.is_in(base["tile"], pa.array(sorted(replace), pa.string())))
             tables.insert(0, base.filter(keep))
-        table = pa.concat_tables([t.cast(tables[0].schema) for t in tables])
+        table = pa.concat_tables([t.cast(tables[0].schema) for t in tables]) if tables else None
+        if table is None or table.num_rows == 0:
+            raise SystemExit(f"qk={p}: no rows left. Delete the partition from the bucket "
+                             "by hand and remove it from the stats.")
         stats[p] = write(table, root / f"qk={p}" / "acquisition-dates.parquet")
         print(p, stats[p], flush=True)
     out = Path(a.out).parent / "stats" / "chm-v2-dates.json"

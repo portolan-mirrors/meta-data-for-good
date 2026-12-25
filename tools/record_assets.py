@@ -67,12 +67,12 @@ def main() -> None:
         for line in t.read_text().splitlines():
             k, size, etag, _ = line.split("\t")
             listing[k] = (int(size), etag)
-    for key in ["forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/README.md",
-]:
-        if f"{UP}/{key}" not in upstream and key in listing:
+    # Facts from the listing, refreshed on every run (md5 multihash: d5 01 10).
+    for key in ["forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/README.md"]:
+        if key in listing:
             size, etag = listing[key]
             upstream[f"{UP}/{key}"] = {"file:size": size, **(
-                {"file:checksum": "d510" + etag} if "-" not in etag else {})}
+                {"file:checksum": "d50110" + etag} if "-" not in etag else {})}
     (OUT / "upstream_files.json").write_text(json.dumps(upstream, indent=1, sort_keys=True) + "\n")
     for f in (work / "stats").glob("*.json"):
         shutil.copy(f, OUT / f.name)

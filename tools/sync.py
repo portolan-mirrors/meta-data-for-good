@@ -20,7 +20,10 @@ Each run (weekly in CI, .github/workflows/sync.yml):
    - hrsl-*: hashes the new tiles, then the index, footprints and overview.
    - grid-*: the whole HDX conversion (it is small).
 4. Regenerates the metadata (tools/make_catalog.py), runs tests/run_all.py,
-   and writes the list of rebuilt data files for the upload step.
+   and hard-links the rebuilt data files into WORK/changed for the upload.
+   The state files in WORK/state/_sync/ are uploaded last, after the
+   metadata, so a failed upload keeps the previous state and the next run
+   redoes the work.
 
 Prints `changed=<true|false|probe>` for the workflow. `--probe-only` stops
 after step 2 and reports what is due. `--force NAME,...` rebuilds named
@@ -101,14 +104,30 @@ def hdx_state() -> dict:
             **digest([json.dumps(x) for x in res])}
 
 
-def fetch(url: str, dest: Path) -> bool:
+def fetch(url: str, dest: Path, required: bool = False, size: int | None = None) -> bool:
+    """Download url to dest, with retries. A 404 returns False (a file not published
+    yet) unless required; any other failure raises, so a transient error never passes
+    for a missing file."""
+    import time
+    import urllib.error
     dest.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        urllib.request.urlretrieve(url, dest)
-        return True
-    except Exception as exc:  # noqa: BLE001 - a missing published file is a fresh start
-        print(f"  could not fetch {url}: {exc}")
-        return False
+    for attempt in range(4):
+        try:
+            urllib.request.urlretrieve(url, dest)
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404 and not required:
+                print(f"  not published yet: {url}")
+                return False
+            if attempt == 3 or exc.code == 404:
+                raise SystemExit(f"could not fetch {url}: {exc}")
+        except OSError as exc:
+            if attempt == 3:
+                raise SystemExit(f"could not fetch {url}: {exc}")
+        time.sleep(5 * (attempt + 1))
+    if size is not None and dest.stat().st_size != size:
+        raise SystemExit(f"{url}: {dest.stat().st_size} bytes, expected {size}")
+    return True
 
 
 def tsv(path: Path) -> dict[str, tuple[str, str]]:
@@ -119,76 +138,90 @@ def tsv(path: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
-def rebuild_chm_v2(work: Path, data: Path) -> None:
-    """Convert only new or changed date files, then merge them into the partitions."""
-    import pyarrow.parquet as pq
-    parts = work / "v2dates" / "parts"
-    state = v2_summary_state(work)
-    known = {}
-    if state.exists():
-        t = pq.read_table(state, columns=["tile", "etag"]).to_pydict()
-        known = dict(zip(t["tile"], t["etag"]))
-    lst = tsv(work / "listing" / "chm-v2.tsv")
-    prefix = "forests/v2/global/dinov3_global_chm_v2_ml3/metadata/"
-    todo = [(k, s, e) for k, (s, e) in lst.items()
-            if k.startswith(prefix) and k.endswith(".geojson")
-            and known.get(k[len(prefix):-8]) != e]
-    print(f"chm-v2: {len(todo)} observation-date files to convert")
-    if todo:
-        job = work / "v2dates-todo.tsv"
-        job.write_text("".join(f"{k}\t{s}\t{e}\n" for k, s, e in todo))
-        py("convert_dates.py", str(job), str(work / "v2dates"), "--workers", "4")
-        changed = sorted({k[len(prefix):-8] for k, _s, _e in todo})
-        (work / "v2dates-changed.txt").write_text("\n".join(changed) + "\n")
-        new_rows = parts.parent / "new"
-        new_rows.mkdir(exist_ok=True)
-        for f in parts.glob("rows-*.parquet"):
-            shutil.move(str(f), new_rows / f.name)
-        for p in sorted({t[:2] for t in changed}):
-            base = work / "published-dates" / f"qk={p}.parquet"
-            args = ["--only", p]
-            if fetch(f"{PUBLIC}/canopy-height/chm-v2/dates/qk={p}/acquisition-dates.parquet", base):
-                args += ["--base", str(base), "--replace", str(work / "v2dates-changed.txt")]
-            py("build_dates.py", str(new_rows), str(data), *args)
-    py("build_index.py", str(work), str(data), "chm-v2")
-    py("build_tiles.py", str(work), str(data), "chm-v2")
-    merged = work / "_sync" / "chm-v2-date-summary.parquet"
-    merge_summaries(parts, merged)
-    (data / "_sync").mkdir(parents=True, exist_ok=True)
-    shutil.copy(merged, data / "_sync" / "chm-v2-date-summary.parquet")
+V2_META = "forests/v2/global/dinov3_global_chm_v2_ml3/metadata/"
+STATE_DIR = "state"  # WORK/state/_sync/...: uploaded after the data and metadata
 
 
 def v2_summary_state(work: Path) -> Path:
-    """The per-tile date summaries of the last build, which the chm-v2 and chm-v2-10m
-    indexes read. A local full build has them already; CI fetches the merged file."""
-    parts = work / "v2dates" / "parts"
-    parts.mkdir(parents=True, exist_ok=True)
-    state = parts / "summary-0000-state.parquet"
-    if not state.exists() and not any(parts.glob("summary-*.parquet")):
-        if not fetch(f"{PUBLIC}/_sync/chm-v2-date-summary.parquet", state):
-            raise SystemExit("no chm-v2 date summaries: run the full build first")
+    """WORK/v2dates/state.parquet: one date summary per CHMv2 tile, which the chm-v2 and
+    chm-v2-10m indexes read. Made from a full build's batches, else fetched from the
+    bucket, where the last successful sync left it."""
+    state = work / "v2dates" / "state.parquet"
+    if state.exists():
+        return state
+    parts = sorted((work / "v2dates" / "parts").glob("summary-*.parquet"))
+    if parts:
+        merge_summaries(parts, state)
+    elif not fetch(f"{PUBLIC}/_sync/chm-v2-date-summary.parquet", state, required=True):
+        raise SystemExit("no chm-v2 date summaries: run the full build first")
     return state
 
 
-def merge_summaries(parts: Path, dest: Path) -> None:
-    """One row per tile, the newest conversion winning."""
+def merge_summaries(files: list[Path], dest: Path, drop: set[str] = frozenset()) -> None:
+    """One row per tile; a later file wins. Tiles in `drop` are left out."""
     import pyarrow as pa
     import pyarrow.parquet as pq
     rows: dict[str, dict] = {}
-    for f in sorted(parts.glob("summary-*.parquet")):
+    for f in files:
         for r in pq.read_table(f).to_pylist():
             rows[r["tile"]] = r
+    for t in drop:
+        rows.pop(t, None)
+    schema = pq.read_schema(files[0])
     dest.parent.mkdir(parents=True, exist_ok=True)
-    schema = pq.read_schema(next(iter(sorted(parts.glob("summary-*.parquet")))))
-    pq.write_table(pa.Table.from_pylist([rows[k] for k in sorted(rows)], schema=schema), dest,
+    tmp = dest.with_suffix(".tmp")
+    pq.write_table(pa.Table.from_pylist([rows[k] for k in sorted(rows)], schema=schema), tmp,
                    compression="zstd")
+    tmp.replace(dest)
+
+
+def rebuild_chm_v2(work: Path, data: Path) -> None:
+    """Convert only new or changed date files, drop removed ones, and rebuild the date
+    partitions they fall in on top of the published partitions."""
+    import pyarrow.parquet as pq
+    state = v2_summary_state(work)
+    t = pq.read_table(state, columns=["tile", "etag"]).to_pydict()
+    known = dict(zip(t["tile"], t["etag"]))
+    lst = tsv(work / "listing" / "chm-v2.tsv")
+    current = {k[len(V2_META):-8]: (k, s, e) for k, (s, e) in lst.items()
+               if k.startswith(V2_META) and k.endswith(".geojson")}
+    todo = [v for tile, v in current.items() if known.get(tile) != v[2]]
+    removed = set(known) - set(current)
+    print(f"chm-v2: {len(todo)} observation-date files to convert, {len(removed)} removed")
+    # Each run converts into its own empty directory, so no earlier batch can leak in.
+    inc = work / "v2dates-run"
+    shutil.rmtree(inc, ignore_errors=True)
+    if todo:
+        job = work / "v2dates-todo.tsv"
+        job.write_text("".join(f"{k}\t{s}\t{e}\n" for k, s, e in todo))
+        py("convert_dates.py", str(job), str(inc), "--workers", "4")
+    touched = sorted({k[len(V2_META):-8] for k, _s, _e in todo} | removed)
+    if touched:
+        (work / "v2dates-touched.txt").write_text("\n".join(touched) + "\n")
+        published = json.loads((work / "stats" / "chm-v2-dates.json").read_text())
+        for p in sorted({tile[:2] for tile in touched}):
+            args = ["--only", p, "--replace", str(work / "v2dates-touched.txt")]
+            if p in published:
+                # The partition exists: rebuild on top of it, or not at all.
+                base = work / "published-dates" / f"qk={p}.parquet"
+                fetch(f"{PUBLIC}/canopy-height/chm-v2/dates/qk={p}/acquisition-dates.parquet",
+                      base, required=True, size=published[p]["file_size"])
+                args += ["--base", str(base)]
+            py("build_dates.py", str(inc / "parts"), str(data), *args)
+        merge_summaries([state, *sorted((inc / "parts").glob("summary-*.parquet"))], state,
+                        drop=removed)
+    py("build_index.py", str(work), str(data), "chm-v2")
+    py("build_tiles.py", str(work), str(data), "chm-v2")
+    dest = work / STATE_DIR / "_sync" / "chm-v2-date-summary.parquet"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(state, dest)
 
 
 def rebuild(name: str, work: Path, data: Path, changed_sources: set[str]) -> list[str]:
     """Rebuild one collection; return the data paths (relative to data) it rewrote."""
     if name == "chm-v2":
         rebuild_chm_v2(work, data)
-        return ["canopy-height/chm-v2", "_sync"]
+        return ["canopy-height/chm-v2"]
     if name == "chm-v2-10m":
         v2_summary_state(work)
         py("build_index.py", str(work), str(data), "chm-v2-10m")
@@ -224,25 +257,20 @@ def rebuild(name: str, work: Path, data: Path, changed_sources: set[str]) -> lis
         layer = HRSL[name]
         sha = work / "hrsl" / "sha256.tsv"
         if not sha.exists():
-            fetch(f"{PUBLIC}/_sync/hrsl-sha256.parquet", work / "_sync" / "hrsl-sha256.parquet")
-            parquet_to_sha(work / "_sync" / "hrsl-sha256.parquet", sha)
-        vrt = work / "listing" / "vrt" / f"{layer}-latest.vrt"
-        fetch(f"https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/{layer}/"
-              f"{layer}-latest.vrt", vrt)
-        import re
-        lst = tsv(work / "listing" / "hrsl.tsv")
+            state = work / "hrsl" / "sha256.parquet"
+            fetch(f"{PUBLIC}/_sync/hrsl-sha256.parquet", state, required=True)
+            parquet_to_sha(state, sha)
         job = work / "hrsl" / f"todo-{layer}.tsv"
-        keys = [f"hrsl-cogs/{layer}/{s}" for s in re.findall(
-            r'<SourceFilename relativeToVRT="1">([^<]+)</SourceFilename>', vrt.read_text())]
-        keys.append(f"hrsl-cogs/{layer}/{layer}-latest.vrt")
-        job.write_text("".join(f"{k}\t{lst[k][0]}\t{lst[k][1]}\n" for k in keys))
+        py("hrsl_hash_list.py", str(work), str(job), layer)
         py("hash_objects.py", str(job), str(sha), "--workers", "8")
         py("build_index.py", str(work), str(data), name)
         py("build_tiles.py", str(work), str(data), name)
         py("make_overviews.py", str(work / "listing"), str(data), layer)
-        sha_to_parquet(sha, data / "_sync" / "hrsl-sha256.parquet")
-        return [f"population-density/{name}", "_sync/hrsl-sha256.parquet"]
+        sha_to_parquet(sha, work / STATE_DIR / "_sync" / "hrsl-sha256.parquet")
+        return [f"population-density/{name}"]
     if name == "grid":
+        # The HDX files are small: always fetch them afresh.
+        shutil.rmtree(work / "hdx" / "raw", ignore_errors=True)
         py("build_grid.py", str(work), str(data))
         return ["electrical-grid"]
     raise SystemExit(f"unknown collection {name}")
@@ -260,9 +288,6 @@ def sha_to_parquet(src: Path, dest: Path) -> None:
 def parquet_to_sha(src: Path, dest: Path) -> None:
     import pyarrow.parquet as pq
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if not src.exists():
-        dest.touch()
-        return
     t = pq.read_table(src).to_pydict()
     dest.write_text("".join(f"{k}\t{e}\t{s}\t{h}\n" for k, e, s, h in
                             zip(t["key"], t["etag"], t["size"], t["sha256"])))
@@ -309,10 +334,17 @@ def main() -> None:
         print(" ".join(f"{k}={v}" for k, v in kw.items()))
 
     if a.record_only:
-        merge_summaries(work / "v2dates" / "parts", data / "_sync" / "chm-v2-date-summary.parquet")
-        sha_to_parquet(work / "hrsl" / "sha256.tsv", data / "_sync" / "hrsl-sha256.parquet")
+        state = v2_summary_state(work)
+        (work / STATE_DIR / "_sync").mkdir(parents=True, exist_ok=True)
+        shutil.copy(state, work / STATE_DIR / "_sync" / "chm-v2-date-summary.parquet")
+        sha_to_parquet(work / "hrsl" / "sha256.tsv",
+                       work / STATE_DIR / "_sync" / "hrsl-sha256.parquet")
+        now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        (TOOLS / "stats").mkdir(exist_ok=True)
+        (TOOLS / "stats" / "synced.json").write_text(
+            json.dumps({g: now for g in GROUP.values()}, indent=1, sort_keys=True) + "\n")
         STATE.write_text(json.dumps(new, indent=1, sort_keys=True) + "\n")
-        emit(changed="false")
+        emit(changed="false", state_dir=str(work / STATE_DIR))
         return
     if a.probe_only:
         emit(changed="probe" if due else "false", notices="true" if notices else "false")
@@ -320,46 +352,61 @@ def main() -> None:
     if not due:
         emit(changed="false")
         return
-    # The builders merge into WORK/stats; start from the committed stats so a partial
-    # rebuild keeps the facts of everything it did not touch.
+    # The builders merge into WORK/stats; start from the committed builder stats so a
+    # partial rebuild keeps the facts of everything it did not touch. assets.json,
+    # upstream_files.json and synced.json are owned by record_assets.py and this script.
     (work / "stats").mkdir(parents=True, exist_ok=True)
     for f in (TOOLS / "stats").glob("*.json"):
-        if not (work / "stats" / f.name).exists():
+        if f.stem not in ("assets", "upstream_files", "synced", "grid") and \
+                not (work / "stats" / f.name).exists():
             shutil.copy(f, work / "stats" / f.name)
+    before = {n: set(json.loads(f.read_text()).get("partitions", {}))
+              for f in (work / "stats").glob("*.json") for n in [f.stem]}
     # chm-v2-10m reads chm-v2's dates: rebuild it after chm-v2.
     order = sorted(due, key=lambda n: (n == "chm-v2-10m", n))
     rewritten: list[str] = []
     for name in order:
         rewritten += rebuild(name, work, data, changed)
+    # Neither uploader deletes, so a partition that vanished would stay in the
+    # advertised glob. Stop before publishing and let a person retire it.
+    for f in (work / "stats").glob("*.json"):
+        gone = before.get(f.stem, set()) - set(json.loads(f.read_text()).get("partitions", {}))
+        if gone:
+            raise SystemExit(f"{f.stem}: partitions {sorted(gone)} are gone upstream. Delete "
+                             "their index/ prefixes from the bucket by hand, then rerun.")
     py("record_assets.py", str(work), str(data))
+    if "grid" in due:
+        # The grid index is built from the generated items, which need the COG facts.
+        py("build_grid_index.py", str(data))
+        py("record_assets.py", str(work), str(data))
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     synced_path = TOOLS / "stats" / "synced.json"
     synced = json.loads(synced_path.read_text())
     for name in due:
         synced[GROUP[name.split("-")[0]]] = now
     synced_path.write_text(json.dumps(synced, indent=1, sort_keys=True) + "\n")
-    thumbs = [n for n in due if n not in ("grid", "chm-v2")] + \
-             (["grid-cells", "grid-rasters"] if "grid" in due else []) + \
-             (["chm-v2"] if "chm-v2" in due else [])
     py("make_catalog.py")
     try:
-        py("make_thumbnails.py", str(data), *thumbs)
+        py("make_thumbnails.py", str(data))
     except subprocess.CalledProcessError:
         print("thumbnail render failed; keeping the previous images")
     py("make_catalog.py")
-    run(sys.executable, str(ROOT / "tests" / "run_all.py"))
+    # Only part of the data is staged here, so the metadata gates run light; the
+    # rebuilt files were checked by the builders.
+    run(sys.executable, str(ROOT / "tests" / "run_all.py"), env={**os.environ, "CI_LIGHT": "1"})
     STATE.write_text(json.dumps(new, indent=1, sort_keys=True) + "\n")
     # The files this run rewrote, hard-linked into one tree for the upload.
     upload = work / "changed"
     shutil.rmtree(upload, ignore_errors=True)
+    files: set[Path] = set()
     for rel in rewritten:
         src = data / rel
-        files = [src] if src.is_file() else [f for f in src.rglob("*") if f.is_file()]
-        for f in files:
-            dest = upload / f.relative_to(data)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            os.link(f, dest)
-    emit(changed="true", changed_dir=str(upload))
+        files |= {src} if src.is_file() else {f for f in src.rglob("*") if f.is_file()}
+    for f in sorted(files):
+        dest = upload / f.relative_to(data)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.link(f, dest)
+    emit(changed="true", changed_dir=str(upload), state_dir=str(work / STATE_DIR))
 
 
 if __name__ == "__main__":

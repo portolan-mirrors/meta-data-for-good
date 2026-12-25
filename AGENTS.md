@@ -80,30 +80,39 @@ Run memory-heavy steps under `systemd-run --user --scope -p MemoryMax=40G`.
 
 ```bash
 W=~/meta-data-for-good/work; PY=$W/.venv/bin/python; T=tools
+# Also needed: GDAL command-line tools, tippecanoe, gpio (geoparquet-io).
 $PY $T/list_upstream.py $W/listing                     # listings + prefixes.json
-grep /metadata/ $W/listing/chm-v2.tsv | cut -f1-3 > $W/v2_metadata_listing.tsv
+# CHMv2 observation dates (resumable)
+grep /metadata/ $W/listing/chm-v2.tsv | grep '\.geojson' | cut -f1-3 > $W/v2_metadata_listing.tsv
 $PY $T/convert_dates.py $W/v2_metadata_listing.tsv $W/v2dates --workers 24
 $PY $T/build_dates.py $W/v2dates/parts $W/publish
-# HRSL sha256 of the latest tiles and VRTs (key, size, etag per line)
+# HRSL: sha256 of the latest tiles and the VRTs
+$PY $T/hrsl_hash_list.py $W $W/hrsl/hash_listing.tsv
 $PY $T/hash_objects.py $W/hrsl/hash_listing.tsv $W/hrsl/sha256.tsv
+# CHMv1 acquisition dates: the COG the CHMv1 indexes read
+curl -fsS -o $W/v1/CHM_acquisition_date.tif --create-dirs \
+  https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif
+gdal_translate -of COG -co COMPRESS=ZSTD -co PREDICTOR=3 -co LEVEL=15 -co BLOCKSIZE=512 \
+    -co OVERVIEW_RESAMPLING=NEAREST -co STATISTICS=YES \
+    $W/v1/CHM_acquisition_date.tif $W/publish/canopy-height/chm-v1/acquisition-date.tif
+# Indexes, footprints, overviews, the HDX grid
 $PY $T/build_index.py $W $W/publish                    # every collection
 $PY $T/build_tiles.py $W $W/publish
 $PY $T/make_overviews.py $W/listing $W/publish chm-v2-10m-mean chm-v2-10m-p95 chm-v1 \
     hrsl_general hrsl_men hrsl_women hrsl_children_under_five hrsl_youth_15_24 \
     hrsl_elderly_60_plus hrsl_women_of_reproductive_age_15_49
 $PY $T/build_grid.py $W $W/publish
-gdal_translate -of COG -co COMPRESS=ZSTD -co PREDICTOR=3 -co LEVEL=15 -co BLOCKSIZE=512 \
-    -co OVERVIEW_RESAMPLING=NEAREST -co STATISTICS=YES \
-    $W/v1/CHM_acquisition_date.tif $W/publish/canopy-height/chm-v1/acquisition-date.tif
+# State for CI, the measured facts, then the catalog
+$PY $T/sync.py $W --record-only            # tools/upstream.json, synced.json, $W/state/_sync/
 $PY $T/record_assets.py $W $W/publish
+$PY $T/build_grid_index.py $W/publish && $PY $T/record_assets.py $W $W/publish
 $PY $T/make_catalog.py && $PY $T/make_thumbnails.py $W/publish && $PY $T/make_catalog.py
 MDFG_QUERY_LOCAL=1 $PY tests/run_all.py
 ```
 
-After a full rebuild by hand, run `$PY tools/sync.py $W --record-only` before
-`record_assets.py`: it writes `tools/upstream.json` and the `_sync/` state files (the
-merged CHMv2 date summaries and the HRSL sha256 table) that CI needs for a partial rebuild,
-and the upload carries `_sync/` with the data.
+The `--record-only` run writes `tools/upstream.json`, `tools/stats/synced.json` and the
+`_sync/` state files (the merged CHMv2 date summaries and the HRSL sha256 table) that CI
+needs for a partial rebuild. Upload `$W/state` after the data and the metadata.
 
 ### Publishing and the sync
 
@@ -120,7 +129,8 @@ first. Data before metadata; neither script deletes.
 
 ```bash
 PY=~/.local/share/uv/tools/portolan-cli/bin/python
-$PY tools/upload_data.py --confirm && $PY tools/publish.py --confirm
+$PY tools/upload_data.py --confirm && $PY tools/publish.py --confirm && \
+  $PY tools/upload_data.py --confirm --data-dir ../work/state
 ```
 
 ### The publish boundary
