@@ -31,6 +31,7 @@ EXT = {
     "file": "https://stac-extensions.github.io/file/v2.1.0/schema.json",
     "proj": "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
     "web-map-links": "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json",
+    "render": "https://stac-extensions.github.io/render/v2.0.0/schema.json",
 }
 PARQUET = "application/vnd.apache.parquet"
 STYLE = "application/vnd.mapbox.style+json"
@@ -923,7 +924,7 @@ def grid_raster_items(c: dict) -> list[tuple[str, dict]]:
         b = list(v["bbox"])
         item = {
             "type": "Feature", "stac_version": "1.1.0",
-            "stac_extensions": [EXT["file"], EXT["proj"]],
+            "stac_extensions": [EXT["file"], EXT["proj"], EXT["render"]],
             "id": cid, "collection": "grid-rasters", "bbox": b, "geometry": bbox_poly(b),
             "properties": {
                 "title": f"{v['name']}: modelled electrical distribution grid",
@@ -931,6 +932,12 @@ def grid_raster_items(c: dict) -> list[tuple[str, dict]]:
                 "end_datetime": c["interval"][1], "country": v["iso"],
                 "proj:code": "EPSG:4326", "proj:shape": v["shape"],
                 "proj:transform": v["transform"],
+                # The cells hold 1 or nodata. Draw the 1s in the overview's
+                # red (#d62728), so the item page matches the collection map.
+                "renders": {"grid": {"title": "Cells on a modelled grid line, in red",
+                                     "assets": ["data"],
+                                     "colormap": {"1": [214, 39, 40, 255]},
+                                     "nodata": v["nodata"]}},
             },
             "links": [{"rel": "root", "href": "../../../catalog.json", "type": JSONT},
                       {"rel": "parent", "href": "../collection.json", "type": JSONT},

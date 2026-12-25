@@ -3,7 +3,8 @@
   "stac_version": "1.1.0",
   "stac_extensions": [
     "https://stac-extensions.github.io/file/v2.1.0/schema.json",
-    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/render/v2.0.0/schema.json"
   ],
   "id": "nigeria",
   "collection": "grid-rasters",
@@ -58,7 +59,24 @@
       0.0,
       -0.010824529821749659,
       13.779401478698
-    ]
+    ],
+    "renders": {
+      "grid": {
+        "title": "Cells on a modelled grid line, in red",
+        "assets": [
+          "data"
+        ],
+        "colormap": {
+          "1": [
+            214,
+            39,
+            40,
+            255
+          ]
+        },
+        "nodata": -9999.0
+      }
+    }
   },
   "links": [
     {
