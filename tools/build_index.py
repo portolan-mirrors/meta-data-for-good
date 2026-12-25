@@ -161,11 +161,21 @@ def write_partitions(items: list[dict], key: str, keyfn, out: Path, path: str,
     if root.exists():
         import shutil
         shutil.rmtree(root)
-    for value, rows in sorted(groups.items()):
+    # One schema for every partition, inferred from all rows: a partition whose tiles
+    # all lack an optional asset (a CHMv1 mask, say) would otherwise drop that field
+    # or order the asset struct differently (portolan check PTL-DAT-014).
+    for rows in groups.values():
         rows.sort(key=lambda r: r["id"])
+    ordered = [r for _v, rows in sorted(groups.items()) for r in rows]
+    full = sga.parse_stac_items_to_arrow(ordered).read_all()
+    offset = 0
+    for value, rows in sorted(groups.items()):
         dest = root / f"{key}={value}" / "items.parquet"
         dest.parent.mkdir(parents=True, exist_ok=True)
-        table = sga.parse_stac_items_to_arrow(rows).read_all()
+        table = full.slice(offset, len(rows))
+        offset += len(rows)
+        if table["id"].to_pylist() != [r["id"] for r in rows]:
+            raise SystemExit(f"{dest}: rows out of order")
         sga.to_parquet(table, dest, compression="zstd")
         n = pq.read_metadata(dest).num_rows
         if n != len(rows):
