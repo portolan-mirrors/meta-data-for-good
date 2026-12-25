@@ -70,8 +70,17 @@ SOURCES = {
 # The collections and sources held back while TGE's CHMv2 copy lags Meta's bucket.
 TGE_DEFERRED = ("chm-v2", "chm-v2-10m")
 TGE_SOURCES = ("chm-v2", "chm-v2-tge", "chm-v2-10m-mean", "chm-v2-10m-p95")
-TGE_LAG_NOTICE = ("TGE's CHMv2 copy (`tge-labs/meta-chm-v2/chm/`) lags Meta's bucket: "
-                  "chm-v2 and chm-v2-10m are deferred until it catches up")
+
+
+def tge_lag_notice(lag: list[str]) -> str:
+    """One notice line per lag episode: the same lag gives the same line, so the workflow
+    does not repost it weekly, and a different lag gives a new line."""
+    tag = hashlib.sha256("\n".join(sorted(lag)).encode()).hexdigest()[:12]
+    return (f"TGE's CHMv2 copy (`tge-labs/meta-chm-v2/chm/`) lags Meta's bucket by "
+            f"{len(lag)} tiles (lag {tag}): chm-v2 and chm-v2-10m are deferred until it "
+            "catches up")
+
+
 GROUP = {"chm": "canopy-height", "hrsl": "population-density", "grid": "electrical-grid"}
 
 
@@ -446,7 +455,7 @@ def main() -> None:
         due, lag = defer_tge_lag(due, old, new, work)
         if lag:
             print(f"TGE's copy lags Meta's bucket for {len(lag)} tiles, for example: {lag[0]}")
-            notices.append(TGE_LAG_NOTICE)
+            notices.append(tge_lag_notice(lag))
     print(f"changed sources: {sorted(changed) or 'none'}")
     print(f"due collections: {due or 'none'}")
     for x in notices:

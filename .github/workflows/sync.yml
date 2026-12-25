@@ -207,7 +207,8 @@ jobs:
           python -m pip install duckdb==2.0.1
           python3 tests/test_queries.py
 
-  # A new product or version upstream is reported, never added automatically.
+  # A new product or version upstream is reported, never added automatically, and so is
+  # a lag in TGE's CHMv2 copy, which defers chm-v2 and chm-v2-10m.
   notice:
     needs: probe
     if: needs.probe.outputs.notices == 'true'
@@ -236,7 +237,7 @@ jobs:
           else
             gh label create upstream-change --repo "${{ github.repository }}" --force --color 0E8A16
             gh issue create --repo "${{ github.repository }}" --label upstream-change \
-              --title "New prefixes in the publisher's bucket" --body-file fresh.md
+              --title "Upstream changes to review" --body-file fresh.md
           fi
 
   report:

@@ -98,6 +98,9 @@ with tempfile.TemporaryDirectory() as tmp:
         errors.append("a TGE lag should keep chm-v2's old digest and no other")
     tge_tsv.write_text(tge_tsv.read_text() +
                        f"{build_index.TGE_V2}0000000001.tif\t10\t{md5a}\t2026\n")
+    lag_a = sync.tge_lag_notice(["x", "y"])
+    if lag_a != sync.tge_lag_notice(["y", "x"]) or lag_a == sync.tge_lag_notice(["x", "z"]):
+        errors.append("the TGE lag notice should depend on the lag set only")
     left, lag = sync.defer_tge_lag(["chm-v2", "hrsl-men"], old, new, w)
     if left != ["chm-v2", "hrsl-men"] or lag:
         errors.append(f"a complete TGE copy should defer nothing, left {left}")
