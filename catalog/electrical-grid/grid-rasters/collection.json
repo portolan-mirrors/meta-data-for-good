@@ -145,8 +145,8 @@
       ],
       "title": "Item index (STAC-GeoParquet)",
       "description": "One row per country item, derived from the item JSON.",
-      "file:size": 24052,
-      "file:checksum": "12208bc729d791ab49654442627059cf4c056a75f59b7cde40d3e4847ad244a7869f"
+      "file:size": 26252,
+      "file:checksum": "1220362d7728924c8c8f0cc2042c65f5b12d7042211f2f80e319c9e1425c6eaedf19"
     },
     "style-grid": {
       "href": "./styles/grid.json",

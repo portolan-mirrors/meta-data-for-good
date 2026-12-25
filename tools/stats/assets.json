@@ -112,8 +112,8 @@
   "size": 14162118
  },
  "electrical-grid/grid-cells/items.parquet": {
-  "sha256": "adde7ca631e6ea3b20a0a3524872e6216bb9925c76e86bd2b6699db4f6434dea",
-  "size": 22274
+  "sha256": "dbb9f5f209494c760c2c3d83a3195f88724d5f0043f52e18629a350ac940c6e0",
+  "size": 22759
  },
  "electrical-grid/grid-cells/malawi/malawi.parquet": {
   "sha256": "8669a97233374fc43b6a3c69630a40371899141d0d2072a0856bc584df1fcd52",
@@ -166,8 +166,8 @@
   ]
  },
  "electrical-grid/grid-rasters/items.parquet": {
-  "sha256": "8bc729d791ab49654442627059cf4c056a75f59b7cde40d3e4847ad244a7869f",
-  "size": 24052
+  "sha256": "362d7728924c8c8f0cc2042c65f5b12d7042211f2f80e319c9e1425c6eaedf19",
+  "size": 26252
  },
  "electrical-grid/grid-rasters/malawi/malawi.tif": {
   "crs": "EPSG:4326",
