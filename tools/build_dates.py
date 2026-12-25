@@ -153,15 +153,18 @@ def main() -> None:
         # the base has them, so no tile appears twice.
         if tile[:2] in prefixes and (not a.base or tile in replace):
             by_tag[tag].append(tile)
-    # One pass over the batches: each batch's active rows, split by partition.
-    pieces: dict[str, list[pa.Table]] = defaultdict(list)
-    for tag, tiles in sorted(by_tag.items()):
-        t = pq.read_table(parts / f"rows-{tag}.parquet", columns=COLS)
-        t = t.filter(pc.is_in(t["tile"], pa.array(sorted(tiles), pa.string())))
-        for p in prefixes:
-            sel = t.filter(pc.starts_with(t["tile"], p))
-            if sel.num_rows:
-                pieces[p].append(sel)
+    def pieces(p: str) -> list[pa.Table]:
+        """The active rows of partition p, read from the batches that hold its tiles.
+
+        One partition at a time: all of them at once outgrow 80 GB of memory."""
+        out = []
+        for tag, tiles in sorted(by_tag.items()):
+            mine = sorted(t for t in tiles if t.startswith(p))
+            if mine:
+                t = pq.read_table(parts / f"rows-{tag}.parquet", columns=COLS)
+                out.append(t.filter(pc.is_in(t["tile"], pa.array(mine, pa.string()))))
+        return out
+
     root = Path(a.out) / "canopy-height" / "chm-v2" / "dates"
     out = Path(a.out).parent / "stats" / "chm-v2-dates.json"
     stats = json.loads(out.read_text()) if out.exists() else {}
@@ -175,7 +178,7 @@ def main() -> None:
             if (root / f"qk={p}").exists():
                 shutil.rmtree(root / f"qk={p}")  # a failure stops the build
     for p in prefixes:
-        tables = pieces.get(p, [])
+        tables = pieces(p)
         if a.base:
             base = pq.read_table(a.base, columns=COLS)
             keep = pc.invert(pc.is_in(base["tile"], pa.array(sorted(replace), pa.string())))
