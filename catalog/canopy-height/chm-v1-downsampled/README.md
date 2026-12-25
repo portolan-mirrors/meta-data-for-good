@@ -19,12 +19,12 @@ Their footprints are written at 180 to 170 W. The GeoTIFFs are stripped, not clo
 
 ## Quickstart
 
-The statistics and cloud mask of the tile over the central Amazon:
+The 95th-percentile height, canopy cover and cloud mask files of the tile over the central Amazon:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
 SET s3_region = 'us-west-2';
-SELECT id, assets.p95.href AS p95, assets.cover.href AS cover
+SELECT id, assets.p95.href AS p95, assets.cover.href AS cover, assets.clouds.href AS clouds
 FROM read_parquet('s3://us-west-2.opendata.source.coop/portolan-mirrors/meta-data-for-good/canopy-height/chm-v1-downsampled/index/lat_top=*/items.parquet', hive_partitioning = true)
 WHERE bbox.xmin <= -60 AND bbox.xmax > -60 AND bbox.ymin < -3 AND bbox.ymax >= -3;
 ```
