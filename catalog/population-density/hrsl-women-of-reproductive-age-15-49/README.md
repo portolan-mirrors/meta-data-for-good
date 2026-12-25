@@ -10,7 +10,7 @@ The estimated number of women of reproductive age, 15 to 49 in each 1 arc-second
 ## This layer
 
 Each pixel is the estimated number of women of reproductive age, 15 to 49 in its 1 arc-second cell. [hrsl-general](../hrsl-general/README.md) is the total population; it also has the zonal-sum check against the CSVs. The CSV
-twin of each tile is under [`demographic_csvs/women_of_reproductive_age_15_49/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/),
+twin of each tile is under `demographic_csvs/women_of_reproductive_age_15_49/` in the bucket,
 and [`hrsl_women_of_reproductive_age_15_49-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_women_of_reproductive_age_15_49/hrsl_women_of_reproductive_age_15_49-latest.vrt) mosaics the 237 tiles
 indexed here.
 

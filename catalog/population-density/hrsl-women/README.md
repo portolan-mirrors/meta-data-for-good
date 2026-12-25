@@ -10,7 +10,7 @@ The estimated number of women in each 1 arc-second cell (about 30 m) where image
 ## This layer
 
 Each pixel is the estimated number of women in its 1 arc-second cell. [hrsl-general](../hrsl-general/README.md) is the total population; it also has the zonal-sum check against the CSVs. The CSV
-twin of each tile is under [`demographic_csvs/women/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/),
+twin of each tile is under `demographic_csvs/women/` in the bucket,
 and [`hrsl_women-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_women/hrsl_women-latest.vrt) mosaics the 237 tiles
 indexed here.
 

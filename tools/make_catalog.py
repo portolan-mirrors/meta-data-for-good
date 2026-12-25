@@ -1429,7 +1429,7 @@ WHERE cells <> 104920 OR people IS DISTINCT FROM 263118
     return f"""## This layer
 
 Each pixel is the estimated number of {COUNTED.get(what, what)} in its 1 arc-second cell. {split} The CSV
-twin of each tile is under [`demographic_csvs/{csvtype}/`]({T.UP}/demographic_csvs/{csvtype}/),
+twin of each tile is under `demographic_csvs/{csvtype}/` in the bucket,
 and [`{layer}-latest.vrt`]({T.UP}/{s['vrt']['key']}) mosaics the {n(s['items'])} tiles
 indexed here.
 {check}

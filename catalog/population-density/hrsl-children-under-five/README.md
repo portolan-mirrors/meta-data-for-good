@@ -10,7 +10,7 @@ The estimated number of children under five in each 1 arc-second cell (about 30 
 ## This layer
 
 Each pixel is the estimated number of children under five in its 1 arc-second cell. [hrsl-general](../hrsl-general/README.md) is the total population; it also has the zonal-sum check against the CSVs. The CSV
-twin of each tile is under [`demographic_csvs/children_under_five/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/),
+twin of each tile is under `demographic_csvs/children_under_five/` in the bucket,
 and [`hrsl_children_under_five-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_children_under_five/hrsl_children_under_five-latest.vrt) mosaics the 237 tiles
 indexed here.
 

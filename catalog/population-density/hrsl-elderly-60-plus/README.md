@@ -10,7 +10,7 @@ The estimated number of elderly people aged 60 and over in each 1 arc-second cel
 ## This layer
 
 Each pixel is the estimated number of elderly people aged 60 and over in its 1 arc-second cell. [hrsl-general](../hrsl-general/README.md) is the total population; it also has the zonal-sum check against the CSVs. The CSV
-twin of each tile is under [`demographic_csvs/elderly_60_plus/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/elderly_60_plus/),
+twin of each tile is under `demographic_csvs/elderly_60_plus/` in the bucket,
 and [`hrsl_elderly_60_plus-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_elderly_60_plus/hrsl_elderly_60_plus-latest.vrt) mosaics the 237 tiles
 indexed here.
 

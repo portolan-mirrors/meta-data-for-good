@@ -10,7 +10,7 @@ The estimated number of youth aged 15 to 24 in each 1 arc-second cell (about 30 
 ## This layer
 
 Each pixel is the estimated number of youth aged 15 to 24 in its 1 arc-second cell. [hrsl-general](../hrsl-general/README.md) is the total population; it also has the zonal-sum check against the CSVs. The CSV
-twin of each tile is under [`demographic_csvs/youth_15_24/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/youth_15_24/),
+twin of each tile is under `demographic_csvs/youth_15_24/` in the bucket,
 and [`hrsl_youth_15_24-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_youth_15_24/hrsl_youth_15_24-latest.vrt) mosaics the 237 tiles
 indexed here.
 

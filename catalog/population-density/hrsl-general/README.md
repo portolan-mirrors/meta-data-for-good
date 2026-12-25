@@ -10,7 +10,7 @@ The estimated number of people (total population) in each 1 arc-second cell (abo
 ## This layer
 
 Each pixel is the estimated number of people (total population) in its 1 arc-second cell. The six other layers split this total by sex and age. The CSV
-twin of each tile is under [`demographic_csvs/population/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/population/),
+twin of each tile is under `demographic_csvs/population/` in the bucket,
 and [`hrsl_general-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_general/hrsl_general-latest.vrt) mosaics the 237 tiles
 indexed here.
 
