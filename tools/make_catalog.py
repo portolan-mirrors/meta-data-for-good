@@ -768,8 +768,8 @@ def make_grid() -> dict[str, dict]:
                  f"countries, from the six CSVs on [HDX]({T.HDX}): {n(cells['rows'])} cells "
                  "where the model places a grid line. Each CSV row is the centre of a Bing "
                  "Maps tile at zoom 15 (about 1.2 km at the equator); this GeoParquet holds that "
-                 "tile as a polygon, with its quadkey and country. Read [AGENTS.md](AGENTS.md) "
-                 "for the queries."),
+                 "tile as a polygon, with its quadkey and country. One item per country holds the "
+                 "same rows for that country. Read [AGENTS.md](AGENTS.md) for the queries."),
         "keywords": ["electricity", "power grid", "medium voltage", "energy access", "Africa",
                      "GeoParquet", "PMTiles"],
         "interval": [start, end],
@@ -795,9 +795,9 @@ def make_grid() -> dict[str, dict]:
                      "One row per CSV row: `country` (ISO 3166-1 alpha-3), `country_name`, "
                      "`quadkey` (zoom 15), `grid` (1 in every row), `geometry` (the tile "
                      "polygon), `bbox`."),
-            **{f"source-{cid}": (g["resources"][stem]["csv"]["url"], "text/csv", ["source"],
-                                 f"{v['name']}: the HDX CSV", None)
-               for stem, cid, v in GRID_ORDER(countries)},
+            "items": ("items.parquet", PARQUET, ["collection-mirror"],
+                      "Item index (STAC-GeoParquet)",
+                      "One row per country item, derived from the item JSON."),
         },
         "collection_extra": {
             "table:row_count": cells["rows"], "table:primary_geometry": "geometry",
@@ -854,17 +854,59 @@ def GRID_ORDER(countries: dict):
         yield stems[cid], cid, countries[cid]
 
 
-def make_grid_items(c: dict) -> list[dict]:
+def make_grid_items(coll: str, c: dict) -> list[dict]:
     links = []
-    for cid, item in grid_items(c):
-        write_json(CATALOG / "electrical-grid/grid-rasters" / cid / f"{cid}.json", item)
+    for cid, item in grid_items(coll, c):
+        write_json(CATALOG / "electrical-grid" / coll / cid / f"{cid}.json", item)
         links.append({"rel": "item", "href": f"./{cid}/{cid}.json",
                       "type": "application/geo+json", "title": item["properties"]["title"]})
     return links
 
 
-def grid_items(c: dict) -> list[tuple[str, dict]]:
-    """The six country items, also indexed by tools/build_grid_index.py."""
+def grid_items(coll: str, c: dict) -> list[tuple[str, dict]]:
+    """The six country items of grid-cells or grid-rasters, also indexed by
+    tools/build_grid_index.py."""
+    return grid_cell_items(c) if coll == "grid-cells" else grid_raster_items(c)
+
+
+def grid_cell_items(c: dict) -> list[tuple[str, dict]]:
+    g = load("grid")
+    path = "electrical-grid/grid-cells"
+    out = []
+    for stem, cid, v in GRID_ORDER(g["rasters"]["countries"]):
+        f = g["cells"]["files"][cid]
+        b = [round(x, 9) for x in f["bbox"]]
+        src = g["resources"][stem]["csv"]
+        item = {
+            "type": "Feature", "stac_version": "1.1.0",
+            "stac_extensions": [EXT["file"], EXT["table"]],
+            "id": cid, "collection": "grid-cells", "bbox": b, "geometry": bbox_poly(b),
+            "properties": {
+                "title": f"{v['name']}: modelled electrical distribution grid cells",
+                "datetime": None, "start_datetime": c["interval"][0],
+                "end_datetime": c["interval"][1], "country": v["iso"],
+                "table:row_count": f["rows"], "table:primary_geometry": "geometry",
+            },
+            "links": [{"rel": "root", "href": "../../../catalog.json", "type": JSONT},
+                      {"rel": "parent", "href": "../collection.json", "type": JSONT},
+                      {"rel": "collection", "href": "../collection.json", "type": JSONT}],
+            "assets": {
+                "data": {"href": f"./{cid}.parquet", "type": PARQUET, "roles": ["data"],
+                         "title": f"{v['name']}: grid cells (GeoParquet, converted by this "
+                                  "mirror)",
+                         "description": f"{n(f['rows'])} rows, the same columns as "
+                                        "grid-cells.parquet.",
+                         **hosted(f"{path}/{cid}/{cid}.parquet")},
+                "source": {"href": src["url"], "type": "text/csv", "roles": ["source"],
+                           "title": f"{v['name']}: the CSV on HDX",
+                           "file:size": src["size"], "file:checksum": "1220" + src["sha256"]},
+            },
+        }
+        out.append((cid, item))
+    return out
+
+
+def grid_raster_items(c: dict) -> list[tuple[str, dict]]:
     g = load("grid")
     path = "electrical-grid/grid-rasters"
     out = []
@@ -1523,7 +1565,7 @@ def main() -> None:
     done: dict[str, dict] = {}
     for cid, c in cs.items():
         if c["group"] == "electrical-grid":
-            links = make_grid_items(c) if cid == "grid-rasters" else []
+            links = make_grid_items(cid, c)
             done[cid] = finish_collection(cid, c, f"{c['group']}/{cid}", links, None)
         else:
             done[cid] = make_tiled(cid, c)

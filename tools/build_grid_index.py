@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Write electrical-grid/grid-rasters/items.parquet: the six country items that
-tools/make_catalog.py generates, as STAC-GeoParquet, into the staging tree,
+"""Write electrical-grid/{grid-cells,grid-rasters}/items.parquet: the six country
+items of each that tools/make_catalog.py generates, as STAC-GeoParquet, into the staging tree,
 with every href made absolute (published URLs).
 
 Run after tools/record_assets.py has recorded the country COGs, and run
@@ -21,10 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_catalog as M  # noqa: E402
 
 
-def absolute(cid: str, item: dict) -> dict:
+def absolute(coll: str, cid: str, item: dict) -> dict:
     """The item with every relative href made absolute: in the index they would
     otherwise resolve beside items.parquet, not beside the item's JSON."""
-    base = f"{M.T.PUBLIC}/electrical-grid/grid-rasters/{cid}/"
+    base = f"{M.T.PUBLIC}/electrical-grid/{coll}/{cid}/"
     item = json.loads(json.dumps(item))
     for obj in [*item["links"], *item["assets"].values()]:
         if "://" not in obj["href"]:
@@ -36,13 +36,14 @@ def absolute(cid: str, item: dict) -> dict:
 
 def main() -> None:
     data = Path(sys.argv[1])
-    c = M.make_grid()["grid-rasters"]
-    items = [absolute(cid, item) for cid, item in M.grid_items(c)]
-    dest = data / "electrical-grid" / "grid-rasters" / "items.parquet"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    table = sga.parse_stac_items_to_arrow(items).read_all()
-    sga.to_parquet(table, dest, compression="zstd")
-    print(f"{dest}: {table.num_rows} items")
+    specs = M.make_grid()
+    for coll in ("grid-cells", "grid-rasters"):
+        items = [absolute(coll, cid, item) for cid, item in M.grid_items(coll, specs[coll])]
+        dest = data / "electrical-grid" / coll / "items.parquet"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        table = sga.parse_stac_items_to_arrow(items).read_all()
+        sga.to_parquet(table, dest, compression="zstd")
+        print(f"{dest}: {table.num_rows} items")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ zipped GeoTIFFs) into WORK/hdx/raw, and writes into OUT/electrical-grid/:
   quadkey) tile at zoom 15 whose centre the row's lat/lon is, as a polygon.
   Every CSV point sits exactly on a zoom-15 tile centre; the build fails if
   one does not. GeoParquet 1.1, zstd, bbox covering, Hilbert-sorted by gpio.
+- grid-cells/<country>/<country>.parquet: the same rows, one file per country,
+  for the per-country items.
 - grid-cells/grid-cells.pmtiles: the same cells as vector tiles, zooms 0-12.
 - grid-rasters/<country>/<country>.tif: each GeoTIFF as a COG. The files have
   no CRS; their grid matches the CSV coordinates in degrees, so EPSG:4326 is
@@ -34,6 +36,7 @@ from pathlib import Path
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 import rasterio
 import shapely
@@ -147,6 +150,22 @@ def build_cells(src: dict, out: Path) -> dict:
         final.unlink(missing_ok=True)  # gpio will not overwrite
         subprocess.run(["gpio", "sort", "hilbert", str(raw), str(final), "--add-bbox",
                         "--compression", "zstd", "--compression-level", "15"], check=True)
+        # One file per country too, for the per-country items.
+        per_country = {}
+        for _stem, (cid, iso, _name) in COUNTRIES.items():
+            sub = table.filter(pc.equal(table["country"], iso))
+            raw_c = Path(tmp) / f"{cid}.parquet"
+            pq.write_table(sub, raw_c)
+            dest = cdir / cid / f"{cid}.parquet"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.unlink(missing_ok=True)
+            subprocess.run(["gpio", "sort", "hilbert", str(raw_c), str(dest), "--add-bbox",
+                            "--compression", "zstd", "--compression-level", "15"], check=True)
+            if pq.read_metadata(dest).num_rows != counts[iso]:
+                raise SystemExit(f"{dest}: row count differs from the CSV")
+            gb = shapely.total_bounds(shapely.from_wkb(sub["geometry"].to_pylist()))
+            per_country[cid] = {"iso": iso, "rows": counts[iso],
+                                "bbox": [float(x) for x in gb]}
         seq = Path(tmp) / "cells.geojsonl"
         with seq.open("w") as f:
             for i in range(len(rows["quadkey"])):
@@ -160,7 +179,8 @@ def build_cells(src: dict, out: Path) -> dict:
                         "-n", "Electrical distribution grid cells",
                         "-A", "Meta Data for Good, CC BY 4.0", str(seq)], check=True)
     b = shapely.total_bounds(shapely.from_wkb(rows["geometry"]))
-    return {"rows": sum(counts.values()), "per_country": counts, "bbox": [float(x) for x in b]}
+    return {"rows": sum(counts.values()), "per_country": counts, "bbox": [float(x) for x in b],
+            "files": per_country}
 
 
 def build_rasters(src: dict, work: Path, out: Path) -> dict:
