@@ -222,9 +222,10 @@ def colls() -> dict[str, dict]:
                  f"height map, version 2]({T.REG_V2}) (CHMv2), released in 2026. Each tile is a "
                  "Web Mercator quadkey tile at zoom 10, a Byte cloud-optimized GeoTIFF of canopy "
                  "height in metres at about 1.19 m per pixel. The rows link the COGs in Taylor "
-                 "Geospatial Engine Labs' byte-for-byte copy on Source Cooperative, which "
-                 "browsers can read, and the publisher's per-tile observation-date GeoJSON in "
-                 "Meta's AWS bucket, and give each tile's satellite image dates. This catalog also converts "
+                 "Geospatial Engine Labs' copy on Source Cooperative, which browsers can read "
+                 "(same file names and sizes as Meta's), and the publisher's per-tile "
+                 "observation-date GeoJSON in Meta's AWS bucket, and give each tile's "
+                 "satellite image dates. This catalog also converts "
                  "the observation-date polygons to GeoParquet. The index is split into Hive "
                  "partitions by the first two digits of the quadkey. Read [AGENTS.md](AGENTS.md) "
                  "for the queries."),
@@ -740,8 +741,8 @@ KEY_DESC = {
 # The spec allows one host, the maintainer of this catalog, so TGE's copy is credited
 # as a processor.
 TGE = {"name": "Taylor Geospatial Engine Labs", "roles": ["processor"], "url": T.TGE_PAGE,
-       "description": "Copied the CHMv2 tiles byte for byte to Source Cooperative, where "
-                      "browsers can read them; the index rows link that copy."}
+       "description": "Copied the CHMv2 tiles to Source Cooperative, where browsers "
+                      "can read them; the index rows link that copy."}
 
 
 def providers(group: str, tge: bool = False) -> list[dict]:

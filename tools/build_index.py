@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v2_batches import active, listing_etags, normalize  # noqa: E402
 
 HTTPS = "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com"
-# Taylor Geospatial Engine's byte-for-byte copy of the CHMv2 tiles on Source Cooperative.
+# Taylor Geospatial Engine Labs' copy of the CHMv2 tiles on Source Cooperative.
 # It sends CORS headers, so browsers can read it; Meta's bucket does not. Listed by
 # tools/list_upstream.py as chm-v2-tge.
 TGE_V2 = "tge-labs/meta-chm-v2/chm/"
