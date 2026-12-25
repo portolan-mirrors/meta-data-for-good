@@ -191,7 +191,7 @@ def stage_summary(work: Path, summary: Path, new: dict) -> None:
     new["v2_summary"] = {"name": name, "sha256": digest_}
 
 
-def rebuild_chm_v2(work: Path, data: Path, old: dict, new: dict) -> None:
+def rebuild_chm_v2(work: Path, data: Path, old: dict, new: dict) -> list[str]:
     """Convert only new or changed date files, drop removed ones, and rebuild the date
     partitions they fall in on top of the published partitions.
 
@@ -214,14 +214,15 @@ def rebuild_chm_v2(work: Path, data: Path, old: dict, new: dict) -> None:
     for p in sorted({tile[:2] for tile in todo | removed}):
         if p not in committed:
             continue  # a new partition: built from its new tiles alone
+        if not any(tile[:2] == p for tile in current):
+            continue  # every tile gone: the partition ends empty and is retired
         base = work_v2 / "published" / f"qk={p}.parquet"
-        fetch(f"{PUBLIC}/canopy-height/chm-v2/dates/qk={p}/acquisition-dates.parquet", base,
-              required=True)
-        if "1220" + sha256_file(base) == committed[p]["file_checksum"]:
+        url = f"{PUBLIC}/canopy-height/chm-v2/dates/qk={p}/acquisition-dates.parquet"
+        if fetch(url, base) and "1220" + sha256_file(base) == committed[p]["file_checksum"]:
             bases[p] = base
         else:
-            print(f"chm-v2: published qk={p} differs from the committed stats; rebuilding "
-                  "it from all its tiles")
+            print(f"chm-v2: published qk={p} is missing or differs from the committed "
+                  "stats; rebuilding it from all its tiles")
             todo |= {tile for tile in current if tile[:2] == p}
     touched = sorted(todo | removed)
     print(f"chm-v2: {len(todo)} observation-date files to convert, {len(removed)} removed")
@@ -246,19 +247,25 @@ def rebuild_chm_v2(work: Path, data: Path, old: dict, new: dict) -> None:
     py("build_index.py", str(work), str(data), "chm-v2", f"--v2-summaries={summary}")
     py("build_tiles.py", str(work), str(data), "chm-v2")
     stage_summary(work, summary, new)
+    REBUILT["v2_summary"] = summary
+    # Upload only what this run rebuilt; other published partitions stay as they are.
+    return ["canopy-height/chm-v2/index", "canopy-height/chm-v2/tiles.parquet",
+            "canopy-height/chm-v2/tiles.pmtiles",
+            *[f"canopy-height/chm-v2/dates/qk={p}" for p in sorted({t[:2] for t in touched})
+              if (data / f"canopy-height/chm-v2/dates/qk={p}").exists()]]
+
+
+REBUILT: dict[str, Path] = {}  # what this invocation rebuilt, for later steps
 
 
 def rebuild(name: str, work: Path, data: Path, changed_sources: set[str], old: dict,
             new: dict) -> list[str]:
     """Rebuild one collection; return the data paths (relative to data) it rewrote."""
     if name == "chm-v2":
-        rebuild_chm_v2(work, data, old, new)
-        return ["canopy-height/chm-v2"]
+        return rebuild_chm_v2(work, data, old, new)
     if name == "chm-v2-10m":
         # After chm-v2 when both are due, so it reads this run's summaries.
-        summary = work / "v2sync" / "summary.parquet"
-        if not summary.exists():
-            summary = committed_summary(work, old)
+        summary = REBUILT.get("v2_summary") or committed_summary(work, old)
         py("build_index.py", str(work), str(data), "chm-v2-10m", f"--v2-summaries={summary}")
         py("build_tiles.py", str(work), str(data), "chm-v2-10m")
         out = ["canopy-height/chm-v2-10m/index", "canopy-height/chm-v2-10m/tiles.parquet",
@@ -428,6 +435,7 @@ def main() -> None:
         schema = pq.read_schema(next((work / "v2dates" / "parts").glob("summary-*.parquet")))
         pq.write_table(pa.Table.from_pylist([rows[k] for k in sorted(rows)], schema=schema),
                        summary, compression="zstd")
+        check_removed(work, {x for x in a.accept_removed.split(",") if x})
         shutil.rmtree(work / STATE_DIR, ignore_errors=True)
         stage_summary(work, summary, new)
         sha_to_parquet(work / "hrsl" / "sha256.tsv",
@@ -448,10 +456,10 @@ def main() -> None:
     # The builders merge into WORK/stats; start from the committed builder stats so a
     # partial rebuild keeps the facts of everything it did not touch. assets.json,
     # upstream_files.json and synced.json are owned by record_assets.py and this script.
+    # Overwrite, so a reused workspace starts from git, not from an older local build.
     (work / "stats").mkdir(parents=True, exist_ok=True)
     for f in (TOOLS / "stats").glob("*.json"):
-        if f.stem not in ("assets", "upstream_files", "synced", "grid") and \
-                not (work / "stats" / f.name).exists():
+        if f.stem not in ("assets", "upstream_files", "synced", "grid"):
             shutil.copy(f, work / "stats" / f.name)
     shutil.rmtree(work / STATE_DIR, ignore_errors=True)
     # chm-v2-10m reads chm-v2's dates: rebuild it after chm-v2.

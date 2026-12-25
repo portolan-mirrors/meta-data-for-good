@@ -77,9 +77,12 @@ def main() -> None:
     etags = listing_etags(Path(a.listing), V2_META) if a.listing else None
     tags, _rows = active(parts, etags)
     prefixes = a.only or sorted({t[:2] for t in tags})
+    replace = set(Path(a.replace).read_text().split()) if a.replace else set()
     by_tag: dict[str, list[str]] = defaultdict(list)
     for tile, tag in tags.items():
-        if tile[:2] in prefixes:
+        # Over a base, only the replaced tiles come from the batches; the rest stay as
+        # the base has them, so no tile appears twice.
+        if tile[:2] in prefixes and (not a.base or tile in replace):
             by_tag[tag].append(tile)
     # One pass over the batches: each batch's active rows, split by partition.
     pieces: dict[str, list[pa.Table]] = defaultdict(list)
@@ -93,7 +96,12 @@ def main() -> None:
     root = Path(a.out) / "canopy-height" / "chm-v2" / "dates"
     out = Path(a.out).parent / "stats" / "chm-v2-dates.json"
     stats = json.loads(out.read_text()) if out.exists() else {}
-    replace = set(Path(a.replace).read_text().split()) if a.replace else set()
+    if not a.only:
+        # A full build: a partition with no converted tile left is gone.
+        for p in sorted(set(stats) - set(prefixes)):
+            print(f"qk={p}: no tiles left; partition dropped", flush=True)
+            stats.pop(p)
+            (root / f"qk={p}" / "acquisition-dates.parquet").unlink(missing_ok=True)
     for p in prefixes:
         tables = pieces.get(p, [])
         if a.base:
