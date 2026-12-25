@@ -53,11 +53,15 @@ V2_ABSTRACT = ("Here we present CHMv2, a global, meter-resolution canopy height 
                "from high-resolution optical satellite imagery using a depth-estimation model "
                "built on DINOv3 and trained against ALS canopy height models.")
 # From the 10 m derivative's README.md in the bucket (2026-08-26).
+V2_10M_DERIVED = ("by reading GDAL overview index 2 of each source tile and mosaicking 8x8 "
+                  "children into each level-7 tile")
 V2_10M_WATER = ("Water is published as valid 0 m, not no-data.")
 V2_10M_POLAR = ("The source model predicts a near-constant ~10 m over polar ice and snow")
 V2_10M_MEAN = ("This is MEAN canopy height. CHMv1's derivative band is p95.")
 # From forests/v1/readme.txt.
 V1_UNITS = "meters (for data type = Byte)"
+V1_MASK = ("False represents NODATA (i.e. at the locations of cloud cover in the source "
+           "satellite imagery), True represents the data at the corresponding pixel is valid.")
 
 # --- HRSL --------------------------------------------------------------------
 REG_HRSL = "https://registry.opendata.aws/dataforgood-fb-hrsl/"

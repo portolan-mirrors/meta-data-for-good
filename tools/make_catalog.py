@@ -30,7 +30,7 @@ EXT = {
     "partition": "https://schemas.portolan-sdi.org/incubating/partition/v1.0.0/schema.json",
     "file": "https://stac-extensions.github.io/file/v2.1.0/schema.json",
     "proj": "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
-    "raster": "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+    "web-map-links": "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json",
 }
 PARQUET = "application/vnd.apache.parquet"
 STYLE = "application/vnd.mapbox.style+json"
@@ -290,9 +290,9 @@ def colls() -> dict[str, dict]:
             "with `href`, `type`, `roles`, `title`, `file:size` and, where known, "
             "`file:checksum`.")),
         "interval": [v10["start"], v10["end"]],
-        "via": (T.V2_10M_README, "The publisher's README for the 10 m derivative"),
+        "via": (T.REG_V2, "CHMv2 on the Registry of Open Data on AWS"),
         "cite": (T.V2_PAPER, "CHMv2: Improvements in Global Canopy Height Mapping using DINOv3"),
-        "related": [(T.REG_V2, "CHMv2 on the Registry of Open Data on AWS")],
+        "related": [(T.V2_10M_README, "The publisher's README for the 10 m derivative")],
         "overview": "canopy-height/chm-v2-10m/overview-mean.tif",
         "overview_title": "Overview: mean canopy height at about 1.2 km, built by this mirror",
         "overview_desc": ("The 10 m mean tiles, each averaged to 256 px from its internal "
@@ -404,9 +404,9 @@ def colls() -> dict[str, dict]:
              "`cover`, `cover5m`, `count`, `count5m` and `clouds`. Each has `href`, `type`, "
              "`roles`, `title` and `file:size`.")),
         "interval": [v1d["start"], v1d["end"]],
-        "via": (T.V1_README, "The publisher's readme.txt, which describes these products"),
+        "via": (T.REG_V1, "CHMv1 on the Registry of Open Data on AWS"),
         "cite": (T.V1_PAPER, "Very high resolution canopy height maps from RGB imagery (RSE 2024)"),
-        "related": [(T.REG_V1, "CHMv1 on the Registry of Open Data on AWS")],
+        "related": [(T.V1_README, "The publisher's readme.txt, which describes these products")],
         "overview": "canopy-height/chm-v1/overview.tif",
         "overview_title": "Overview: 95th-percentile canopy height at 1/100 degree, built by this mirror",
         "overview_desc": ("These tiles' p95 band, averaged to 1/100 degree, binned to colours: "
@@ -477,12 +477,18 @@ def colls() -> dict[str, dict]:
                         "Open it with GDAL to read every tile as one raster; it references the "
                         "COGs by relative path."),
             },
-            "thumb": (80, 22, 40),
+            "thumb": HRSL_THUMBS[cid],
             "layer": layer, "csvtype": csvtype, "what": what,
         }
     return out
 
 
+# Thumbnail frames (centre lon, lat, width in degrees): a different area per layer, so
+# the cards differ.
+HRSL_THUMBS = {"hrsl-general": (80, 22, 40), "hrsl-men": (6, 7, 8), "hrsl-women": (36.5, -0.5, 8),
+               "hrsl-children-under-five": (90, 24, 8), "hrsl-youth-15-24": (-99, 19.5, 8),
+               "hrsl-elderly-60-plus": (12, 45, 25),
+               "hrsl-women-of-reproductive-age-15-49": (38.5, 9, 10)}
 HRSL = {
     "hrsl_general": ("hrsl-general", "population", "total population"),
     "hrsl_men": ("hrsl-men", "men", "men"),
@@ -678,7 +684,8 @@ def finish_collection(cid: str, c: dict, path: str, item_links: list, glob: str 
     coll = {
         "type": "Collection", "stac_version": "1.1.0",
         "stac_extensions": [EXT["portolan"], EXT["table"], EXT["file"], EXT["contacts"],
-                            EXT["proj"], EXT["raster"]] + ([EXT["partition"]] if glob else []),
+                            EXT["proj"]] + ([EXT["partition"]] if glob else []) +
+                           ([EXT["web-map-links"]] if pm_rel in ASSETS else []),
         "id": cid, "title": c["title"], "description": c["desc"], "license": "CC-BY-4.0",
         "keywords": c["keywords"], "providers": c.get("providers", providers(c["group"])),
         "contacts": CONTACTS, "attribution": attribution,
@@ -806,7 +813,7 @@ def make_grid() -> dict[str, dict]:
         "overview_title": "Overview: grid cells at 1/90 degree, built by this mirror",
         "overview_desc": "The six rasters on one 1/90 degree grid, red where a cell has a "
                          "modelled grid line.",
-        "thumb": (22, 0, 30),
+        "thumb": (6.5, 6.5, 4),
     }
     out["grid-rasters"] = {
         "group": "electrical-grid", "stats": {"bbox": rasters["overview"]["bbox"]},
@@ -831,7 +838,7 @@ def make_grid() -> dict[str, dict]:
         "extra_assets": {"items": ("items.parquet", PARQUET, ["collection-mirror"],
                                    "Item index (STAC-GeoParquet)",
                                    "One row per country item, derived from the item JSON.")},
-        "thumb": (22, 0, 30),
+        "thumb": (-4.5, 6.0, 3),
     }
     return out
 
@@ -863,7 +870,7 @@ def grid_items(c: dict) -> list[tuple[str, dict]]:
         b = [round(x, 9) for x in v["bbox"]]
         item = {
             "type": "Feature", "stac_version": "1.1.0",
-            "stac_extensions": [EXT["file"], EXT["proj"], EXT["raster"]],
+            "stac_extensions": [EXT["file"], EXT["proj"]],
             "id": cid, "collection": "grid-rasters", "bbox": b, "geometry": bbox_poly(b),
             "properties": {
                 "title": f"{v['name']}: modelled electrical distribution grid",
@@ -979,9 +986,9 @@ the other {n(s['undated'])} carry the full date span of the collection,
 
 ## Observation dates
 
-The publisher's per-tile GeoJSON (`metadata/<quadkey>.geojson`) holds a few polygons, each
-with one `acq_date`, the date of the satellite image the model read there. The files trace
-pixel edges and total 1.6 TB. `tools/convert_dates.py` read each one once and:
+The publisher's per-tile GeoJSON (`metadata/<quadkey>.geojson`) holds polygons, each with
+one `acq_date`; the [AWS registry entry]({T.REG_V2}) calls them "Geojson files with
+observation date". The {n(s['date_files'])} files total {tb(s['date_bytes'])}. `tools/convert_dates.py` read each one once and:
 
 - put the distinct dates, sorted, in each index row (`acquisition_dates`), with each date's
   share of the tile's polygon area (`acquisition_date_shares`), and set `start_datetime` and
@@ -1038,8 +1045,8 @@ def sec_chm_v2_10m(cid: str, c: dict) -> str:
     s = c["stats"]
     return f"""## What the data shows
 
-The publisher's [README]({T.V2_10M_README}) describes these tiles: each level-7 tile is a
-mosaic of the 1 m tiles' third internal overview. It warns: "{T.V2_10M_MEAN}" and
+The publisher's [README]({T.V2_10M_README}) says the tiles were made "{T.V2_10M_DERIVED}".
+It warns: "{T.V2_10M_MEAN}" and
 "{T.V2_10M_WATER}" It also says "{T.V2_10M_POLAR}", so mask high latitudes for global
 statistics.
 
@@ -1076,8 +1083,8 @@ The [CHMv1 paper]({T.V1_ARXIV}) says: "{T.V1_ABSTRACT}" It reports that the auth
 unit as "{T.V1_UNITS}".
 
 Every tile in `tiles.geojson` has a GeoTIFF ({n(s['items'])}). {n(s['masks'])} have a
-cloud-cover mask (`mask`, 0 where the source image was cloudy) and {n(s['date_files'])} an
-observation-date GeoJSON.
+cloud-cover mask (`mask`), of which the readme says "{T.V1_MASK}", and
+{n(s['date_files'])} an observation-date GeoJSON.
 
 **The tiles are not cloud-optimized.** Each is a 65,536 by 65,536 pixel GeoTIFF in strips one
 row high, with no internal overviews, although the readme calls them COGs. A window read
@@ -1157,7 +1164,7 @@ def sec_hrsl(cid: str, c: dict) -> str:
 
 The COGs and the March 2023 CSVs agree. Over New Caledonia's bounding box (163.5 to 168.3 E,
 22.8 to 19.4 S), the sum of the latest VRT's pixels, read with rasterio, is 285,491.0 people
-in 102,532 cells:
+in 102,532 cells (the comment gives the output):
 
 ```python
 import rasterio, numpy as np
@@ -1177,17 +1184,23 @@ FROM read_csv(['{T.UP}/demographic_csvs/population/population_lat_-30_lon_160.cs
 WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4;
 ```
 
-The older per-country CSVs (`csv/month=2019-06/`) are an earlier release: for New Caledonia
-they total 263,118 people, so they do not match the current COGs.
+It returns 102,532 cells and 285,491.0 people. The older per-country CSVs
+(`csv/month=2019-06/`) are an earlier release and do not match the current COGs: for New
+Caledonia they hold 104,920 cells and 263,118 people.
+
+```sql
+SELECT count(*) AS cells, round(sum(population)) AS people
+FROM read_csv('{T.UP}/csv/month=2019-06/country=NCL/type=total_population/NCL_total_population.csv.gz');
+```
 """ if general else ""
     return f"""## What the data shows
 
 The [AWS registry entry]({T.REG_HRSL}) describes HRSL: "{T.HRSL_DESC}" Cells with no
 building are NaN, not 0. See Meta's [methodology page]({T.HRSL_METHOD}).
 
-The publisher updates tiles in place as new releases come out and records each in its
-[release feed]({T.HRSL_RSS}); `-latest.vrt` points at the newest file per area, and the
-older files stay in the bucket. The {n(s['items'])} rows here are the VRT's tiles. By
+The publisher adds each new release of a tile beside the older ones (`v1/`, `v1.5/`) and
+lists releases in its [release feed]({T.HRSL_RSS}); `-latest.vrt` mosaics one file per
+area. The {n(s['items'])} rows here are the VRT's tiles. By
 release: {vers}. {n(s['csv_assets'])} rows also link a CSV of the same cells.
 
 Every COG is hashed (sha256 in `file:checksum`).

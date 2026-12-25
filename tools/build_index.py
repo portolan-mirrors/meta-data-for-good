@@ -34,7 +34,8 @@ import rasterio
 import rasterio.windows
 import stac_geoparquet.arrow as sga
 
-from v2_batches import active, listing_etags
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from v2_batches import active, listing_etags  # noqa: E402
 
 HTTPS = "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com"
 PUBLIC = "https://data.source.coop/portolan-mirrors/meta-data-for-good"
@@ -269,7 +270,7 @@ def build_chm_v1(work: Path, out: Path) -> dict:
         if mk in lst:
             assets["mask"] = {"href": f"{HTTPS}/{mk}", "type": "image/tiff",
                               "roles": ["data-mask"],
-                              "title": "Cloud-cover mask: 0 where the source image was cloudy",
+                              "title": "Cloud-cover mask: false where the source image was cloudy",
                               **file_fields(*lst[mk][:2])}
         gk = f"{V1}metadata/{qk}.geojson"
         if gk in lst:
@@ -344,6 +345,8 @@ def build_chm_v2(work: Path, out: Path) -> dict:
     parts = write_partitions(items, "qk", lambda r: r["id"][:2], out, path, cid)
     return summarize(cid, items, parts, {
         "undated": undated, "date_files": sum("observation-dates" in i["assets"] for i in items),
+        "date_bytes": sum(i["assets"]["observation-dates"]["file:size"] for i in items
+                          if "observation-dates" in i["assets"]),
         "first_date": lo.isoformat(), "last_date": hi.isoformat(),
         "tiles_etag": lst[V2 + "tiles.geojson"][1]})
 
@@ -499,6 +502,9 @@ def build_hrsl(work: Path, out: Path, layer: str) -> dict:
             assets["csv"] = {"href": f"{HTTPS}/{ck}", "type": "text/csv", "roles": ["data"],
                              "title": "The same cells as latitude, longitude, count (CSV, 2023)",
                              **file_fields(*csvs[ck][:2])}
+        # The edge tiles' pixel grid starts half a pixel west of 180 W; the footprint
+        # is clamped to the valid longitude range.
+        b = [max(b[0], -180.0), max(b[1], -90.0), min(b[2], 180.0), min(b[3], 90.0)]
         items.append({"type": "Feature", "stac_version": "1.1.0",
                       "stac_extensions": [FILE_EXT, PROJ_EXT], "id": iid, "collection": cid,
                       "geometry": box(b), "bbox": b, "properties": props,

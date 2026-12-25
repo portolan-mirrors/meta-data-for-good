@@ -144,6 +144,7 @@ def build_cells(src: dict, out: Path) -> dict:
         raw = Path(tmp) / "raw.parquet"
         pq.write_table(table, raw)
         final = cdir / "grid-cells.parquet"
+        final.unlink(missing_ok=True)  # gpio will not overwrite
         subprocess.run(["gpio", "sort", "hilbert", str(raw), str(final), "--add-bbox",
                         "--compression", "zstd", "--compression-level", "15"], check=True)
         seq = Path(tmp) / "cells.geojsonl"

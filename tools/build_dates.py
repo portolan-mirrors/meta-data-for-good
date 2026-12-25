@@ -24,6 +24,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -32,7 +33,8 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from v2_batches import active, listing_etags
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from v2_batches import active, listing_etags  # noqa: E402
 
 GEO = {"version": "1.1.0", "primary_column": "geometry",
        "columns": {"geometry": {"encoding": "WKB",
