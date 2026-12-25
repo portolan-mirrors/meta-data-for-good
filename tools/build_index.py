@@ -35,7 +35,7 @@ import rasterio.windows
 import stac_geoparquet.arrow as sga
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from v2_batches import active, listing_etags  # noqa: E402
+from v2_batches import active, listing_etags, normalize  # noqa: E402
 
 HTTPS = "https://dataforgood-fb-data.s3.us-east-1.amazonaws.com"
 PUBLIC = "https://data.source.coop/portolan-mirrors/meta-data-for-good"
@@ -296,7 +296,7 @@ def load_v2_dates(work: Path) -> dict[str, dict]:
     """Per-tile date summaries: the merged file tools/sync.py passes with
     --v2-summaries, else each tile's active batch of a full build at the listed ETag."""
     if V2_SUMMARIES is not None:
-        return {r["tile"]: r for r in pq.read_table(V2_SUMMARIES).to_pylist()}
+        return {r["tile"]: normalize(r) for r in pq.read_table(V2_SUMMARIES).to_pylist()}
     etags = listing_etags(work / "listing" / "chm-v2.tsv", V2 + "metadata/")
     return active(work / "v2dates" / "parts", etags)[1]
 

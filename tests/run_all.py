@@ -21,6 +21,7 @@ TESTS = [
     "test_queries.py",
     "test_items_parquet.py",
     "test_sync.py",
+    "test_build_dates.py",
 ]
 
 failed = []

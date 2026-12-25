@@ -28,11 +28,14 @@ from collections import defaultdict
 from pathlib import Path
 
 import duckdb
+import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from convert_dates import polygonal  # noqa: E402
 from v2_batches import active, listing_etags  # noqa: E402
 
 GEO = {"version": "1.1.0", "primary_column": "geometry",
@@ -42,61 +45,76 @@ COLS = ["tile", "acq_date", "geometry"]
 V2_META = "forests/v2/global/dinov3_global_chm_v2_ml3/metadata/"
 WORLD = "{'min_x': -180, 'min_y': -90, 'max_x': 180, 'max_y': 90}"
 TYPE_NAMES = {"POLYGON": "Polygon", "MULTIPOLYGON": "MultiPolygon"}
+POLYGONAL = [3, 6]  # shapely type ids of Polygon and MultiPolygon
 # About 35 MB of compressed footprints per row group (~4.5 kB per polygon on disk).
 ROW_GROUP_ROWS = 8000
 
 
-def write(table: pa.Table, dest: Path) -> dict:
+def polygon_rows(table: pa.Table) -> pa.Table:
+    """The rows as polygons only: what make_valid reduced to lines or points goes.
+
+    Batches converted before tools/convert_dates.py kept only polygons can hold
+    lines, points or geometry collections; this applies the same rule to them.
+    """
+    geoms = shapely.from_wkb(table["geometry"].to_numpy(zero_copy_only=False))
+    bad = ~np.isin(shapely.get_type_id(geoms), POLYGONAL)
+    if not bad.any():
+        return table
+    fixed = [polygonal(g) for g in geoms[bad]]
+    wkb = np.array(table["geometry"].to_pylist(), dtype=object)
+    wkb[bad] = [shapely.to_wkb(g) for g in fixed]
+    keep = np.ones(len(geoms), dtype=bool)
+    keep[np.flatnonzero(bad)[[g.is_empty for g in fixed]]] = False
+    table = table.set_column(table.schema.get_field_index("geometry"), "geometry",
+                             pa.array(wkb.tolist(), pa.large_binary()))
+    return table.filter(pa.array(keep))
+
+
+def write(table: pa.Table, dest: Path) -> dict | None:
+    """Write one partition; None when no row has a polygon (the partition is gone)."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.unlink(missing_ok=True)
+    rows = polygon_rows(table.select(COLS))
+    if rows.num_rows != table.num_rows:
+        print(f"{dest.parent.name}: dropped {table.num_rows - rows.num_rows} rows "
+              "with no polygon", flush=True)
+    if rows.num_rows == 0:
+        return None
     con = duckdb.connect()
     con.execute("INSTALL spatial; LOAD spatial")
-    rows = table.select(COLS)
+    con.execute("SET arrow_large_buffer_size = true")  # partitions pass 2 GB of WKB
     con.register("rows", rows)
-    # Hilbert order of the bbox centres over the whole globe, then tile and date, so
-    # that a rebuild from the same rows writes the same bytes.
+    # Hilbert order of the bbox centres over the whole globe, then tile, date and
+    # the WKB itself, so that a rebuild from the same rows writes the same bytes.
     out = con.sql(f"""
-        WITH r AS (SELECT tile, acq_date, geometry, ST_GeomFromWKB(geometry) AS raw FROM rows),
-        -- make_valid in batches converted before tools/convert_dates.py kept only
-        -- polygons can hold geometry collections: keep their polygons.
-        c AS (SELECT tile, acq_date, geometry, raw,
-                     ST_GeometryType(raw)::VARCHAR = 'GEOMETRYCOLLECTION' AS gc FROM r),
-        g AS (SELECT tile, acq_date,
-                     CASE WHEN gc THEN ST_AsWKB(ST_CollectionExtract(raw, 3))
-                          ELSE geometry END AS geometry,
-                     CASE WHEN gc THEN ST_CollectionExtract(raw, 3) ELSE raw END AS gg
-              FROM c)
+        WITH g AS (SELECT tile, acq_date, geometry, ST_GeomFromWKB(geometry) AS gg FROM rows)
         SELECT tile, acq_date, geometry,
                {{'xmin': ST_XMin(gg), 'ymin': ST_YMin(gg),
                  'xmax': ST_XMax(gg), 'ymax': ST_YMax(gg)}} AS bbox,
                ST_GeometryType(gg)::VARCHAR AS gtype
         FROM g
-        WHERE NOT ST_IsEmpty(gg)
         ORDER BY ST_Hilbert((ST_XMin(gg) + ST_XMax(gg)) / 2, (ST_YMin(gg) + ST_YMax(gg)) / 2,
-                             {WORLD}::BOX_2D), tile, acq_date
+                             {WORLD}::BOX_2D), tile, acq_date, geometry
     """).to_arrow_table()
     con.close()
     types = sorted({TYPE_NAMES.get(t, t) for t in pc.unique(out["gtype"]).to_pylist()})
-    if not set(types) <= set(GEO["columns"]["geometry"]["geometry_types"]):
+    if not set(types) <= set(TYPE_NAMES.values()):
         raise SystemExit(f"{dest}: unexpected geometry types {types}")
     out = out.drop_columns(["gtype"])
     b = out["bbox"].combine_chunks()
     bbox = [pc.min(b.field("xmin")).as_py(), pc.min(b.field("ymin")).as_py(),
             pc.max(b.field("xmax")).as_py(), pc.max(b.field("ymax")).as_py()]
     geo = json.loads(json.dumps(GEO))
-    geo["columns"]["geometry"].update({"bbox": bbox, "covering": {"bbox": {
-        k: ["bbox", k] for k in ("xmin", "ymin", "xmax", "ymax")}}})
+    geo["columns"]["geometry"].update({"geometry_types": types, "bbox": bbox, "covering": {
+        "bbox": {k: ["bbox", k] for k in ("xmin", "ymin", "xmax", "ymax")}}})
     out = out.replace_schema_metadata({"geo": json.dumps(geo)})
     tmp = dest.with_suffix(".tmp")
     pq.write_table(out, tmp, compression="zstd", compression_level=9,
                    row_group_size=ROW_GROUP_ROWS)
     tmp.replace(dest)
     n = pq.read_metadata(dest).num_rows
-    if n != out.num_rows:
-        raise SystemExit(f"{dest}: wrote {n} rows, expected {out.num_rows}")
-    if n != table.num_rows:
-        print(f"{dest.parent.name}: dropped {table.num_rows - n} rows with no polygon",
-              flush=True)
+    if n != rows.num_rows:
+        raise SystemExit(f"{dest}: wrote {n} rows, expected {rows.num_rows}")
     h = hashlib.sha256()
     with dest.open("rb") as f:
         while chunk := f.read(1 << 20):
@@ -170,7 +188,12 @@ def main() -> None:
             (root / f"qk={p}" / "acquisition-dates.parquet").unlink(missing_ok=True)
             continue
         table = pa.concat_tables([t.cast(tables[0].schema) for t in tables])
-        stats[p] = write(table, root / f"qk={p}" / "acquisition-dates.parquet")
+        written = write(table, root / f"qk={p}" / "acquisition-dates.parquet")
+        if written is None:
+            print(f"qk={p}: no polygon left; partition dropped", flush=True)
+            stats.pop(p, None)
+            continue
+        stats[p] = written
         print(p, stats[p], flush=True)
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(stats, indent=1, sort_keys=True) + "\n")

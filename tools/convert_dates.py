@@ -93,8 +93,9 @@ def convert(job: tuple[str, int, str]):
         g = shapely.from_geojson(orjson.dumps(f["geometry"]))
         v0 += shapely.get_num_coordinates(g)
         s = shapely.make_valid(shapely.simplify(g, TOLERANCE, preserve_topology=True))
-        if s.geom_type == "GeometryCollection":
-            # make_valid can leave lines or points beside the polygons; keep the area.
+        if s.geom_type not in ("Polygon", "MultiPolygon"):
+            # make_valid can reduce a sliver to lines or points, alone or beside
+            # polygons in a collection: keep only the area.
             s = polygonal(s)
         if s.is_empty:
             continue
@@ -109,10 +110,19 @@ def convert(job: tuple[str, int, str]):
     return rows, summary
 
 
+def polygons_of(g) -> list:
+    """Every Polygon in a geometry, through nested collections and multi-geometries."""
+    if g.geom_type == "Polygon":
+        return [] if g.is_empty else [g]
+    if g.geom_type in ("MultiPolygon", "GeometryCollection"):
+        return [p for part in shapely.get_parts(g) for p in polygons_of(part)]
+    return []
+
+
 def polygonal(g):
-    """The polygons of a geometry collection, as one MultiPolygon (empty if none)."""
-    polys = [p for p in shapely.get_parts(g) if p.geom_type in ("Polygon", "MultiPolygon")]
-    return shapely.MultiPolygon(list(shapely.get_parts(polys))) if polys else shapely.Polygon()
+    """The polygons of a geometry as one MultiPolygon (empty if it has none)."""
+    polys = polygons_of(g)
+    return shapely.MultiPolygon(polys) if polys else shapely.Polygon()
 
 
 def write_batch(out: Path, n: int, rows: list, sums: list) -> None:

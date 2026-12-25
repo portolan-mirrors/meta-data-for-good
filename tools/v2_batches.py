@@ -29,8 +29,23 @@ def active(parts: Path, etags: dict[str, str] | None = None) -> tuple[dict[str, 
             if etags is not None and etags.get(r["tile"]) != r["etag"]:
                 continue
             tags[r["tile"]] = tag
-            rows[r["tile"]] = r
+            rows[r["tile"]] = normalize(r)
     return tags, rows
+
+
+def normalize(r: dict) -> dict:
+    """Drop dates with no polygon area from a summary row.
+
+    Batches converted before tools/convert_dates.py kept only polygons can list a
+    date whose only geometry make_valid reduced to lines or points, with a share
+    of 0. tools/build_dates.py drops those rows, so the summary drops the date.
+    """
+    keep = [(d, x) for d, x in zip(r["acq_dates"], r["date_shares"]) if x > 0]
+    if len(keep) == len(r["acq_dates"]):
+        return r
+    return dict(r, acq_dates=[d for d, _ in keep], date_shares=[x for _, x in keep],
+                first_date=keep[0][0] if keep else None,
+                last_date=keep[-1][0] if keep else None)
 
 
 def listing_etags(listing_tsv: Path, prefix: str) -> dict[str, str]:
