@@ -24,8 +24,10 @@ acquisition-date raster. The electrical grid data comes from HDX and is converte
 
 ## How this catalog stays current
 
-A [weekly job](https://github.com/portolan-mirrors/meta-data-for-good/blob/main/.github/workflows/sync.yml) lists the publisher's prefixes
-and the HDX record and compares them with the state of the last build. It rebuilds only the
+A [weekly job](https://github.com/portolan-mirrors/meta-data-for-good/blob/main/.github/workflows/sync.yml) lists the publisher's prefixes,
+TGE's copy of the CHMv2 tiles and the HDX record, and compares them with the state of the
+last build. While TGE's copy lags Meta's bucket, it holds the CHMv2 collections back and
+reports the lag as an issue. It rebuilds only the
 collections whose files changed, and reports a new product or version as an issue rather
 than adding it. See the [source repository](https://github.com/portolan-mirrors/meta-data-for-good#how-this-mirror-stays-current).
 
