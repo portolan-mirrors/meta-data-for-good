@@ -16,7 +16,8 @@ indexed here.
 
 ## New Caledonia, from the CSVs
 
-Women aged 15 to 49 are 54.0% of all women over New Caledonia's box (75,965.3 of 140,756.7). The box is the one `hrsl-general` checks against its COGs.
+Women aged 15 to 49 are 54.0% of all women over New Caledonia's box (75,965.3 of 140,756.7). This layer's CSV rows there sum to 75,965.3 women of reproductive age, 15 to 49. The box is the one
+`hrsl-general` checks against its COGs.
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -28,7 +29,16 @@ SELECT round(100 * (SELECT sum(women_of_reproductive_age_15_49) FROM read_csv(['
    WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS pct_of_women;
 ```
 
-<!-- This layer's stated total; the other figures are checked in their own layers.
+<!-- The stated figures: a row here disproves them (a NULL counts as a row).
+SELECT * FROM (SELECT round(100 * (SELECT sum(women_of_reproductive_age_15_49) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
+       / (SELECT sum(women) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS pct_of_women) WHERE (pct_of_women <> 54.0) IS NOT FALSE
+-->
+
+<!-- This layer's stated total: a row here disproves it.
 SELECT * FROM (SELECT round(sum(women_of_reproductive_age_15_49), 1) AS total FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-20_lon_160.csv'])
   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE total IS DISTINCT FROM 75965.3
@@ -55,5 +65,5 @@ WHERE bbox.xmin < 38.74 AND bbox.xmax > 38.74 AND bbox.ymin < 9.03 AND bbox.ymax
 ## License
 
 CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
-The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every layer shares, the releases, and the full citation.
 Contact: nissim@radiant.earth.

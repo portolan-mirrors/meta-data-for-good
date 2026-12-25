@@ -12,7 +12,7 @@
   ],
   "id": "hrsl-general",
   "title": "High Resolution Settlement Layer: total population",
-  "description": "The estimated number of total population in each 1 arc-second cell (about 30 m) where imagery shows buildings: the 237 newest Float64 COG tiles of this [HRSL](https://registry.opendata.aws/dataforgood-fb-hrsl/) layer by Meta and CIESIN, as `hrsl_general-latest.vrt` lists them, linked in Meta's AWS bucket with their CSVs. Read [AGENTS.md](AGENTS.md) for the queries.",
+  "description": "The estimated number of people (total population) in each 1 arc-second cell (about 30 m) where imagery shows buildings: the 237 newest Float64 COG tiles of this [HRSL](https://registry.opendata.aws/dataforgood-fb-hrsl/) layer by Meta and CIESIN, as `hrsl_general-latest.vrt` lists them, linked in Meta's AWS bucket with their CSVs. Read [AGENTS.md](AGENTS.md) for the queries.",
   "license": "CC-BY-4.0",
   "keywords": [
     "population",

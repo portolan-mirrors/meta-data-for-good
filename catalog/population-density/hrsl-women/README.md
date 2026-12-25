@@ -16,7 +16,8 @@ indexed here.
 
 ## New Caledonia, from the CSVs
 
-A box around Nouméa (166.3 to 166.6 E, 22.35 to 22.15 S) holds 83,434.8 of the 140,756.7 women over New Caledonia's box, 59.3%. The box is the one `hrsl-general` checks against its COGs.
+A box around Nouméa (166.3 to 166.6 E, 22.35 to 22.15 S) holds 83,434.8 of the 140,756.7 women over New Caledonia's box, 59.3%. This layer's CSV rows there sum to 140,756.7 women. The box is the one
+`hrsl-general` checks against its COGs.
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -28,7 +29,16 @@ FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demograph
 WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4;
 ```
 
-<!-- This layer's stated total; the other figures are checked in their own layers.
+<!-- The stated figures: a row here disproves them (a NULL counts as a row).
+SELECT * FROM (SELECT round(sum(women) FILTER (WHERE longitude BETWEEN 166.3 AND 166.6
+         AND latitude BETWEEN -22.35 AND -22.15), 1) AS noumea_box,
+       round(sum(women), 1) AS all_women
+FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-20_lon_160.csv'])
+WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE (noumea_box <> 83434.8) IS NOT FALSE
+-->
+
+<!-- This layer's stated total: a row here disproves it.
 SELECT * FROM (SELECT round(sum(women), 1) AS total FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-20_lon_160.csv'])
   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE total IS DISTINCT FROM 140756.7
@@ -55,5 +65,5 @@ WHERE bbox.xmin < 36.82 AND bbox.xmax > 36.82 AND bbox.ymin < -1.29 AND bbox.yma
 ## License
 
 CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
-The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every layer shares, the releases, and the full citation.
 Contact: nissim@radiant.earth.

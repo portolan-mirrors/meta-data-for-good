@@ -16,7 +16,8 @@ indexed here.
 
 ## New Caledonia, from the CSVs
 
-The child-woman ratio, children under five per woman aged 15 to 49, is 0.303 over New Caledonia's box (23,028.2 children, 75,965.3 women). The box is the one `hrsl-general` checks against its COGs.
+The child-woman ratio, children under five per woman aged 15 to 49, is 0.303 over New Caledonia's box (23,028.2 children, 75,965.3 women). This layer's CSV rows there sum to 23,028.2 children under five. The box is the one
+`hrsl-general` checks against its COGs.
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -28,7 +29,16 @@ SELECT round((SELECT sum(children_under_five) FROM read_csv(['https://dataforgoo
    WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS child_woman_ratio;
 ```
 
-<!-- This layer's stated total; the other figures are checked in their own layers.
+<!-- The stated figures: a row here disproves them (a NULL counts as a row).
+SELECT * FROM (SELECT round((SELECT sum(children_under_five) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
+       / (SELECT sum(women_of_reproductive_age_15_49) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women_of_reproductive_age_15_49/women_of_reproductive_age_15_49_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS child_woman_ratio) WHERE (child_woman_ratio <> 0.303) IS NOT FALSE
+-->
+
+<!-- This layer's stated total: a row here disproves it.
 SELECT * FROM (SELECT round(sum(children_under_five), 1) AS total FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-20_lon_160.csv'])
   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE total IS DISTINCT FROM 23028.2
@@ -55,5 +65,5 @@ WHERE bbox.xmin < 90.41 AND bbox.xmax > 90.41 AND bbox.ymin < 23.81 AND bbox.yma
 ## License
 
 CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
-The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every layer shares, the releases, and the full citation.
 Contact: nissim@radiant.earth.

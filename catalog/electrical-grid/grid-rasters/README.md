@@ -41,5 +41,5 @@ with rasterio.open(url) as r:
 ## License
 
 CC BY 4.0. Attribute as "Data for Good at Meta, electrical distribution grid maps, CC BY 4.0". Cite the [HDX dataset](https://data.humdata.org/dataset/electricaldistributiongridmaps).
-The [Electrical distribution grid maps, six African countries](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Electrical distribution grid maps, six African countries](../README.md) README covers the HDX methodology, the suitable uses and the full citation; the grid-cells columns are in `table:columns` in its collection.json.
 Contact: nissim@radiant.earth.

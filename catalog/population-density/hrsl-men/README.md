@@ -16,7 +16,8 @@ indexed here.
 
 ## New Caledonia, from the CSVs
 
-Men and women add up to the total population: over New Caledonia's box, 144,734.3 men and 140,756.7 women make the 285,491.0 people of `hrsl-general`. The box is the one `hrsl-general` checks against its COGs.
+Men and women add up to the total population: over New Caledonia's box, 144,734.3 men and 140,756.7 women make the 285,491.0 people of `hrsl-general`. This layer's CSV rows there sum to 144,734.3 men. The box is the one
+`hrsl-general` checks against its COGs.
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -31,7 +32,19 @@ SELECT round((SELECT sum(men) FROM read_csv(['https://dataforgood-fb-data.s3.us-
    WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS total;
 ```
 
-<!-- This layer's stated total; the other figures are checked in their own layers.
+<!-- The stated figures: a row here disproves them (a NULL counts as a row).
+SELECT * FROM (SELECT round((SELECT sum(men) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/men/men_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/men/men_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS men,
+       round((SELECT sum(women) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/women/women_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS women,
+       round((SELECT sum(population) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/population/population_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/population/population_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 1) AS total) WHERE (men <> 144734.3 OR women <> 140756.7 OR round(men + women, 1) <> total) IS NOT FALSE
+-->
+
+<!-- This layer's stated total: a row here disproves it.
 SELECT * FROM (SELECT round(sum(men), 1) AS total FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/men/men_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/men/men_lat_-20_lon_160.csv'])
   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE total IS DISTINCT FROM 144734.3
@@ -58,5 +71,5 @@ WHERE bbox.xmin < 3.4 AND bbox.xmax > 3.4 AND bbox.ymin < 6.45 AND bbox.ymax > 6
 ## License
 
 CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
-The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every layer shares, the releases, and the full citation.
 Contact: nissim@radiant.earth.

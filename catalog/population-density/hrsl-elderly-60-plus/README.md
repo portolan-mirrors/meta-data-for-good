@@ -16,7 +16,8 @@ indexed here.
 
 ## New Caledonia, from the CSVs
 
-The ageing index, people aged 60 and over per child under five, is 1.365 over New Caledonia's box (31,438.4 elderly, 23,028.2 children). The box is the one `hrsl-general` checks against its COGs.
+The ageing index, people aged 60 and over per child under five, is 1.365 over New Caledonia's box (31,438.4 elderly, 23,028.2 children). This layer's CSV rows there sum to 31,438.4 elderly people aged 60 and over. The box is the one
+`hrsl-general` checks against its COGs.
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -28,7 +29,16 @@ SELECT round((SELECT sum(elderly_60_plus) FROM read_csv(['https://dataforgood-fb
    WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS ageing_index;
 ```
 
-<!-- This layer's stated total; the other figures are checked in their own layers.
+<!-- The stated figures: a row here disproves them (a NULL counts as a row).
+SELECT * FROM (SELECT round((SELECT sum(elderly_60_plus) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/elderly_60_plus/elderly_60_plus_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/elderly_60_plus/elderly_60_plus_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4)
+       / (SELECT sum(children_under_five) FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-30_lon_160.csv',
+                'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/children_under_five/children_under_five_lat_-20_lon_160.csv'])
+   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4), 3) AS ageing_index) WHERE (ageing_index <> 1.365) IS NOT FALSE
+-->
+
+<!-- This layer's stated total: a row here disproves it.
 SELECT * FROM (SELECT round(sum(elderly_60_plus), 1) AS total FROM read_csv(['https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/elderly_60_plus/elderly_60_plus_lat_-30_lon_160.csv',
                 'https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/elderly_60_plus/elderly_60_plus_lat_-20_lon_160.csv'])
   WHERE longitude BETWEEN 163.5 AND 168.3 AND latitude BETWEEN -22.8 AND -19.4) WHERE total IS DISTINCT FROM 31438.4
@@ -55,5 +65,5 @@ WHERE bbox.xmin < 12.5 AND bbox.xmax > 12.5 AND bbox.ymin < 41.9 AND bbox.ymax >
 ## License
 
 CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
-The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every layer shares, the releases, and the full citation.
 Contact: nissim@radiant.earth.

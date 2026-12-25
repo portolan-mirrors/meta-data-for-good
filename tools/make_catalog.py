@@ -438,7 +438,7 @@ def colls() -> dict[str, dict]:
             "short": f"HRSL {what}",
             "summary": (f"{n(s['items'])} 10-degree COGs of {what} per 1 arc-second cell, "
                         f"with a CSV of the same cells: {tb(s['data_bytes'])} of COGs and CSVs"),
-            "desc": (f"The estimated number of {what} in each 1 arc-second cell (about 30 m) "
+            "desc": (f"The estimated number of {COUNTED.get(what, what)} in each 1 arc-second cell (about 30 m) "
                      f"where imagery shows buildings: the {n(s['items'])} newest Float64 COG "
                      f"tiles of this [HRSL]({T.REG_HRSL}) layer by Meta and CIESIN, as "
                      f"`{layer}-latest.vrt` lists them, linked in Meta's AWS bucket with their "
@@ -981,12 +981,18 @@ def coll_readme(cid: str, c: dict, coll: dict) -> str:
 ## License
 
 CC BY 4.0. Attribute as "{coll['attribution']}". {OWN_CITE[c['group']](cid)}
-The [{GROUPS[c['group']]['title']}](../README.md) README covers the index layout{SHARED_COLS_NOTE}.
+The [{GROUPS[c['group']]['title']}](../README.md) README covers {PARENT_COVERS[c['group']]}.
 Contact: {T.CONTACT}.
 """
 
 
-SHARED_COLS_NOTE = ", the columns every collection shares, and the full citations"
+PARENT_COVERS = {
+    "canopy-height": "the index layout, the columns every collection shares, and the full citations",
+    "population-density": ("the index layout, the columns every layer shares, the releases, "
+                           "and the full citation"),
+    "electrical-grid": ("the HDX methodology, the suitable uses and the full citation; the "
+                        "grid-cells columns are in `table:columns` in its collection.json"),
+}
 
 
 def shared_cols(gid: str, cs: dict) -> list[tuple]:
@@ -1255,6 +1261,7 @@ WHERE bbox.xmin <= -60 AND bbox.xmax > -60 AND bbox.ymin < -3 AND bbox.ymax >= -
 """
 
 
+COUNTED = {"total population": "people (total population)"}
 HRSL_CITIES = {
     "hrsl-general": ("Delhi", 77.21, 28.61),
     "hrsl-men": ("Lagos", 3.4, 6.45),
@@ -1337,21 +1344,26 @@ HRSL_NCL = {
 
 
 def hrsl_ncl_section(cid: str) -> str:
-    people, prose, sql, _bad = HRSL_NCL[cid]
+    people, prose, sql, bad = HRSL_NCL[cid]
     q = sql()
-    t = hrsl_layer(cid)[1]
+    t, what = hrsl_layer(cid)[1:]
     total = people.replace(",", "")
     return f"""
 ## New Caledonia, from the CSVs
 
-{prose} The box is the one `hrsl-general` checks against its COGs.
+{prose} This layer's CSV rows there sum to {people} {what}. The box is the one
+`hrsl-general` checks against its COGs.
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
 {q};
 ```
 
-<!-- This layer's stated total; the other figures are checked in their own layers.
+<!-- The stated figures: a row here disproves them (a NULL counts as a row).
+SELECT * FROM ({q}) WHERE ({bad}) IS NOT FALSE
+-->
+
+<!-- This layer's stated total: a row here disproves it.
 SELECT * FROM (SELECT round(sum({t}), 1) AS total FROM {ncl_csv(t)}
   WHERE {NCL_BOX}) WHERE total IS DISTINCT FROM {total}
 -->
@@ -1416,7 +1428,7 @@ WHERE cells <> 104920 OR people IS DISTINCT FROM 263118
 """ if general else hrsl_ncl_section(cid)
     return f"""## This layer
 
-Each pixel is the estimated number of {what} in its 1 arc-second cell. {split} The CSV
+Each pixel is the estimated number of {COUNTED.get(what, what)} in its 1 arc-second cell. {split} The CSV
 twin of each tile is under [`demographic_csvs/{csvtype}/`]({T.UP}/demographic_csvs/{csvtype}/),
 and [`{layer}-latest.vrt`]({T.UP}/{s['vrt']['key']}) mosaics the {n(s['items'])} tiles
 indexed here.

@@ -5,11 +5,11 @@
 > Agents and scripts: read [AGENTS.md](AGENTS.md) first. Its queries were run against the
 > published files.
 
-The estimated number of total population in each 1 arc-second cell (about 30 m) where imagery shows buildings: the 237 newest Float64 COG tiles of this [HRSL](https://registry.opendata.aws/dataforgood-fb-hrsl/) layer by Meta and CIESIN, as `hrsl_general-latest.vrt` lists them, linked in Meta's AWS bucket with their CSVs.
+The estimated number of people (total population) in each 1 arc-second cell (about 30 m) where imagery shows buildings: the 237 newest Float64 COG tiles of this [HRSL](https://registry.opendata.aws/dataforgood-fb-hrsl/) layer by Meta and CIESIN, as `hrsl_general-latest.vrt` lists them, linked in Meta's AWS bucket with their CSVs.
 
 ## This layer
 
-Each pixel is the estimated number of total population in its 1 arc-second cell. The six other layers split this total by sex and age. The CSV
+Each pixel is the estimated number of people (total population) in its 1 arc-second cell. The six other layers split this total by sex and age. The CSV
 twin of each tile is under [`demographic_csvs/population/`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/demographic_csvs/population/),
 and [`hrsl_general-latest.vrt`](https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/hrsl-cogs/hrsl_general/hrsl_general-latest.vrt) mosaics the 237 tiles
 indexed here.
@@ -82,5 +82,5 @@ WHERE bbox.xmin < 77.21 AND bbox.xmax > 77.21 AND bbox.ymin < 28.61 AND bbox.yma
 ## License
 
 CC BY 4.0. Attribute as "Meta and CIESIN, HRSL, CC BY 4.0. Source imagery © 2016 Maxar". Cite HRSL as the [AWS registry entry](https://github.com/awslabs/open-data-registry/blob/main/datasets/dataforgood-fb-hrsl.yaml) asks.
-The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every collection shares, and the full citations.
+The [Population density, HRSL (Meta and CIESIN)](../README.md) README covers the index layout, the columns every layer shares, the releases, and the full citation.
 Contact: nissim@radiant.earth.
