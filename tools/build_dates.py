@@ -57,7 +57,7 @@ def polygon_rows(table: pa.Table) -> pa.Table:
     lines, points or geometry collections; this applies the same rule to them.
     """
     geoms = shapely.from_wkb(table["geometry"].to_numpy(zero_copy_only=False))
-    bad = ~np.isin(shapely.get_type_id(geoms), POLYGONAL)
+    bad = ~np.isin(shapely.get_type_id(geoms), POLYGONAL) | shapely.is_empty(geoms)
     if not bad.any():
         return table
     fixed = [polygonal(g) for g in geoms[bad]]

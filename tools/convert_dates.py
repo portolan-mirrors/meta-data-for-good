@@ -53,6 +53,8 @@ SUM_SCHEMA = pa.schema([
     ("etag", pa.string()),
     ("file_size", pa.int64()),
     ("file_sha256", pa.string()),
+    # Rows written to the batch. For batches converted before conversion kept only
+    # polygons, tools/build_dates.py may publish fewer (it drops rows with no polygon).
     ("n_polygons", pa.int32()),
     ("acq_dates", pa.list_(pa.date32())),
     ("date_shares", pa.list_(pa.float64())),

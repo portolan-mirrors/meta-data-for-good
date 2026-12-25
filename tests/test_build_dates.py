@@ -51,16 +51,16 @@ check(polygonal(shapely.MultiPolygon([sq, sq2])).area == 2, "multipolygon parts 
 
 D = dt.date(2020, 1, 1)
 geoms = [sq, shapely.GeometryCollection([sq2, line]), line, nested,
-         shapely.GeometryCollection([line]), shapely.box(10, -5, 11, 4)]
-table = pa.table({"tile": ["a", "a", "b", "b", "c", "c"],
-                  "acq_date": pa.array([D] * 6, pa.date32()),
+         shapely.GeometryCollection([line]), shapely.box(10, -5, 11, 4), shapely.Polygon()]
+table = pa.table({"tile": ["a", "a", "b", "b", "c", "c", "c"],
+                  "acq_date": pa.array([D] * 7, pa.date32()),
                   "geometry": [shapely.to_wkb(g) for g in geoms]})
 
 with tempfile.TemporaryDirectory() as tmp:
     build_dates.ROW_GROUP_ROWS = 2
     f1, f2 = Path(tmp, "1", "x.parquet"), Path(tmp, "2", "x.parquet")
     s1 = build_dates.write(table, f1)
-    s2 = build_dates.write(table.take(list(range(5, -1, -1))), f2)
+    s2 = build_dates.write(table.take(list(range(6, -1, -1))), f2)
     check(s1 is not None and s1["rows"] == 4, f"kept rows: {s1}")
     check(s1 is not None and s1["tiles"] == 3, f"tiles: {s1}")
     check(s1 == s2, "row order changes the written bytes")
@@ -77,8 +77,8 @@ with tempfile.TemporaryDirectory() as tmp:
         g = shapely.from_wkb(r["geometry"])
         b = r["bbox"]
         check(list(g.bounds) == [b["xmin"], b["ymin"], b["xmax"], b["ymax"]], "row bbox")
-    check(build_dates.write(table.slice(4, 1), Path(tmp, "3", "x.parquet")) is None,
-          "a partition of lines was written")
+    check(build_dates.write(table.take([4, 6]), Path(tmp, "3", "x.parquet")) is None,
+          "a partition of lines and empty polygons was written")
     check(not Path(tmp, "3", "x.parquet").exists(), "an empty partition left a file")
 
 r = {"acq_dates": [D, D + dt.timedelta(1), D + dt.timedelta(2)],
