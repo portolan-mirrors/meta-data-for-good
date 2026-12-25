@@ -65,19 +65,27 @@ def main() -> None:
     (OUT / "assets.json").write_text(json.dumps(assets, indent=1, sort_keys=True) + "\n")
     old = OUT / "upstream_files.json"
     upstream = json.loads(old.read_text()) if old.exists() else {}
-    local = {"forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif":
-             work / "v1" / "CHM_acquisition_date.tif"}
-    for f in sorted((work / "upstream").rglob("*")):
-        if f.is_file() and not f.name.endswith(".etag") and f.suffix != ".yaml":
-            local[f.relative_to(work / "upstream").as_posix()] = f
-    for key, f in sorted((k, f) for k, f in local.items() if f.exists() and fresh(f)):
-        upstream[f"{UP}/{key}"] = {"file:size": f.stat().st_size,
-                                   "file:checksum": "1220" + sha256(f)}
     listing = {}
     for t in (work / "listing").glob("*.tsv"):
         for line in t.read_text().splitlines():
             k, size, etag, _ = line.split("\t")
             listing[k] = (int(size), etag)
+    # A cached publisher file is recorded when its ETag sidecar matches the current
+    # listing: it is then the current file, however old the copy. The raw CHMv1 date
+    # raster has no sidecar and is recorded when this run fetched it.
+    local = {}
+    raw = work / "v1" / "CHM_acquisition_date.tif"
+    if raw.exists() and fresh(raw):
+        local["forests/v1/alsgedi_global_v6_float/CHM_acquisition_date.tif"] = raw
+    for f in sorted((work / "upstream").rglob("*")):
+        tag = f.with_name(f.name + ".etag")
+        key = f.relative_to(work / "upstream").as_posix()
+        if f.is_file() and tag.exists() and key in listing and \
+                tag.read_text() == listing[key][1]:
+            local[key] = f
+    for key, f in sorted(local.items()):
+        upstream[f"{UP}/{key}"] = {"file:size": f.stat().st_size,
+                                   "file:checksum": "1220" + sha256(f)}
     # Facts from the listing, refreshed on every run (md5 multihash: d5 01 10).
     for key in ["forests/v2/global/dinov3_global_chm_v2_ml3_10m_mean/README.md"]:
         if key in listing:

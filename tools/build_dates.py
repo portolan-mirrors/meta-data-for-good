@@ -74,6 +74,8 @@ def main() -> None:
     ap.add_argument("--listing", help="WORK/listing/chm-v2.tsv: use only batches at the "
                                       "listed ETags")
     a = ap.parse_args()
+    if a.base and (not a.only or len(a.only) != 1):
+        ap.error("--base rebuilds one partition: give exactly one --only prefix")
     parts = Path(a.parts)
     etags = listing_etags(Path(a.listing), V2_META) if a.listing else None
     tags, _rows = active(parts, etags)
@@ -104,7 +106,8 @@ def main() -> None:
         for p in sorted((set(stats) | staged) - set(prefixes)):
             print(f"qk={p}: no tiles left; partition dropped", flush=True)
             stats.pop(p, None)
-            shutil.rmtree(root / f"qk={p}", ignore_errors=True)
+            if (root / f"qk={p}").exists():
+                shutil.rmtree(root / f"qk={p}")  # a failure stops the build
     for p in prefixes:
         tables = pieces.get(p, [])
         if a.base:
