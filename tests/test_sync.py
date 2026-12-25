@@ -6,6 +6,8 @@
 - A change in TGE's CHMv2 copy rebuilds chm-v2 only.
 - build_index.tge_copy accepts a matching TGE tile and rejects a missing one, a
   size mismatch, and an MD5 mismatch where both ETags are plain MD5s.
+- While TGE's copy lags, defer_tge_lag holds back chm-v2 and chm-v2-10m, keeps their
+  old digests so they stay due, and leaves other due collections alone.
 - tools/upstream.json, when present, has a digest for every source sync lists.
 
 Run: python3 tests/test_sync.py
@@ -74,6 +76,31 @@ for label, qk, meta in [("a missing tile", "0000000002", (10, md5a, "2026")),
         errors.append(f"tge_copy accepted {label}")
     except SystemExit:
         pass
+
+V2T = "forests/v2/global/dinov3_global_chm_v2_ml3/chm/"
+with tempfile.TemporaryDirectory() as tmp:
+    w = Path(tmp)
+    (w / "listing").mkdir()
+    (w / "listing" / "chm-v2.tsv").write_text(
+        f"{V2T}0000000000.tif\t10\t{md5a}\t2026\n{V2T}0000000001.tif\t10\t{md5a}\t2026\n")
+    tge_tsv = w / "listing" / "chm-v2-tge.tsv"
+    tge_tsv.write_text(f"{build_index.TGE_V2}0000000000.tif\t10\t{md5a}\t2026\n")
+    old = {"sources": {"chm-v2": {"count": 1, "sha256": "old"},
+                       "chm-v2-tge": {"count": 1, "sha256": "old-tge"}}}
+    new = {"sources": {"chm-v2": {"count": 2, "sha256": "new"},
+                       "chm-v2-tge": {"count": 1, "sha256": "old-tge"},
+                       "hrsl:hrsl_men": {"count": 2, "sha256": "new-men"}}}
+    left, lag = sync.defer_tge_lag(["chm-v2", "chm-v2-10m", "hrsl-men"], old, new, w)
+    if left != ["hrsl-men"] or len(lag) != 1:
+        errors.append(f"a TGE lag should defer chm-v2 and chm-v2-10m only, left {left}")
+    if new["sources"]["chm-v2"] != old["sources"]["chm-v2"] or \
+            new["sources"]["hrsl:hrsl_men"]["sha256"] != "new-men":
+        errors.append("a TGE lag should keep chm-v2's old digest and no other")
+    tge_tsv.write_text(tge_tsv.read_text() +
+                       f"{build_index.TGE_V2}0000000001.tif\t10\t{md5a}\t2026\n")
+    left, lag = sync.defer_tge_lag(["chm-v2", "hrsl-men"], old, new, w)
+    if left != ["chm-v2", "hrsl-men"] or lag:
+        errors.append(f"a complete TGE copy should defer nothing, left {left}")
 
 due = sorted(n for n, srcs in sync.SOURCES.items() if "hrsl:hrsl_men" in srcs)
 if due != ["hrsl-men"]:

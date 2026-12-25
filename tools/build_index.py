@@ -316,20 +316,37 @@ def load_v2_dates(work: Path) -> dict[str, dict]:
     return active(work / "v2dates" / "parts", etags)[1]
 
 
-def tge_copy(qk: str, meta: tuple[int, str, str], tge: dict) -> tuple[int, str]:
-    """The TGE copy of a CHMv2 tile, checked against Meta's listing: the same size, and
-    the same MD5 wherever both ETags are plain MD5s. The build fails otherwise, so the
-    index never links a missing or different copy."""
+def tge_problem(qk: str, meta: tuple, tge: dict) -> str | None:
+    """Why the TGE copy of a CHMv2 tile cannot be linked, or None. It must exist, have
+    Meta's size, and have Meta's MD5 wherever both ETags are plain MD5s."""
     k = f"{TGE_V2}{qk}.tif"
     if k not in tge:
-        raise SystemExit(f"chm-v2: {qk} is in Meta's bucket but not in TGE's copy ({k}); "
-                         "wait for TGE to copy it")
-    size, etag, _ = tge[k]
+        return f"{qk} is in Meta's bucket but not in TGE's copy ({k})"
+    size, etag = tge[k][0], tge[k][1]
     if size != meta[0]:
-        raise SystemExit(f"chm-v2: {k} is {size} bytes, Meta's tile is {meta[0]}")
+        return f"{k} is {size} bytes, Meta's tile is {meta[0]}"
     if checksum(etag) and checksum(meta[1]) and etag != meta[1]:
-        raise SystemExit(f"chm-v2: {k} has MD5 {etag}, Meta's tile has {meta[1]}")
-    return size, etag
+        return f"{k} has MD5 {etag}, Meta's tile has {meta[1]}"
+    return None
+
+
+def tge_lag(work: Path) -> list[str]:
+    """Every CHMv2 tile in Meta's listing whose TGE copy cannot be linked
+    (tools/sync.py defers chm-v2 while this is non-empty)."""
+    lst, tge = listing(work, "chm-v2"), listing(work, "chm-v2-tge")
+    pre = f"{V2}chm/"
+    return [x for k in sorted(lst) if k.startswith(pre) and k.endswith(".tif")
+            and (x := tge_problem(k[len(pre):-4], lst[k], tge))]
+
+
+def tge_copy(qk: str, meta: tuple, tge: dict) -> tuple[int, str]:
+    """The size and ETag of the TGE copy of a CHMv2 tile; the build fails when it cannot
+    be linked (tge_problem), so the index never links a missing or different copy."""
+    problem = tge_problem(qk, meta, tge)
+    if problem:
+        raise SystemExit(f"chm-v2: {problem}")
+    k = f"{TGE_V2}{qk}.tif"
+    return tge[k][0], tge[k][1]
 
 
 def build_chm_v2(work: Path, out: Path) -> dict:

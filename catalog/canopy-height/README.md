@@ -4,7 +4,7 @@
 
 > Agents and scripts: read [AGENTS.md](AGENTS.md) first.
 
-Meta and the World Resources Institute's global canopy height maps at about 1 m: [version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2, 2026), its 10 m derivative, [version 1](https://registry.opendata.aws/dataforgood-fb-forests/) (CHMv1, 2024) and CHMv1's 1/4000 degree statistics. The tiles stay in Meta's AWS bucket; each collection indexes them as STAC-GeoParquet and adds an overview and styles.
+Meta and the World Resources Institute's global canopy height maps at about 1 m: [version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2, 2026), its 10 m derivative, [version 1](https://registry.opendata.aws/dataforgood-fb-forests/) (CHMv1, 2024) and CHMv1's 1/4000 degree statistics. The tiles stay in Meta's AWS bucket, except the CHMv2 COGs, which are linked in Taylor Geospatial Engine Labs' copy on Source Cooperative; each collection indexes them as STAC-GeoParquet and adds an overview and styles.
 
 | Collection | Holds | Docs |
 |---|---|---|

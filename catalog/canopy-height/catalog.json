@@ -6,7 +6,7 @@
   ],
   "id": "canopy-height",
   "title": "Canopy height (Meta and WRI)",
-  "description": "Meta and the World Resources Institute's global canopy height maps at about 1 m: [version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2, 2026), its 10 m derivative, [version 1](https://registry.opendata.aws/dataforgood-fb-forests/) (CHMv1, 2024) and CHMv1's 1/4000 degree statistics. The tiles stay in Meta's AWS bucket; each collection indexes them as STAC-GeoParquet and adds an overview and styles. Read [AGENTS.md](AGENTS.md) to choose a version.",
+  "description": "Meta and the World Resources Institute's global canopy height maps at about 1 m: [version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) (CHMv2, 2026), its 10 m derivative, [version 1](https://registry.opendata.aws/dataforgood-fb-forests/) (CHMv1, 2024) and CHMv1's 1/4000 degree statistics. The tiles stay in Meta's AWS bucket, except the CHMv2 COGs, which are linked in Taylor Geospatial Engine Labs' copy on Source Cooperative; each collection indexes them as STAC-GeoParquet and adds an overview and styles. Read [AGENTS.md](AGENTS.md) to choose a version.",
   "updated": "2026-12-25T03:53:39Z",
   "links": [
     {

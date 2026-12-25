@@ -47,7 +47,8 @@ nissim@radiant.earth.
   at Taylor Geospatial Engine Labs' copy, `https://data.source.coop/tge-labs/meta-chm-v2/chm/`
   (CORS, anonymous range reads, same quadkey file names). Its listing is `chm-v2-tge`.
   `build_index.tge_copy` stops the build when a tile is missing there or differs in size, or
-  in MD5 where both ETags are plain. TGE is credited as `processor`, because the spec allows
+  in MD5 where both ETags are plain; `sync.defer_tge_lag` checks the same first and defers
+  chm-v2 and chm-v2-10m (kept due, reported as a notice) so other collections still sync. TGE is credited as `processor`, because the spec allows
   one `host` (Portolan Mirrors). Meta's original prefix stays linked (`rel: via`). The CHMv2
   observation-date GeoJSON, CHMv1, CHMv2 10 m and HRSL stay on Meta's bucket, pending the CORS
   ask [facebookresearch/HighResCanopyHeight#20](https://github.com/facebookresearch/HighResCanopyHeight/issues/20). Each tiled collection is a STAC-GeoParquet

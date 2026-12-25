@@ -11,7 +11,9 @@ Each run (weekly in CI, .github/workflows/sync.yml):
    top-level prefixes are compared too, so a new product or version (for
    example `forests/v3/`) is reported. It is never added automatically.
 3. Rebuilds only the collections whose sources changed, in WORK:
-   - chm-v2 (when Meta's tiles or TGE's copy change): converts only the
+   - chm-v2 (when Meta's tiles or TGE's copy change; deferred with
+     chm-v2-10m, and reported as a notice, while a Meta tile is missing from
+     TGE's copy or differs from it): converts only the
      observation-date GeoJSON files that are new or changed (by ETag),
      rebuilds their date partitions on top of the published ones, then the
      index. chm-v2-10m follows, because its dates come from chm-v2.
@@ -54,7 +56,7 @@ STATE = TOOLS / "upstream.json"
 PUBLIC = "https://data.source.coop/portolan-mirrors/meta-data-for-good"
 HDX_API = "https://data.humdata.org/api/3/action/package_show?id=electricaldistributiongridmaps"
 sys.path.insert(0, str(TOOLS))
-from build_index import HRSL_LAYERS  # noqa: E402
+from build_index import HRSL_LAYERS, tge_lag  # noqa: E402
 
 HRSL = {cid: layer for layer, (cid, *_r) in HRSL_LAYERS.items()}
 # Which listing (or HDX) each collection is built from.
@@ -65,7 +67,32 @@ SOURCES = {
     **{cid: [f"hrsl:{layer}", f"hrsl-csv:{HRSL_LAYERS[layer][1]}"] for cid, layer in HRSL.items()},
     "grid": ["hdx"],
 }
+# The collections and sources held back while TGE's CHMv2 copy lags Meta's bucket.
+TGE_DEFERRED = ("chm-v2", "chm-v2-10m")
+TGE_SOURCES = ("chm-v2", "chm-v2-tge", "chm-v2-10m-mean", "chm-v2-10m-p95")
+TGE_LAG_NOTICE = ("TGE's CHMv2 copy (`tge-labs/meta-chm-v2/chm/`) lags Meta's bucket: "
+                  "chm-v2 and chm-v2-10m are deferred until it catches up")
 GROUP = {"chm": "canopy-height", "hrsl": "population-density", "grid": "electrical-grid"}
+
+
+def defer_tge_lag(due: list[str], old: dict, new: dict,
+                  work: Path) -> tuple[list[str], list[str]]:
+    """Hold back chm-v2 and chm-v2-10m while TGE's copy lags Meta's listing.
+
+    Their sources keep the old digests in the new state, so they stay due and the next
+    run tries again; every other due collection still rebuilds. Returns the collections
+    still due and the lag (empty when nothing is deferred)."""
+    if not set(TGE_DEFERRED) & set(due):
+        return due, []
+    lag = tge_lag(work)
+    if not lag:
+        return due, []
+    for k in TGE_SOURCES:
+        if k in old["sources"]:
+            new["sources"][k] = old["sources"][k]
+        else:
+            new["sources"].pop(k, None)
+    return [n for n in due if n not in TGE_DEFERRED], lag
 
 
 def run(*args: str, **kw) -> None:
@@ -415,6 +442,11 @@ def main() -> None:
             notices.append(f"new prefix in s3://dataforgood-fb-data: `{added}`")
     force = {x for x in a.force.split(",") if x}
     due = sorted(n for n, srcs in SOURCES.items() if n in force or set(srcs) & changed)
+    if not a.record_only:
+        due, lag = defer_tge_lag(due, old, new, work)
+        if lag:
+            print(f"TGE's copy lags Meta's bucket for {len(lag)} tiles, for example: {lag[0]}")
+            notices.append(TGE_LAG_NOTICE)
     print(f"changed sources: {sorted(changed) or 'none'}")
     print(f"due collections: {due or 'none'}")
     for x in notices:

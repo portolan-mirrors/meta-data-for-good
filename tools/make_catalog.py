@@ -215,6 +215,7 @@ def colls() -> dict[str, dict]:
         "ptitle": lambda v: f"Tiles with quadkeys starting {v}",
         "title": "Canopy height v2 (CHMv2), global, 1 m",
         "short": "CHMv2 tiles",
+        "where": "Taylor Geospatial Engine Labs' copy on Source Cooperative",
         "summary": (f"{n(v2['items'])} canopy height COGs at about 1.2 m, quadkey zoom 10, "
                     f"{tb(v2['data_bytes'])}, with per-tile observation dates"),
         "desc": (f"An index of the {n(v2['items'])} tiles of Meta and WRI's [global canopy "
@@ -523,8 +524,9 @@ GROUPS = {
         "desc": ("Meta and the World Resources Institute's global canopy height maps at about "
                  f"1 m: [version 2]({T.REG_V2}) (CHMv2, 2026), its 10 m derivative, [version 1]"
                  f"({T.REG_V1}) (CHMv1, 2024) and CHMv1's 1/4000 degree statistics. The tiles "
-                 "stay in Meta's AWS bucket; each collection indexes them as STAC-GeoParquet and "
-                 "adds an overview and styles. Read [AGENTS.md](AGENTS.md) to choose a version."),
+                 "stay in Meta's AWS bucket, except the CHMv2 COGs, which are linked in Taylor "
+                 "Geospatial Engine Labs' copy on Source Cooperative; each collection indexes "
+                 "them as STAC-GeoParquet and adds an overview and styles. Read [AGENTS.md](AGENTS.md) to choose a version."),
     },
     "population-density": {
         "title": "Population density, HRSL (Meta and CIESIN)",
@@ -582,6 +584,7 @@ def make_tiled(cid: str, c: dict) -> dict:
             assets[akey] = {"href": href(v), "type": typ, "roles": roles, "title": title(v),
                             "description": desc, "file:size": fx["file_size"],
                             "file:checksum": fx["file_checksum"]}
+        where = c.get("where", "the publisher's bucket")
         item = {
             "type": "Feature", "stac_version": "1.1.0",
             "stac_extensions": [EXT["file"], EXT["table"]],
@@ -589,8 +592,8 @@ def make_tiled(cid: str, c: dict) -> dict:
             "properties": {
                 "title": c["ptitle"](v),
                 "description": (f"Index partition `{key}={v}` of {c['short']}: {n(p['rows'])} "
-                                f"tiles, linking {tb(p['data_bytes'])} of data in the "
-                                "publisher's bucket."),
+                                f"tiles, linking {tb(p['data_bytes'])} of data in "
+                                f"{where}."),
                 "datetime": None, "start_datetime": p["start"], "end_datetime": p["end"],
                 "table:row_count": p["rows"], "table:primary_geometry": "geometry",
             },
@@ -1114,20 +1117,20 @@ The [CHMv2 paper]({T.V2_PAPER}) says: "{T.V2_ABSTRACT}" Each pixel is a predicte
 height in metres (Byte). The [AWS registry entry]({T.REG_V2}) credits the source imagery
 to Vantor.
 
-Every tile has a footprint in the publisher's `tiles.geojson` and a COG in the bucket
-({n(s['items'])} of each).
+Every tile has a footprint in the publisher's `tiles.geojson` and a COG in Meta's bucket
+({n(s['items'])} of each). {n(s['date_files'])} tiles also have an observation-date GeoJSON;
+the other {n(s['undated'])} carry the full date span of the collection,
+{s['first_date']} to {s['last_date']}, and an empty `acquisition_dates` list.
 
 ## Where the COGs are
 
 Meta's bucket (`s3://dataforgood-fb-data`) sends no CORS headers, so browsers cannot read
 it. The `chm` hrefs point at [Taylor Geospatial Engine Labs' copy]({T.TGE_PAGE}) on Source
 Cooperative (`{T.TGE_CHM}`), which its [README]({T.TGE_README}) calls a "{T.TGE_QUOTE}".
-The copy keeps Meta's file names (the quadkey) and the CC BY 4.0 licence. Each build lists
-both buckets and stops if a tile is missing from TGE's copy, differs in size, or differs in
-MD5 where both ETags are plain MD5s. Meta's original copy is linked from the collection
-(`rel: via`). The observation-date GeoJSON, CHMv1 and HRSL stay in Meta's bucket. {n(s['date_files'])} tiles also have an observation-date GeoJSON;
-the other {n(s['undated'])} carry the full date span of the collection,
-{s['first_date']} to {s['last_date']}, and an empty `acquisition_dates` list.
+The copy keeps Meta's file names (the quadkey) and the CC BY 4.0 licence. Each sync lists
+both buckets. While a tile is missing from TGE's copy, differs in size, or differs in MD5
+where both ETags are plain MD5s, it holds this collection back rather than link it. Meta's original copy is linked from the collection
+(`rel: via`). The observation-date GeoJSON, CHMv1 and HRSL stay in Meta's bucket.
 
 ## Observation dates
 

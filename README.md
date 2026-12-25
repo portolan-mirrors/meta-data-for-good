@@ -21,11 +21,13 @@ It answers portolan-data [#118](https://github.com/portolan-sdi/portolan-data/is
 [#58](https://github.com/portolan-sdi/portolan-data/issues/58). The maintainer is
 [Portolan Mirrors](https://source.coop/portolan-mirrors), nissim@radiant.earth.
 
-The canopy height and HRSL rasters, about 42 TB, are linked in place, not copied. Most stay
-in Meta's bucket on AWS, which sends no CORS headers. The CHMv2 COGs are the exception: the
-index links [Taylor Geospatial Engine Labs' copy](https://source.coop/tge-labs/meta-chm-v2)
-on Source Cooperative, which browsers can read. That copy keeps Meta's file names, sizes and
-bytes (checked on every build), and Meta's original bucket stays linked from the collection.
+The canopy height and HRSL rasters, about 42 TB, are linked in place, not copied. The CHMv2
+COGs, about 24 TB of that, are linked in
+[Taylor Geospatial Engine Labs' copy](https://source.coop/tge-labs/meta-chm-v2) on Source
+Cooperative, which browsers can read; the rest stay in Meta's bucket on AWS, which sends no
+CORS headers. TGE's copy keeps Meta's file names. Every build checks that each tile is there
+with Meta's size, and with Meta's MD5 where both copies have a plain-MD5 ETag. Meta's
+original bucket stays linked from the collection.
 CHMv1, CHMv2 10 m and HRSL stay on Meta's bucket until Meta adds CORS headers, as asked in
 [facebookresearch/HighResCanopyHeight#20](https://github.com/facebookresearch/HighResCanopyHeight/issues/20).
 The catalog adds:
@@ -66,9 +68,10 @@ The catalog adds:
 3. **Rebuild.** Only the collections built from a changed source are rebuilt. For CHMv2 only
    the observation-date GeoJSON files whose ETag changed are converted, and merged into
    the published date partitions; the per-tile summaries of the last build come from
-   `_sync/` in the bucket. A change to TGE's copy also rebuilds the CHMv2 index. The build
-   stops if a Meta tile is missing from TGE's copy, or differs in size or MD5, so a lag at
-   TGE fails the run instead of linking a missing file. For HRSL only new tiles are hashed. Then the metadata is
+   `_sync/` in the bucket. A change to TGE's copy also rebuilds the CHMv2 index. While a
+   Meta tile is missing from TGE's copy, or differs in size or MD5, CHMv2 and CHMv2 10 m are
+   deferred: they stay due, the lag is reported on the `upstream-change` issue, and the
+   other collections still rebuild. For HRSL only new tiles are hashed. Then the metadata is
    regenerated and `tests/run_all.py` runs.
 4. **Publish.** With the org-wide OIDC role
    (`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors`, no repository secrets),

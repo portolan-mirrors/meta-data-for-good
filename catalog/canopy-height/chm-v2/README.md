@@ -13,20 +13,20 @@ The [CHMv2 paper](https://arxiv.org/abs/2603.06382) says: "Here we present CHMv2
 height in metres (Byte). The [AWS registry entry](https://registry.opendata.aws/dataforgood-fb-forestsv2/) credits the source imagery
 to Vantor.
 
-Every tile has a footprint in the publisher's `tiles.geojson` and a COG in the bucket
-(213,109 of each).
+Every tile has a footprint in the publisher's `tiles.geojson` and a COG in Meta's bucket
+(213,109 of each). 208,602 tiles also have an observation-date GeoJSON;
+the other 4,507 carry the full date span of the collection,
+2002-03-08 to 2020-08-31, and an empty `acquisition_dates` list.
 
 ## Where the COGs are
 
 Meta's bucket (`s3://dataforgood-fb-data`) sends no CORS headers, so browsers cannot read
 it. The `chm` hrefs point at [Taylor Geospatial Engine Labs' copy](https://source.coop/tge-labs/meta-chm-v2) on Source
 Cooperative (`https://data.source.coop/tge-labs/meta-chm-v2/chm/`), which its [README](https://data.source.coop/tge-labs/meta-chm-v2/README.md) calls a "CORS mirror of Meta's".
-The copy keeps Meta's file names (the quadkey) and the CC BY 4.0 licence. Each build lists
-both buckets and stops if a tile is missing from TGE's copy, differs in size, or differs in
-MD5 where both ETags are plain MD5s. Meta's original copy is linked from the collection
-(`rel: via`). The observation-date GeoJSON, CHMv1 and HRSL stay in Meta's bucket. 208,602 tiles also have an observation-date GeoJSON;
-the other 4,507 carry the full date span of the collection,
-2002-03-08 to 2020-08-31, and an empty `acquisition_dates` list.
+The copy keeps Meta's file names (the quadkey) and the CC BY 4.0 licence. Each sync lists
+both buckets. While a tile is missing from TGE's copy, differs in size, or differs in MD5
+where both ETags are plain MD5s, it holds this collection back rather than link it. Meta's original copy is linked from the collection
+(`rel: via`). The observation-date GeoJSON, CHMv1 and HRSL stay in Meta's bucket.
 
 ## Observation dates
 
