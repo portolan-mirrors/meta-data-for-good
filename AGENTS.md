@@ -80,7 +80,8 @@ Run memory-heavy steps under `systemd-run --user --scope -p MemoryMax=40G`.
 
 ```bash
 W=~/meta-data-for-good/work; PY=$W/.venv/bin/python; T=tools
-# Also needed: GDAL command-line tools, tippecanoe, gpio (geoparquet-io), and for the
+# Also needed: GDAL command-line tools, tippecanoe, gpio (geoparquet-io 1.7.0: 1.8.0
+# runs out of its fixed 256 MB stats budget on the date partitions), and for the
 # gates rashid and stac-node-validator (see .github/workflows/ci.yml).
 $PY $T/list_upstream.py $W/listing                     # listings + prefixes.json
 # CHMv2 observation dates (resumable)
